@@ -1,0 +1,32 @@
+2026-12-01 14:38:05.098 +00:00 | INFO     | pfo.reports.phase2:run:281 - A nifty: signals
+2026-12-01 14:38:05.376 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - nifty: rule_momentum_12_1 done in 0s
+2026-12-01 14:38:05.377 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - nifty: rule_low_volatility done in 0s
+2026-12-01 14:38:05.378 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - nifty: rule_reversal_5d done in 0s
+2026-12-01 14:38:05.756 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - nifty: ridge done in 0s
+2026-12-01 14:38:09.543 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - nifty: lightgbm done in 4s
+2026-12-01 14:39:37.840 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - nifty: patchtst done in 88s
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights: 100%|██████████| 143/143 [00:00<00:00, 5779.17it/s]
+2026-12-01 14:41:32.774 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - nifty: chronos_chronos_bolt_small done in 115s
+2026-12-01 14:41:39.069 +00:00 | INFO     | pfo.reports.phase2:run:283 - A nifty: risk models
+2026-12-01 14:41:45.289 +00:00 | INFO     | pfo.reports.phase2:run:281 - B sp500: signals
+2026-12-01 14:41:45.558 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - sp500: rule_momentum_12_1 done in 0s
+2026-12-01 14:41:45.559 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - sp500: rule_low_volatility done in 0s
+2026-12-01 14:41:45.560 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - sp500: rule_reversal_5d done in 0s
+2026-12-01 14:41:45.962 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - sp500: ridge done in 0s
+2026-12-01 14:41:50.422 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - sp500: lightgbm done in 4s
+2026-12-01 14:43:12.635 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - sp500: patchtst done in 82s
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights: 100%|██████████| 143/143 [00:00<00:00, 5249.95it/s]
+2026-12-01 14:45:04.679 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - sp500: chronos_chronos_bolt_small done in 112s
+2026-12-01 14:45:10.932 +00:00 | INFO     | pfo.reports.phase2:run:283 - B sp500: risk models
+2026-12-01 14:45:15.933 +00:00 | INFO     | pfo.reports.phase2:run:281 - C global: signals
+2026-12-01 14:45:16.496 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - global: rule_momentum_12_1 done in 0s
+2026-12-01 14:45:16.497 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - global: rule_low_volatility done in 0s
+2026-12-01 14:45:16.499 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - global: rule_reversal_5d done in 0s
+2026-12-01 14:45:17.500 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - global: ridge done in 1s
+2026-12-01 14:45:25.163 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - global: lightgbm done in 8s
+2026-12-01 14:47:56.029 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - global: patchtst done in 151s
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights: 100%|██████████| 143/143 [00:00<00:00, 5315.74it/s]
+2026-12-01 14:51:04.644 +00:00 | INFO     | pfo.signals.evaluate:evaluate_panel:131 - global: chronos_chronos_bolt_small done in 189s
+2026-12-01 14:51:15.247 +00:00 | INFO     | pfo.reports.phase2:run:283 - C global: risk models
+2026-12-01 14:51:22.571 +00:00 | INFO     | pfo.reports.phase2:run:312 - wrote reports/phase2/real/report.md in 797.7s; exit gate PASS (17/42 admitted)

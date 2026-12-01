@@ -1,0 +1,1516 @@
+{
+  "downloaded_utc": "2026-12-01T14:35:25+00:00",
+  "source": "Yahoo Finance via yfinance (auto_adjust=True)",
+  "yfinance_version": "1.8.0",
+  "start": "2010-01-01",
+  "end_exclusive": "2026-12-02",
+  "universes": [
+    "nifty",
+    "sp500"
+  ],
+  "members": "pool",
+  "extras": true,
+  "fresh": true,
+  "n_files": 164,
+  "failures": {},
+  "not_downloaded": {
+    "HDFC.NS": "HDFC Ltd, merged into HDFC Bank on 2023-07-13; delisted",
+    "WBA": "Walgreens Boots Alliance, taken private in August 2025; delisted",
+    "LTIM.NS": "renamed: now LTM.NS (in the pool)",
+    "TATAMOTORS.NS": "renamed: now TMPV.NS (in the pool)"
+  },
+  "files": {
+    "RELIANCE.NS.parquet": {
+      "ticker": "RELIANCE.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "f764f63b136a52488e9cfba1f9c1d134ffc7a4584df62625f4368b2ae72dfb33",
+      "problems": []
+    },
+    "TCS.NS.parquet": {
+      "ticker": "TCS.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "f1c34e2a511735cadbdc2968ecd95dbfa39793b07306de3bbf10927d572606f7",
+      "problems": []
+    },
+    "HDFCBANK.NS.parquet": {
+      "ticker": "HDFCBANK.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "79d556df6bdb6e07232a32895fa29292231bfd68a06a86e769ea92e9cc4c8120",
+      "problems": []
+    },
+    "INFY.NS.parquet": {
+      "ticker": "INFY.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "0d3eb4f64613df94bf7e7f163234ec452d0fb45e908bae768889cd21dd740498",
+      "problems": []
+    },
+    "ICICIBANK.NS.parquet": {
+      "ticker": "ICICIBANK.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d725dafdae479b00fa76f4d600be6d045dc0e84d439a618ffc603e42bfc8e94d",
+      "problems": []
+    },
+    "HINDUNILVR.NS.parquet": {
+      "ticker": "HINDUNILVR.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "bb42a1789da6299e478c5f42252750a94044295ea8b35794524542e3d6d48e38",
+      "problems": []
+    },
+    "SBIN.NS.parquet": {
+      "ticker": "SBIN.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d723f4b1f7ca95ceaecc3471563389d90490515af5eebb86973459a55e8913bc",
+      "problems": []
+    },
+    "BAJFINANCE.NS.parquet": {
+      "ticker": "BAJFINANCE.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "8e140b5a4bf7f0da1d98241b97f8cb8d1938415395090a5a584891adf0891d6c",
+      "problems": []
+    },
+    "BHARTIARTL.NS.parquet": {
+      "ticker": "BHARTIARTL.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "44ebfd6bb1cca02613ac71670b456ea0226c0e30f22183e4d0d8c1fc39cdce15",
+      "problems": []
+    },
+    "KOTAKBANK.NS.parquet": {
+      "ticker": "KOTAKBANK.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "6996b362a34c8c80aad0e867cfd443fe900b7c2e7d0b57c38627bc0410fa911c",
+      "problems": []
+    },
+    "LT.NS.parquet": {
+      "ticker": "LT.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "27992c9f35b67f801f1b983882afd201ea325dd89bc27e9371373e1ae6914a9e",
+      "problems": []
+    },
+    "AXISBANK.NS.parquet": {
+      "ticker": "AXISBANK.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d4ff107f41a02efdf382a2f9c403b323d675efb2284ec55249e19988e5294ad0",
+      "problems": []
+    },
+    "ASIANPAINT.NS.parquet": {
+      "ticker": "ASIANPAINT.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "9e86961d2115aca0a6787196da89d48afdf41e88d5315b35003395523246e0ca",
+      "problems": []
+    },
+    "MARUTI.NS.parquet": {
+      "ticker": "MARUTI.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "c5bbec0c63667c897886fa9d445e733633fbd332b0092e22c2bac7aeb5857f34",
+      "problems": []
+    },
+    "TITAN.NS.parquet": {
+      "ticker": "TITAN.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "2cdffe88b03871800c546054449d8395812d90f51097dfdd9f084b3c5bd23155",
+      "problems": []
+    },
+    "NESTLEIND.NS.parquet": {
+      "ticker": "NESTLEIND.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "95786e02cced9f59db789ac79ee0facbf22284cd00550d13544b48c03bdcde4f",
+      "problems": [
+        "daily move 76% on 2010-01-08 (bad tick or unadjusted split?)"
+      ]
+    },
+    "WIPRO.NS.parquet": {
+      "ticker": "WIPRO.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "ec670aee47e8b86ec2b4ee791e78393fb11e7c2f1168fead6ebbf29d7d0c4bb3",
+      "problems": []
+    },
+    "ULTRACEMCO.NS.parquet": {
+      "ticker": "ULTRACEMCO.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "62885cac6357dd81db278b74ede8fcad318cf3afc742514d78dd2fcf57e40c25",
+      "problems": []
+    },
+    "POWERGRID.NS.parquet": {
+      "ticker": "POWERGRID.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "b58044373faaf3c92479783f181ebc19a3cfd53fcc97789e233b2d906e03cbb0",
+      "problems": []
+    },
+    "NTPC.NS.parquet": {
+      "ticker": "NTPC.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d87b6bee70f34d14b4dba33a04c0eb4fb478b6603351d0f1ca9ec44e1a6318cc",
+      "problems": []
+    },
+    "ADANIENT.NS.parquet": {
+      "ticker": "ADANIENT.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "acf538e91ad6b40b8bee113660d66e1a0414c07c9efe3cb3c70b09b8816493db",
+      "problems": []
+    },
+    "ADANIPORTS.NS.parquet": {
+      "ticker": "ADANIPORTS.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "afa824809e258834a3725e16cf946f0d7e3da7aece22ea16f8e32181e8aac768",
+      "problems": []
+    },
+    "APOLLOHOSP.NS.parquet": {
+      "ticker": "APOLLOHOSP.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "152ab00096539c5e28afed080db5c59540f7742840aa5134ddbdfa62726f3ead",
+      "problems": []
+    },
+    "BAJAJ-AUTO.NS.parquet": {
+      "ticker": "BAJAJ-AUTO.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "93b2a6ad907e8ae5d0576bdd6e799944a2a6b4fa118b0fef6a90599a5ee308c1",
+      "problems": []
+    },
+    "BAJAJFINSV.NS.parquet": {
+      "ticker": "BAJAJFINSV.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "a596cd4ddb081d50c470a81286bba4ebe9f9b13e59d31e7b3875460a74a5797d",
+      "problems": []
+    },
+    "BEL.NS.parquet": {
+      "ticker": "BEL.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "6c5f0047e1ed31a58fcf0fd73cbf9d76a3838db30e6c23a3ce25f33c18662b81",
+      "problems": []
+    },
+    "CIPLA.NS.parquet": {
+      "ticker": "CIPLA.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "cb5263df6f6c8a28b906037dd976e0ef76f27eb16a576570dcab4d868c5516dd",
+      "problems": []
+    },
+    "COALINDIA.NS.parquet": {
+      "ticker": "COALINDIA.NS",
+      "universe": "nifty",
+      "rows": 3963,
+      "first": "2010-11-04",
+      "last": "2026-12-01",
+      "sha256": "f6b883aec23bbf6a4182b31defd06f283d096e90ebaf7227a856f25161e7090a",
+      "problems": []
+    },
+    "DRREDDY.NS.parquet": {
+      "ticker": "DRREDDY.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "62776b1b3ec81101d1ca34914277695f24e8bf3c54f7c4c8377eff9a54762652",
+      "problems": []
+    },
+    "EICHERMOT.NS.parquet": {
+      "ticker": "EICHERMOT.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "9ff61ddeaa99bb41e73febcd82b8e3672399cea25ddb22766e3a0bfd5be927bc",
+      "problems": []
+    },
+    "GRASIM.NS.parquet": {
+      "ticker": "GRASIM.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "a6cd61dcc88a79a7569fd822e9be0270a0cbe2e3c34eff74102ef4f60b46e721",
+      "problems": []
+    },
+    "HCLTECH.NS.parquet": {
+      "ticker": "HCLTECH.NS",
+      "universe": "nifty",
+      "rows": 4175,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "de3dd30c9ee4bb2afdfee0cb0fd6f9dfa8120cbb2b0288c9b984b8e9431e33aa",
+      "problems": []
+    },
+    "HDFCLIFE.NS.parquet": {
+      "ticker": "HDFCLIFE.NS",
+      "universe": "nifty",
+      "rows": 2231,
+      "first": "2017-11-17",
+      "last": "2026-12-01",
+      "sha256": "bd05cbb2e6d60216003a5afade0fd3b02a2e297f4217dc6c0b3953b009f7be99",
+      "problems": []
+    },
+    "HINDALCO.NS.parquet": {
+      "ticker": "HINDALCO.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "0d3905b9b508827f643b391381762f81afbb6fff7c388c684661d23d57125f78",
+      "problems": []
+    },
+    "ITC.NS.parquet": {
+      "ticker": "ITC.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d4ffefdea0d27704ed55a972ee2c8516cd0649fcd658db99379f06c7d6f9ffa8",
+      "problems": []
+    },
+    "JSWSTEEL.NS.parquet": {
+      "ticker": "JSWSTEEL.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d4be74460b567bd824281f0b06d2c26e88e44da268a7f3ccf8f9ff46d6d88d32",
+      "problems": []
+    },
+    "M&M.NS.parquet": {
+      "ticker": "M&M.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d9637c442461645d147e2b10fa812b31a46ca7c09a62e1db9e05938b78db7891",
+      "problems": []
+    },
+    "ONGC.NS.parquet": {
+      "ticker": "ONGC.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "485f60be9b37f796a4a5d41fe710728d8b4a296c34aebc4b6467570c1626e0c7",
+      "problems": []
+    },
+    "SBILIFE.NS.parquet": {
+      "ticker": "SBILIFE.NS",
+      "universe": "nifty",
+      "rows": 2263,
+      "first": "2017-10-03",
+      "last": "2026-12-01",
+      "sha256": "1f55acf9396ad1429a8e35061edcfd0d6ce9dd3d6e37263cbac409f279ceaf88",
+      "problems": []
+    },
+    "SHRIRAMFIN.NS.parquet": {
+      "ticker": "SHRIRAMFIN.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d2589adc6fcbdd594f283ec3e72f4e2be90edd449bb3068b85df3e1a6c7524ae",
+      "problems": []
+    },
+    "SUNPHARMA.NS.parquet": {
+      "ticker": "SUNPHARMA.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "260d3c53530b0a8bcbc45d75b7da0b38a54f69f666514df0e9aada47c3e25c7a",
+      "problems": []
+    },
+    "TATACONSUM.NS.parquet": {
+      "ticker": "TATACONSUM.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "6a436f7d9aa0bf2bf630e992b241fda4b49af0806a73f5531e15f216fdd571f6",
+      "problems": []
+    },
+    "TATASTEEL.NS.parquet": {
+      "ticker": "TATASTEEL.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "94f5884703a4a6cbadf1d1096108ae486d158fee3d510b5a5b6801a172b85267",
+      "problems": []
+    },
+    "TECHM.NS.parquet": {
+      "ticker": "TECHM.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "05b4e87b4cb02f5d46485e454f7ba1662e9f92ace468359c49bc74715cfd8111",
+      "problems": []
+    },
+    "TRENT.NS.parquet": {
+      "ticker": "TRENT.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "fd64d93fed8063e59dc24bcb02868a0f424765b14c24c1163aef4169f4e712a9",
+      "problems": []
+    },
+    "ETERNAL.NS.parquet": {
+      "ticker": "ETERNAL.NS",
+      "universe": "nifty",
+      "rows": 1324,
+      "first": "2021-07-23",
+      "last": "2026-12-01",
+      "sha256": "4438e795663e8e8bb9fa5ae8e390fa1b5e1e8f4c849536053796ed3ea0c63ccb",
+      "problems": []
+    },
+    "JIOFIN.NS.parquet": {
+      "ticker": "JIOFIN.NS",
+      "universe": "nifty",
+      "rows": 809,
+      "first": "2023-08-21",
+      "last": "2026-12-01",
+      "sha256": "0e172fe99b2cfd1fcde1e64a4f49a61ec82da0a140e2b780a403d9e5db3e442b",
+      "problems": []
+    },
+    "INDIGO.NS.parquet": {
+      "ticker": "INDIGO.NS",
+      "universe": "nifty",
+      "rows": 2729,
+      "first": "2015-11-10",
+      "last": "2026-12-01",
+      "sha256": "3f230da2055e99790f84cff58bd4d46c895367b3e1085b08d408ee1c13b68940",
+      "problems": []
+    },
+    "MAXHEALTH.NS.parquet": {
+      "ticker": "MAXHEALTH.NS",
+      "universe": "nifty",
+      "rows": 1553,
+      "first": "2020-08-21",
+      "last": "2026-12-01",
+      "sha256": "bb01e02c3deed93774e535aaa727645c7dc45905f11548b747e2cf3aae18772d",
+      "problems": []
+    },
+    "YESBANK.NS.parquet": {
+      "ticker": "YESBANK.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "cb2fd38c829e6541d0b20b7a4e2c3ced8281992439ca5235086ad6468b9cad7e",
+      "problems": []
+    },
+    "ZEEL.NS.parquet": {
+      "ticker": "ZEEL.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "4782abf421310edc67a75e23c705ae3b7dd7bc41b963f4f638b824fe64cec09c",
+      "problems": []
+    },
+    "BHEL.NS.parquet": {
+      "ticker": "BHEL.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "f45bded274077e072b54391f8ff4c9dfc5f134854141e0ffa4c9360cb4d27176",
+      "problems": []
+    },
+    "VEDL.NS.parquet": {
+      "ticker": "VEDL.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "57e6136e838578c5d8919b284b71bff6224bb793e1f00f7c4090c6d534470ff1",
+      "problems": [
+        "daily move 65% on 2026-04-30 (bad tick or unadjusted split?)"
+      ]
+    },
+    "IOC.NS.parquet": {
+      "ticker": "IOC.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "a7ad2c179c5fae3384729b62fc575df37a83197300e83eb0a91cd184824f4e6f",
+      "problems": []
+    },
+    "GAIL.NS.parquet": {
+      "ticker": "GAIL.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "a950984fab3c1f70cb478e68bf10eb07a7892cb393f4c9d8b4a628a9acd05742",
+      "problems": []
+    },
+    "BPCL.NS.parquet": {
+      "ticker": "BPCL.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "1bbc5884cf5bb4c7d739c6cc1624d2e78225b7cabd19a99ea534fd94b5649e67",
+      "problems": []
+    },
+    "UPL.NS.parquet": {
+      "ticker": "UPL.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "29b12d5c8365158cbc283b9a7e0d89f366d4673f64f9c5a11b0e40a3332d14ee",
+      "problems": []
+    },
+    "IDEA.NS.parquet": {
+      "ticker": "IDEA.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "04f88068d69813b0a2143c2352b3ff3680571157dc4c673d7c9d2c8b2ea7840b",
+      "problems": []
+    },
+    "DLF.NS.parquet": {
+      "ticker": "DLF.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "71e026dd0299a7d3777c0db8446b4a7140c75c050983660e8a8588063e9628b5",
+      "problems": []
+    },
+    "BANKBARODA.NS.parquet": {
+      "ticker": "BANKBARODA.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "96bef83becf688b5119c7731d834c6a48a668bbd0c500c1e8d5968a8ce097d16",
+      "problems": []
+    },
+    "PNB.NS.parquet": {
+      "ticker": "PNB.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "a3d5cc31562ce8f98cc828dac27e02f3e6a209a9befa02e6c3574cb03d75e131",
+      "problems": []
+    },
+    "HEROMOTOCO.NS.parquet": {
+      "ticker": "HEROMOTOCO.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "328dcedb35752614ccb300760a1a91f152d53fc466f4e8dde32dbcfa3fd70657",
+      "problems": []
+    },
+    "DIVISLAB.NS.parquet": {
+      "ticker": "DIVISLAB.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "a18051c606e74c5b265cc34226a763a3aa50201c5bf7fa26ce30c01d30deb1b1",
+      "problems": []
+    },
+    "BRITANNIA.NS.parquet": {
+      "ticker": "BRITANNIA.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "4d2b420806ba40f48993726d5442f8545648af31b309be57098424a26c0aefe9",
+      "problems": []
+    },
+    "SHREECEM.NS.parquet": {
+      "ticker": "SHREECEM.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "b29a54efecf954bd161a0eaea38e3a8ad82ff4f5f37f3478d0c3af17471e1485",
+      "problems": []
+    },
+    "INDUSINDBK.NS.parquet": {
+      "ticker": "INDUSINDBK.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "6d17f34f76dab7aa83b3c93423e0721bd2809fb421ab52ec4c11c7000ed46b40",
+      "problems": []
+    },
+    "TATAPOWER.NS.parquet": {
+      "ticker": "TATAPOWER.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "28fc2f80a1cbe4b7b757d4c164db7858f7fb798a6cb03b48a2693b54f55645f7",
+      "problems": []
+    },
+    "AMBUJACEM.NS.parquet": {
+      "ticker": "AMBUJACEM.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "263d0a405b06c4c7596c003012e6ed8eae9b0acfe02e7a85a09887b9b6176f6b",
+      "problems": []
+    },
+    "ACC.NS.parquet": {
+      "ticker": "ACC.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "5a1dcc21b912c6296641dcf8b59d7694611a2f5a005d5ee20da9481e0566ef7a",
+      "problems": []
+    },
+    "SIEMENS.NS.parquet": {
+      "ticker": "SIEMENS.NS",
+      "universe": "nifty",
+      "rows": 4173,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d087506b2ccc223dd3f330e9ac7669006f418c4cefa99ab4a4ab8ab1320724f4",
+      "problems": []
+    },
+    "LUPIN.NS.parquet": {
+      "ticker": "LUPIN.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "dd5defcb8e7e50ec6340566704ec5bb1d1a28dbaed6fbae718ecd5eed7a3b10e",
+      "problems": []
+    },
+    "AUROPHARMA.NS.parquet": {
+      "ticker": "AUROPHARMA.NS",
+      "universe": "nifty",
+      "rows": 4173,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "4b03ec024a5e98211fe4a55061b74cdc4b8fdf27acb447ea04cd2b911c9e288e",
+      "problems": []
+    },
+    "BOSCHLTD.NS.parquet": {
+      "ticker": "BOSCHLTD.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "f111865ec7d464f7dd2ce227c9d85c4e1a4549e47a1f91e6bf1bf12756097b65",
+      "problems": []
+    },
+    "INDUSTOWER.NS.parquet": {
+      "ticker": "INDUSTOWER.NS",
+      "universe": "nifty",
+      "rows": 3435,
+      "first": "2012-12-28",
+      "last": "2026-12-01",
+      "sha256": "15f8a9fab1f4ed62c7593134724a78f8a9104ad1d0fda972608291f8417dae09",
+      "problems": []
+    },
+    "LTM.NS.parquet": {
+      "ticker": "LTM.NS",
+      "universe": "nifty",
+      "rows": 2559,
+      "first": "2016-07-21",
+      "last": "2026-12-01",
+      "sha256": "4ed6c3954e9376e93216cc2817dc9214655b0a174c31013ed0cd85eea0c5f18d",
+      "problems": []
+    },
+    "TMPV.NS.parquet": {
+      "ticker": "TMPV.NS",
+      "universe": "nifty",
+      "rows": 4174,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "2e88bf04b7e8ea7343198d20986b3f9290da0310c0b5142bdd09ef0c0709c355",
+      "problems": []
+    },
+    "TMCV.NS.parquet": {
+      "ticker": "TMCV.NS",
+      "universe": "nifty",
+      "rows": 260,
+      "first": "2025-11-12",
+      "last": "2026-12-01",
+      "sha256": "ec6a43ec4fc0b2a7a90a46cad0ff72f57dd96b9ecef7bcb10a56deaf9c606ab2",
+      "problems": []
+    },
+    "benchmark_nifty50.parquet": {
+      "ticker": "^NSEI",
+      "universe": "nifty",
+      "rows": 4153,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "77d62e97ef04861cfb929f51fb3c4829b2e51bd3cfa67abddc0971a13bef7d11",
+      "problems": []
+    },
+    "benchmark_nifty50_tr.parquet": {
+      "ticker": "NIFTYBEES.NS",
+      "universe": "nifty",
+      "rows": 4172,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "830f0e54e599818f0beabdfaee76d144f0bea7935c38d59d1df2c7e36580076a",
+      "problems": [
+        "daily move 897% on 2019-12-23 (bad tick or unadjusted split?)"
+      ]
+    },
+    "AAPL.parquet": {
+      "ticker": "AAPL",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "160ba8000fc2a051d86cf60e3aabb3a0120bea831eca7b9d75380d0ba07995df",
+      "problems": []
+    },
+    "MSFT.parquet": {
+      "ticker": "MSFT",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "c5b3e146ab1058b2617b728fd4299a48bb905c01579b5207edab9954f770afaf",
+      "problems": []
+    },
+    "NVDA.parquet": {
+      "ticker": "NVDA",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "3a0b4a85bb29a47f879525919505018339b6d1b672a93cd7178ed4e03c69492a",
+      "problems": []
+    },
+    "AMZN.parquet": {
+      "ticker": "AMZN",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "70ead989485d1ab009131cde2253988269b3d3bd4d1fe439e2921d099163a452",
+      "problems": []
+    },
+    "GOOGL.parquet": {
+      "ticker": "GOOGL",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "0294c9f5185e52a09823ba1a61bca03a1d8a462945e4566244e35d33d090a027",
+      "problems": []
+    },
+    "META.parquet": {
+      "ticker": "META",
+      "universe": "sp500",
+      "rows": 3655,
+      "first": "2012-05-18",
+      "last": "2026-12-01",
+      "sha256": "020fae186862ae1ccfd7e5e47ac7cf308e0058406775e13eab38a9885f258ef0",
+      "problems": []
+    },
+    "BRK-B.parquet": {
+      "ticker": "BRK-B",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "4f1fd02c4ac464a286198df18112f39ffdf13317683dc988ee6fd27a597f1e59",
+      "problems": []
+    },
+    "LLY.parquet": {
+      "ticker": "LLY",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "c943e41ecc0378b642b153b634699e4c062543e27ca974f58d408ed207be8347",
+      "problems": []
+    },
+    "TSLA.parquet": {
+      "ticker": "TSLA",
+      "universe": "sp500",
+      "rows": 4132,
+      "first": "2010-06-29",
+      "last": "2026-12-01",
+      "sha256": "f251953080756039e5874b7d9cfbfdf7ada87ceaf5cd71848e78ebbeb5ebae95",
+      "problems": []
+    },
+    "AVGO.parquet": {
+      "ticker": "AVGO",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "38ad42204b291cf1ea0bf237dee3edd83fbfa501ac51952e1ab18b6b0ac4670b",
+      "problems": []
+    },
+    "JPM.parquet": {
+      "ticker": "JPM",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "b9329732e8fe5adefee199207d3066c8a56fe95db15e0644740312656a24f445",
+      "problems": []
+    },
+    "V.parquet": {
+      "ticker": "V",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "9226a30279d2b08229b565fa34a9cc372da0036d6a30ea305c1c4bd35d3d8f09",
+      "problems": []
+    },
+    "UNH.parquet": {
+      "ticker": "UNH",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "577983adecb090f5db71104e1adaf0e91816f0168fc0ff0e2e3aa1ff02e8e293",
+      "problems": []
+    },
+    "XOM.parquet": {
+      "ticker": "XOM",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "330a535226acbb0b394aa809cd2ec0141636686d9c25eeae84321d59f468a63f",
+      "problems": []
+    },
+    "MA.parquet": {
+      "ticker": "MA",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d67c73ea92ca2417e8ddbf02664f2af70eeef1422d01668fb8ca0e66f8968fbe",
+      "problems": []
+    },
+    "PG.parquet": {
+      "ticker": "PG",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "75c8f09cd07c49af88354b31406b31f839be856a1c51c401b9cb1b6c9e970098",
+      "problems": []
+    },
+    "COST.parquet": {
+      "ticker": "COST",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "91c2ef68af38e237126baca2482c9a63e5920773ac911bea02329b1369c3db38",
+      "problems": []
+    },
+    "HD.parquet": {
+      "ticker": "HD",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "cd94c091be257df937b6be6f6601edf56c33d9310ee20959bfe4447104a30c38",
+      "problems": []
+    },
+    "JNJ.parquet": {
+      "ticker": "JNJ",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d623b45ba767be4c306590eed4590ac096ec8eb50139a3f5b8a0ee8299022f75",
+      "problems": []
+    },
+    "ABBV.parquet": {
+      "ticker": "ABBV",
+      "universe": "sp500",
+      "rows": 3500,
+      "first": "2013-01-02",
+      "last": "2026-12-01",
+      "sha256": "bbc60d6cb854c49f2b6ab6a10a1ebd37dda5dc8b00feaf310fe98763a87b7875",
+      "problems": []
+    },
+    "NFLX.parquet": {
+      "ticker": "NFLX",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "a7905bb692667672e944a588c917bdfed8d272fcf2fff66187308eae36412fe0",
+      "problems": []
+    },
+    "CRM.parquet": {
+      "ticker": "CRM",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "ef832b73df1a0db0794f41e2b974e50dbf5e92d1a9bb987d757ca6fcb594b69e",
+      "problems": []
+    },
+    "AMD.parquet": {
+      "ticker": "AMD",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "765df5a2a0f45d3d1ac728dbfe50bda330063f436f8f9925a58bb83799abe017",
+      "problems": []
+    },
+    "ADBE.parquet": {
+      "ticker": "ADBE",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "2ebc8da528514b73cc265d617382adabe27d421504a164cba38440823a50a5f5",
+      "problems": []
+    },
+    "ORCL.parquet": {
+      "ticker": "ORCL",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "fb0464299c0fdce882d4d8474091c163c8a9efbc4f4a0f0a3987bb635e21fac6",
+      "problems": []
+    },
+    "PEP.parquet": {
+      "ticker": "PEP",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "845677f201740891cbfa4f39a2257b236e168abfca0bbc51f7a89ab2c7248ef8",
+      "problems": []
+    },
+    "KO.parquet": {
+      "ticker": "KO",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "03260758197e9022f0fc299a964e11ab8f1e73dadea88bb726e41cf6df977b05",
+      "problems": []
+    },
+    "WMT.parquet": {
+      "ticker": "WMT",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "47281692e6114168b8a8f514a618ab2fb0f4f426955976df8d9a3fccb8092c59",
+      "problems": []
+    },
+    "MRK.parquet": {
+      "ticker": "MRK",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "d1329a1692bb9212f675a3b79d25416460ea6f322884c37d1e499d1aa693e83a",
+      "problems": []
+    },
+    "PFE.parquet": {
+      "ticker": "PFE",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "4e01a56b81ee12d298e9bbac4067d6e9b6d198343322040bef340c9753fa04c0",
+      "problems": []
+    },
+    "CVX.parquet": {
+      "ticker": "CVX",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "c1022f910d692657cc6ec2d95812a1b2256f6aff508695b1149e0e3a8e59b2b3",
+      "problems": []
+    },
+    "BAC.parquet": {
+      "ticker": "BAC",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "480718b732ccf1413c04ccb4b31b2362f1da522c78bab0b82295988ca0fd06a3",
+      "problems": []
+    },
+    "WFC.parquet": {
+      "ticker": "WFC",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "af66b3e0e201e18ef80617096ca97789630d6f319edbedfb1908927d49b1664f",
+      "problems": []
+    },
+    "CSCO.parquet": {
+      "ticker": "CSCO",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "58bbe2e5c49620a0b1aa09839b3ebfa0a4a6c7434b7ab71a41d189680aaae15f",
+      "problems": []
+    },
+    "TMO.parquet": {
+      "ticker": "TMO",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "bbcbbc1b40fb2b4ff5a56e77ff879979e52960cfaa692cf64731ae7038fd77a7",
+      "problems": []
+    },
+    "ABT.parquet": {
+      "ticker": "ABT",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "ac3d7b9cde841117a408a22281dec3db1f957b97358845912f12425ff13c34df",
+      "problems": []
+    },
+    "MCD.parquet": {
+      "ticker": "MCD",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "ff44165d5537a89d31f9f76bb94ba54e16f069acb7eada52f0eafb15b3758463",
+      "problems": []
+    },
+    "DIS.parquet": {
+      "ticker": "DIS",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "9879410b0d54a214eeef01470dcac5c7588555218470f130237e552a710ffa82",
+      "problems": []
+    },
+    "LIN.parquet": {
+      "ticker": "LIN",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "c8d0d7a5bbe6bc56744c790f9e7ea4d4ce0028f6250b52a3face1fb2d2887fff",
+      "problems": []
+    },
+    "ACN.parquet": {
+      "ticker": "ACN",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "e963d7a0bf2a9eb5ffa21bdf085f730cea9080ba7ba33eef18d8c31996e42431",
+      "problems": []
+    },
+    "INTU.parquet": {
+      "ticker": "INTU",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "cc45ccea90548b2a5bb3b417c941a19475e936b0f58db4a3bc3e12012df3d202",
+      "problems": []
+    },
+    "QCOM.parquet": {
+      "ticker": "QCOM",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "f773db7192c6080562c47865b3e3d26a87a91111ba8d5afed48bc56f2bf45c07",
+      "problems": []
+    },
+    "TXN.parquet": {
+      "ticker": "TXN",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "fb917bf7d64e940e0d51f65855675c5d1a05c26436e96a66c77788b178162496",
+      "problems": []
+    },
+    "AMGN.parquet": {
+      "ticker": "AMGN",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "42cc799f237f6f7d26cfe685069030f5fc5397a30518d8931316c44d1c772442",
+      "problems": []
+    },
+    "HON.parquet": {
+      "ticker": "HON",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "1d7ad8c600d01f7eda46d56518fd213e3caf0619c0a0e590c79863a5ed2d63d2",
+      "problems": []
+    },
+    "IBM.parquet": {
+      "ticker": "IBM",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "f33dc483dd16a106e7625fa9dfcd0796cc0889f13f910ade68cfde18bc00b930",
+      "problems": []
+    },
+    "CAT.parquet": {
+      "ticker": "CAT",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "74cbe35af6862cceadde309540e8497e66d5d9efe447888d2770c1c2619c1554",
+      "problems": []
+    },
+    "GE.parquet": {
+      "ticker": "GE",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "cabb074cfdf44a5eba644259d631ab11db6efa27605a8f5654d2f0eb10660e72",
+      "problems": []
+    },
+    "GS.parquet": {
+      "ticker": "GS",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "3a6c0140ed4cda9c4eb5df1a4e306591e17d2f00a297450f6f111cbaa31412c9",
+      "problems": []
+    },
+    "MS.parquet": {
+      "ticker": "MS",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "ee09bcf0ef5c6e0f8f28e0d387d4a01985c60405ff7f486777044973cde00ed2",
+      "problems": []
+    },
+    "UNP.parquet": {
+      "ticker": "UNP",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "3e9162e2468dc42f9f9296f9d834e01d672f51a331abf4aadc8dce605116bb59",
+      "problems": []
+    },
+    "COP.parquet": {
+      "ticker": "COP",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "964b79f0e2dd2870bcae65a68b05e08c0d3f2933a4b7b511fb90dd0837b28b28",
+      "problems": []
+    },
+    "NKE.parquet": {
+      "ticker": "NKE",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "9eec0a483e695b23fbda3f7646edae3d7c2cb008dcacabba880760d5c96e6c5e",
+      "problems": []
+    },
+    "INTC.parquet": {
+      "ticker": "INTC",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "e0cad26520bafb1f032fce2958ad70b059c5aa5f80a106e4f3e66656e99a9878",
+      "problems": []
+    },
+    "C.parquet": {
+      "ticker": "C",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "91c7957e6063f32312cebdb297b32c2d3055adc95fc3750b6689bdd7d68d9b72",
+      "problems": []
+    },
+    "T.parquet": {
+      "ticker": "T",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "482055b655a6136166ea6e7c2dd110a264741b997f62931cb9ed28ac6db91542",
+      "problems": []
+    },
+    "VZ.parquet": {
+      "ticker": "VZ",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "da43024f77fa0615e3185f0dcd8e9f85d93e83464b4ef6c9a46b2e3c1a1ff267",
+      "problems": []
+    },
+    "MMM.parquet": {
+      "ticker": "MMM",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "694f4c0d0d11efaebfaa197b42c044327cf381184c399ba07d88a8f6d97d307c",
+      "problems": []
+    },
+    "BA.parquet": {
+      "ticker": "BA",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "cbba8c9010789d6c33cb037f4d60fc72b1420b0ebd566285d57cc6486d7f78e0",
+      "problems": []
+    },
+    "F.parquet": {
+      "ticker": "F",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "160c744f6a93fc2ce6f7e533dc5f37ac479a72bd13ff9b77f95e96dba59127a8",
+      "problems": []
+    },
+    "AIG.parquet": {
+      "ticker": "AIG",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "265b651740d0902bb636998d71de0a0b2e7914409153659f6ea4281a20ac4f63",
+      "problems": []
+    },
+    "MO.parquet": {
+      "ticker": "MO",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "a60da0f85feef1c9ea594c0914d679070b8926bec03a5093d8fd3b14c4ae1bbe",
+      "problems": []
+    },
+    "SLB.parquet": {
+      "ticker": "SLB",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "e46228158839bbe0085fa2aeae79859c0449b4648ba9ce7b72a04ea3508baa1e",
+      "problems": []
+    },
+    "GILD.parquet": {
+      "ticker": "GILD",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "1c09dad3917fc7d477664ae37e58b021c5422ab1bc6c09943d8e1af63daa92ab",
+      "problems": []
+    },
+    "HPQ.parquet": {
+      "ticker": "HPQ",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "2d9fda7fe989bf35d823c0571d3176a22c74f78146d28057e34bb268609bc24c",
+      "problems": []
+    },
+    "UPS.parquet": {
+      "ticker": "UPS",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "72bfef293b52b08704156eea529fa457789164a5c05bdba12bc83f8dcdc39276",
+      "problems": []
+    },
+    "MDT.parquet": {
+      "ticker": "MDT",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "9f30d9ac677699f86cf4e9e8d73ad8d9f27eefdc593a3b23818dc71197dba267",
+      "problems": []
+    },
+    "BMY.parquet": {
+      "ticker": "BMY",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "2eed42b57cf310ebb791525818a48396dcb49fad48275c25da4df905fbdbe149",
+      "problems": []
+    },
+    "CMCSA.parquet": {
+      "ticker": "CMCSA",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "06db330d7ec035a07841d287fad3d6e2282e23f6d2fabf5f3dd5ac9965212451",
+      "problems": []
+    },
+    "XRX.parquet": {
+      "ticker": "XRX",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "244016c0473e55f580429b79b39be7a3f987c2030ab20ff63548b6b8e7582067",
+      "problems": []
+    },
+    "GM.parquet": {
+      "ticker": "GM",
+      "universe": "sp500",
+      "rows": 4032,
+      "first": "2010-11-18",
+      "last": "2026-12-01",
+      "sha256": "f1dedab178084951e3ffbcab63415935aaefe615874e57e4a473f0064094cbc3",
+      "problems": []
+    },
+    "FCX.parquet": {
+      "ticker": "FCX",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "55c7e0a2756efd50044f244691a749da20ab2aa9d73ee478fd4eca3489522a3d",
+      "problems": []
+    },
+    "HAL.parquet": {
+      "ticker": "HAL",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "4099beee6d881180005184462a58e57ce050fe8a415ac7af792cdfd9210f5ccb",
+      "problems": []
+    },
+    "DVN.parquet": {
+      "ticker": "DVN",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "edbf12984a1452aa53f1da90f0e46d8f172c844b44519a46f7c74a5be6c7fa5a",
+      "problems": []
+    },
+    "KHC.parquet": {
+      "ticker": "KHC",
+      "universe": "sp500",
+      "rows": 2870,
+      "first": "2015-07-06",
+      "last": "2026-12-01",
+      "sha256": "23a56df2d90787764be7486acf85d93f73a672bd0620b344a13b4cf2a2cd5918",
+      "problems": []
+    },
+    "benchmark_sp500.parquet": {
+      "ticker": "^GSPC",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "3fa873bedc223249efb9176fe98d4a350ab41e680e04faa5f49e138101472cc6",
+      "problems": []
+    },
+    "benchmark_sp500_tr.parquet": {
+      "ticker": "SPY",
+      "universe": "sp500",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "3973224366c2c84fc4d32eea104bcd992d4b516184f9abca7748adf306dc80e4",
+      "problems": []
+    },
+    "fx/USDINR.parquet": {
+      "ticker": "INR=X",
+      "universe": "fx",
+      "rows": 4403,
+      "first": "2010-01-01",
+      "last": "2026-12-01",
+      "sha256": "38f02480622319e86d8cdb99c3904f28ae88305b61d5dda60d5420ea337c9e7e",
+      "problems": []
+    },
+    "macro/VIX.parquet": {
+      "ticker": "^VIX",
+      "universe": "macro",
+      "rows": 4257,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "9ae7a486223009fac47fd27c5de6d205e5b6af6b569be3a544de98066a8844bf",
+      "problems": [
+        "daily move 116% on 2018-02-05 (bad tick or unadjusted split?)"
+      ]
+    },
+    "macro/INDIAVIX.parquet": {
+      "ticker": "^INDIAVIX",
+      "universe": "macro",
+      "rows": 4152,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "7ce135fac93fc08a1f67350ba18d1f83d7efa0132c7ef5b5ba7c015c8a4514eb",
+      "problems": [
+        "daily move 66% on 2025-04-07 (bad tick or unadjusted split?)"
+      ]
+    },
+    "macro/US10Y.parquet": {
+      "ticker": "^TNX",
+      "universe": "macro",
+      "rows": 4252,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "6fe5d888d7ce9eec008cd66f45a3b92dfb1491ea025adec3a067b64a5922146b",
+      "problems": []
+    },
+    "macro/US3M.parquet": {
+      "ticker": "^IRX",
+      "universe": "macro",
+      "rows": 4252,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "b5314abfbb331b876c762b1c778d7851d4759a0550f1511d9b432a8dd29005ef",
+      "problems": [
+        "non-positive close prices",
+        "daily move 1167% on 2015-09-01 (bad tick or unadjusted split?)"
+      ]
+    },
+    "macro/DXY.parquet": {
+      "ticker": "DX-Y.NYB",
+      "universe": "macro",
+      "rows": 4255,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "814abaf3af115ecd4085e67105e73cdf7e095b78a3a9917eb5ad2febc3b3fc6b",
+      "problems": []
+    },
+    "macro/GOLD.parquet": {
+      "ticker": "GC=F",
+      "universe": "macro",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "25403ddbf91f7c98499e65beb986d686048504f042adb1350a067de51fbe7ad4",
+      "problems": []
+    },
+    "macro/OIL.parquet": {
+      "ticker": "CL=F",
+      "universe": "macro",
+      "rows": 4254,
+      "first": "2010-01-04",
+      "last": "2026-12-01",
+      "sha256": "ee50ec5c3a7feb33606c33324a1ac0ffdfb192954f7476142a344565ffba1224",
+      "problems": [
+        "non-positive close prices",
+        "daily move 306% on 2020-04-20 (bad tick or unadjusted split?)"
+      ]
+    }
+  }
+}
