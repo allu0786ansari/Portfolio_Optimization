@@ -11,7 +11,7 @@ Input: the raw layout written by ``pfo-download``. Output, per universe,
     session.parquet                True where the asset's exchange is open
     eligible.parquet               PIT membership & priced & not stale & not quarantined
     static_eligible.parquet        naive "today's top-K" universe (survivorship demo)
-    benchmark.parquet              benchmark level in base currency
+    benchmark.parquet              total-return benchmark (ETF proxy) + price index, base currency
     calendar.parquet               decision_utc + per-exchange session flags
     assets.parquet                 ticker -> exchange, currency, region
     fx.parquet                     as-of FX used for conversion (universe C)
@@ -82,10 +82,11 @@ class CuratedData:
     session: pd.DataFrame
     eligible: pd.DataFrame
     static_eligible: pd.DataFrame
-    benchmark: pd.Series
+    benchmark: pd.Series  # total return (ETF proxy) in base currency
     calendar: pd.DataFrame
     assets: pd.DataFrame
     fx: pd.DataFrame | None = None
+    benchmark_price: pd.Series | None = None  # price index (no dividends), for reference
     card: dict = field(default_factory=dict)
     quality: dict = field(default_factory=dict)
 
@@ -317,20 +318,41 @@ def curate(
         static |= set(last_adv[names].dropna().sort_values(ascending=False).index[:k])
     static_eligible = priced & pd.DataFrame({t: t in static for t in close.columns}, index=calendar)
 
-    # Benchmark (base currency), composite for multi-region universes.
+    # Benchmarks (base currency), composite for multi-region universes. ``benchmark`` is total
+    # return (ETF proxy, spliced onto the price index before the ETF's history starts) because
+    # stock returns are dividend-adjusted; ``benchmark_price`` is the price index for reference.
     bench_ret = pd.Series(0.0, index=calendar)
+    price_ret = pd.Series(0.0, index=calendar)
+    bench_source: dict[str, str] = {}
+
+    def _bench_level(path: Path, ticker: str, region: str) -> pd.Series:
+        inputs[path.name] = _sha256(path)
+        ex = UNIVERSES[region]["exchange"]
+        b_clean, _ = clean_ohlcv(_read_raw(path), ticker, ex)
+        lvl = _to_calendar(b_clean["Close"], pd.DatetimeIndex(b_clean.index), calendar)
+        return lvl.ffill() * to_base[UNIVERSES[region]["currency"]]
+
     for r, w in spec.benchmark_weights.items():
-        bpath = raw_dir / f"benchmark_{UNIVERSES[r]['benchmark']}.parquet"
+        u = UNIVERSES[r]
+        bpath = raw_dir / f"benchmark_{u['benchmark']}.parquet"
         if not bpath.exists():
             raise FileNotFoundError(f"{bpath} missing (benchmarks are mandatory)")
-        inputs[bpath.name] = _sha256(bpath)
-        ex = UNIVERSES[r]["exchange"]
-        b_clean, _ = clean_ohlcv(_read_raw(bpath), str(UNIVERSES[r]["benchmark_ticker"]), ex)
-        lvl = _to_calendar(b_clean["Close"], pd.DatetimeIndex(b_clean.index), calendar)
-        lvl = lvl.ffill() * to_base[UNIVERSES[r]["currency"]]
-        bench_ret = bench_ret + w * lvl.pct_change(fill_method=None).fillna(0.0)
+        p_ret = _bench_level(bpath, str(u["benchmark_ticker"]), r).pct_change(fill_method=None)
+        t_ret = p_ret
+        source = f"{u['benchmark_ticker']} (price index, no dividends)"
+        tr_path = raw_dir / f"benchmark_{u['benchmark']}_tr.parquet"
+        if tr_path.exists():
+            tr = _bench_level(tr_path, str(u["benchmark_tr_ticker"]), r).pct_change(fill_method=None)
+            start_tr = tr.first_valid_index()
+            t_ret = tr.where(tr.notna(), p_ret)
+            source = (f"{u['benchmark_tr_ticker']} (total-return ETF proxy) from {pd.Timestamp(start_tr).date()}"
+                      f"; {u['benchmark_ticker']} before")
+        bench_source[r] = source
+        bench_ret = bench_ret + w * t_ret.fillna(0.0)
+        price_ret = price_ret + w * p_ret.fillna(0.0)
     benchmark = (1.0 + bench_ret).cumprod() * 100.0
     benchmark.name = "benchmark"
+    benchmark_price = ((1.0 + price_ret).cumprod() * 100.0).rename("benchmark_price")
 
     cal = pd.DataFrame({"decision_utc": decision_utc}, index=calendar)
     for ex in spec.exchanges:
@@ -344,7 +366,7 @@ def curate(
         volume=frames["volume"], adv=frames["adv"], vol=frames["vol"], spread=frames["spread"],
         session=frames["session"].astype(bool), eligible=eligible.astype(bool),
         static_eligible=static_eligible.astype(bool), benchmark=benchmark, calendar=cal,
-        assets=assets, fx=fx_frame, quality=quality,
+        assets=assets, fx=fx_frame, quality=quality, benchmark_price=benchmark_price,
     )
     validate_curated(data, k * len(spec.regions))
     n_elig = eligible.sum(axis=1)
@@ -375,6 +397,7 @@ def curate(
             "stale_sessions": sum(q["stale_sessions"] for q in quality.values()),
             "assets_with_issues": sorted(issues),
         },
+        "benchmark": bench_source,
         "inputs_sha256": inputs, "limitations": LIMITATIONS,
     }
     manifest = raw_dir / "_manifest.json"
@@ -404,7 +427,10 @@ def save_curated(d: CuratedData, root: Path = Path("data/curated")) -> Path:
         path = out / f"{name}.parquet"
         getattr(d, name).to_parquet(path)
         hashes[path.name] = _sha256(path)
-    d.benchmark.to_frame().to_parquet(out / "benchmark.parquet")
+    bench = d.benchmark.to_frame()
+    if d.benchmark_price is not None:
+        bench["benchmark_price"] = d.benchmark_price
+    bench.to_parquet(out / "benchmark.parquet")
     d.calendar.to_parquet(out / "calendar.parquet")
     d.assets.to_parquet(out / "assets.parquet")
     for extra in ("benchmark.parquet", "calendar.parquet", "assets.parquet"):
@@ -431,9 +457,11 @@ def load_curated(name: str, root: Path = Path("data/curated")) -> CuratedData:
         read[n] = read[n].astype(bool)
     fx = pd.read_parquet(d / "fx.parquet") if (d / "fx.parquet").exists() else None
     quality = json.loads((d / "quality.json").read_text(encoding="utf-8"))
+    bench = pd.read_parquet(d / "benchmark.parquet")
     return CuratedData(
         key=card["key"], name=card["name"], base_currency=card["base_currency"], **read,
-        benchmark=pd.read_parquet(d / "benchmark.parquet")["benchmark"],
+        benchmark=bench["benchmark"],
+        benchmark_price=bench["benchmark_price"] if "benchmark_price" in bench else None,
         calendar=pd.read_parquet(d / "calendar.parquet"), assets=pd.read_parquet(d / "assets.parquet"),
         fx=fx, card=card, quality=quality,
     )

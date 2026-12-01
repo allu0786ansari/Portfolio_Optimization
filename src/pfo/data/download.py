@@ -16,6 +16,7 @@ File layout (Phase 1)::
 
     data/raw/<TICKER>.parquet            equities: the full candidate pool (v1 names included)
     data/raw/benchmark_<name>.parquet    index levels (^NSEI, ^GSPC)
+    data/raw/benchmark_<name>_tr.parquet total-return proxies (NIFTYBEES.NS, SPY: adjusted ETF closes)
     data/raw/fx/<PAIR>.parquet           FX (USDINR) for the global USD universe
     data/raw/macro/<NAME>.parquet        macro series (VIX, rates, DXY, gold, oil)
     data/raw/_manifest.json              sha256 + rows + dates per file (keys are relative paths)
@@ -149,6 +150,8 @@ def download(
         names = spec["pool"] if members == "pool" else spec["tickers"]
         jobs += [(u, t, f"{safe_name(t)}.parquet") for t in names]
         jobs.append((u, str(spec["benchmark_ticker"]), f"benchmark_{spec['benchmark']}.parquet"))
+        if extras:
+            jobs.append((u, str(spec["benchmark_tr_ticker"]), f"benchmark_{spec['benchmark']}_tr.parquet"))
     if extras:
         (out_dir / "fx").mkdir(exist_ok=True)
         (out_dir / "macro").mkdir(exist_ok=True)

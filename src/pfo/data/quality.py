@@ -66,6 +66,8 @@ class QualityReport:
     jumps_neutralised: list[str] = field(default_factory=list)
     gap_sessions_filled: int = 0
     gap_sessions_unfilled: int = 0
+    off_calendar_dates: list[str] = field(default_factory=list)
+    filled_gap_dates: list[str] = field(default_factory=list)
     stale_sessions: int = 0
     rows_out: int = 0
     first: str | None = None
@@ -129,6 +131,7 @@ def clean_ohlcv(
     sess = calendars.sessions(exchange, df.index.min(), df.index.max())
     on_cal = df.index.isin(sess)
     rep.off_calendar_dropped = int((~on_cal).sum())
+    rep.off_calendar_dates = [str(d.date()) for d in df.index[~on_cal]]
     df = df.loc[on_cal]
 
     prices = df[PRICE_COLS].astype(float)
@@ -203,6 +206,7 @@ def clean_ohlcv(
     out.loc[fillable, "Volume"] = 0.0
     out["filled"] = fillable
     rep.gap_sessions_filled = int(fillable.sum())
+    rep.filled_gap_dates = [str(d.date()) for d in out.index[fillable.to_numpy()]]
     rep.gap_sessions_unfilled = int((missing & ~fillable).sum())
 
     c = out["Close"]

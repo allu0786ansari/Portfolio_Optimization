@@ -137,6 +137,9 @@ def analyse_universe(d: CuratedData, args: argparse.Namespace) -> dict[str, Any]
     common = results["equal_weight"].net_returns.index
     bench_r = d.benchmark.pct_change(fill_method=None).reindex(common).fillna(0.0)
     bench = M.summary(bench_r)
+    bench["source"] = d.card.get("benchmark", {})
+    if d.benchmark_price is not None:
+        bench["price_index"] = M.summary(d.benchmark_price.pct_change(fill_method=None).reindex(common).fillna(0.0))
 
     # Survivorship: same strategies on today's top-K (static) vs the PIT universe.
     surv: dict[str, Any] = {}
@@ -230,8 +233,14 @@ def render(summary: dict[str, Any]) -> str:
                          f"{_f(m['cagr'], True)} | {_f(m['ann_vol'], True)} | {_f(m['max_drawdown'], True)} | "
                          f"{_f(m['annual_turnover'])} | {_f(m['annual_cost_drag'], True)} |")
         b = u["benchmark"]
-        lines.append(f"| *index benchmark* | {_f(b['sharpe'])} | | | {_f(b['cagr'], True)} | "
+        lines.append(f"| *benchmark, total return* | {_f(b['sharpe'])} | | | {_f(b['cagr'], True)} | "
                      f"{_f(b['ann_vol'], True)} | {_f(b['max_drawdown'], True)} | | |")
+        if "price_index" in b:
+            bp = b["price_index"]
+            lines.append(f"| *price index (no dividends)* | {_f(bp['sharpe'])} | | | {_f(bp['cagr'], True)} | "
+                         f"{_f(bp['ann_vol'], True)} | {_f(bp['max_drawdown'], True)} | | |")
+        if b.get("source"):
+            lines += ["", "Benchmark: " + "; ".join(f"{k}: {v}" for k, v in b["source"].items()) + "."]
         lines += ["", "Cost sensitivity (net Sharpe):", "",
                   "| Strategy | " + " | ".join(f"{m:g}x" for m in COST_MULTIPLIERS) + " |",
                   "|---|" + "---|" * len(COST_MULTIPLIERS)]
@@ -255,7 +264,7 @@ def render(summary: dict[str, Any]) -> str:
         if "spa_vs_equal_weight" in o:
             lines.append(f"* Hansen SPA vs equal weight: p = **{_f(o['spa_vs_equal_weight']['p_consistent'], nd=3)}** "
                          "(small p = some configuration genuinely beats 1/N)")
-        lines.append(f"* Hansen SPA vs index: p = **{_f(o['spa_vs_index']['p_consistent'], nd=3)}**")
+        lines.append(f"* Hansen SPA vs the total-return benchmark: p = **{_f(o['spa_vs_index']['p_consistent'], nd=3)}**")
         if "cpcv" in o:
             cp = o["cpcv"]
             lines.append(f"* CPCV ({cp['n_paths']} paths) of 'pick the in-sample best': Sharpe mean "

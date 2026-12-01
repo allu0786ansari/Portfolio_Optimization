@@ -68,10 +68,14 @@ SP500_POOL: tuple[str, ...] = tuple(dict.fromkeys(list(SP500_V1) + list(_US_CURR
 
 # Phase 0 compatibility: legacy env / v1 baseline / old LSTM pipeline read these.
 UNIVERSES: dict[str, dict[str, Any]] = {
+    # benchmark_ticker: the price index; benchmark_tr_ticker: an ETF whose adjusted close includes
+    # dividends - the total-return proxy used for comparisons (stock returns include dividends too).
     "nifty": {"tickers": NIFTY_V1, "pool": NIFTY_POOL, "benchmark": "nifty50",
-              "benchmark_ticker": "^NSEI", "currency": "INR", "exchange": "NSE"},
+              "benchmark_ticker": "^NSEI", "benchmark_tr_ticker": "NIFTYBEES.NS",
+              "currency": "INR", "exchange": "NSE"},
     "sp500": {"tickers": SP500_V1, "pool": SP500_POOL, "benchmark": "sp500",
-              "benchmark_ticker": "^GSPC", "currency": "USD", "exchange": "NYSE"},
+              "benchmark_ticker": "^GSPC", "benchmark_tr_ticker": "SPY",
+              "currency": "USD", "exchange": "NYSE"},
 }
 
 # Non-equity series used by curation (FX) and the macro feature set (as-of joined).

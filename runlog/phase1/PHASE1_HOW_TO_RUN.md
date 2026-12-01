@@ -58,8 +58,9 @@ The report must say **Engine validation … PASS**. Synthetic numbers prove the 
 ```
 
 * Deletes `data\raw\` (prices, `fx\`, `macro\`, manifest) and downloads from **2010-01-01 to today**:
-  the Nifty pool (~77 names) and S&P pool (~76 names), `^NSEI`, `^GSPC`, USD/INR (`INR=X`) and
-  7 macro series (VIX, India VIX, 10y and 3m US yields, dollar index, gold, oil).
+  the Nifty pool (~77 names) and S&P pool (~76 names), the price indices `^NSEI` and `^GSPC`, their
+  total-return proxies `NIFTYBEES.NS` and `SPY` (ETF adjusted closes include dividends, like the stock
+  data), USD/INR (`INR=X`) and 7 macro series (VIX, India VIX, 10y and 3m US yields, dollar index, gold, oil).
 * Some names fail for ordinary reasons (e.g. `HDFC.NS` was delisted after its 2023 merger,
   renamed tickers): they are listed under `failures` in `data\raw\_manifest.json` and excluded.
   Exit code 1 only if a **benchmark or FX** series failed — then just run it again (Yahoo rate limits).

@@ -79,6 +79,8 @@ def synthetic_fetcher(start: str = "2014-01-01", end: str = "2021-01-01", n_per_
         bench_r = pd.concat(rets, axis=1, sort=True).reindex(sess).mean(axis=1).fillna(0.0)
         lvl = 1000 * np.cumprod(1 + bench_r.to_numpy())
         data[str(spec["benchmark_ticker"])] = _ohlcv(lvl, np.full(n, 1e8), rng, sess)
+        tr = lvl * np.exp(np.arange(n) * 0.00006)  # + ~1.5%/yr dividends
+        data[str(spec["benchmark_tr_ticker"])] = _ohlcv(tr, np.full(n, 1e7), rng, sess)
 
     bdays = pd.bdate_range(start, pd.Timestamp(end) - pd.Timedelta(days=1))
     fx = 60 * np.exp(np.cumsum(rng.normal(0.0001, 0.003, len(bdays))))

@@ -282,3 +282,15 @@ def test_global_calendar_ends_where_every_exchange_has_reported(synth_raw, tmp_p
     assert c.dates[-1] == pd.Timestamp(us_last).tz_localize(None).normalize()
     regions = c.assets["region"]
     assert c.eligible.iloc[-1][regions == "sp500"].sum() == 10
+
+
+def test_benchmark_is_total_return_with_price_index_kept(synth_curated):
+    b = synth_curated["B"]
+    assert b.benchmark_price is not None
+    years = len(b.dates) / 252
+    tr = (b.benchmark.iloc[-1] / b.benchmark.iloc[0]) ** (1 / years)
+    px = (b.benchmark_price.iloc[-1] / b.benchmark_price.iloc[0]) ** (1 / years)
+    assert tr > px  # dividends
+    assert "SPY" in b.card["benchmark"]["sp500"]
+    c = synth_curated["C"]
+    assert set(c.card["benchmark"]) == {"nifty", "sp500"}
