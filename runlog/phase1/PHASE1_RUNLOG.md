@@ -5,7 +5,8 @@
 | Branch | `phase1` (from `main` @ `2730301`, after the Phase 0 merge) |
 | Dates | 2026-12-01 |
 | Exit gate (proposal §12) | *1/N and min-variance reproduce reference statistics* |
-| Result | **PASS on real data**: event engine = vectorised reference = Phase 0 simulator to **6.7e-16** on universes A and B ([report](artifacts/real/report.md), workflow run [46638650593](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46638650593)) |
+| Result | **PASS on real data**, on GitHub (workflow run [46645898021](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46645898021), [report](artifacts/real/report.md)) and on the user's Windows 11 / VS Code machine: event engine = vectorised reference = Phase 0 simulator to **6.7e-16** on universes A and B |
+| Merged | into `main` on 2026-12-01 |
 | How to run | [`PHASE1_HOW_TO_RUN.md`](PHASE1_HOW_TO_RUN.md) |
 
 ## 1. Environment used for the build
@@ -89,26 +90,34 @@ decisions unchanged when future returns are shuffled.
 | [46633575189](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46633575189) | `5384968` | ❌ curate | `exchange_calendars` 4.13 has NSE holidays only to **2026-12-31**; extending to a month-end raised. → calendar bounds are clamped; later weekdays are sessions with a warning. |
 | [46635237179](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46635237179) | `5f9c355` | ❌ real-data tests | (a) **VEDL.NS −65 % on 2026-04-30** is Vedanta's demerger (Yahoo does not adjust Indian spin-offs) and was booked as a loss → all post-burn-in moves beyond ±60 % (and split-sized falls) are now neutralised and quarantined; 40–60 % falls stay real and flagged (YESBANK −56 %). (b) Universe C ended on 2026-12-01, which had an NSE close but no NYSE close yet (run at 11:20 UTC) → no US name was eligible on the last row; the calendar now ends where every exchange has reported. |
 | [46636764242](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46636764242) | `1221a78` | ✅ | First complete report. Its benchmark was the **price** index (no dividends) while stock returns are dividend-adjusted, which flattered every strategy by ~1–2 %/yr (SPA vs index p = 0.016 / 0.000 / 0.001). |
-| [46638650593](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46638650593) | `a5234e7` | ✅ **final** | Total-return benchmarks (NIFTYBEES.NS, SPY). Outputs in [`artifacts/real/`](artifacts/real/). |
+| [46638650593](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46638650593) | `a5234e7` | ✅ | Total-return benchmarks (NIFTYBEES.NS, SPY). |
+| local Windows run | `8d110e4` | ⚠️ interrupted | The download looked hung: four dead tickers each took 30 s of retries. Two were renames — `LTIM`→`LTM` (2026-02-27), `TATAMOTORS`→`TMPV` (2025-10-24, plus the demerged `TMCV`); HDFC Ltd and WBA are gone. → renamed symbols used; gone names no longer requested (listed as survivorship gaps); an empty answer is retried once; progress counter; documented demergers (Tata Motors −40 % on 2025-10-14, below the automatic threshold) neutralised. |
+| [46645898021](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46645898021) | `8d94d45` | ✅ **final** | 164 series, **0 failures**, all pool names loaded. Outputs in [`artifacts/real/`](artifacts/real/). |
 
-Final run: 159 files downloaded (2010-01-04 → 2026-12-01); 4 failures, all names that no longer trade
-under that ticker — `HDFC.NS` (merged 2023), `TATAMOTORS.NS` (demerged 2025), `LTIM.NS` (404), `WBA` (taken
-private 2025). Tests with data: **216 passed**; leakage suites **19 passed**; Phase 0 leakage scan on real
-data passed; report runtime 80 s.
+Final run: 164 series downloaded (2010-01-04 → 2026-12-01), **no failures**; HDFC Ltd (merged 2023) and
+Walgreens (private 2025) are listed under `not_downloaded` as known survivorship gaps. Tests with data:
+**219 passed**; leakage suites **19 passed**; Phase 0 leakage scan on real data passed.
+
+### 3.2a Local run on Windows 11 / VS Code (user, 2026-12-01)
+
+`tasks.ps1 data → curate → features → test → phase1-report` on Python 3.13.3 (uv 0.13.10): **223 passed**
+(including the real-data checks, nothing skipped), coverage 86 %; exit gate **PASS** (6.66e-16 on A and B,
+C 7.2e-3 informational); report in 114 s. The local numbers match the GitHub run.
 
 ### 3.3 Data quality on real data (`artifacts/real/<universe>/quality.json`)
 
 | | A nifty | B sp500 |
 |---|---|---|
-| names loaded / pool | 74 / 77 | 75 / 76 |
+| names loaded / pool | 77 / 77 | 75 / 75 |
 | ever eligible | 70 | 66 |
 | first investable | 2011-01-31 | 2010-12-31 |
 | bad ticks repaired | 0 | 0 |
 | start truncated | 1 (NESTLEIND +76 % on 2010-01-08 — the Phase 0 open item) | 0 |
-| corporate actions neutralised | 1 (VEDL −65 %, 2026-04-30) | 0 |
+| documented corporate actions neutralised | 2 (TMPV −40 % on 2025-10-14, Tata Motors CV demerger; VEDL −65 % on 2026-04-30, Vedanta demerger) | 0 |
+| benchmark repairs | NIFTYBEES 1:10 unit split shown by Yahoo as −90 % (2019-12-19) and +897 % (2019-12-23): both neutralised | none |
 | large moves kept and flagged | 5 (YESBANK −56 %/+45 %/+58 % in March 2020, PNB +46 %, INDUSINDBK +45 %) | 4 (NFLX +42 %, AMD +52 %, XRX +43 %/−40 %) |
-| off-calendar rows dropped | 12 per NSE name — mostly Diwali *Muhurat* sessions (e.g. 2017-10-19, 2024-11-01, 2025-10-21) that Yahoo records and the exchange calendar lists as holidays | 0 |
-| short gaps filled | 8 per NSE name (e.g. 2010-11-05, 2024-01-20 special session) | 0 |
+| off-calendar rows dropped | ~12 per NSE name — mostly Diwali *Muhurat* sessions (e.g. 2017-10-19, 2024-11-01, 2025-10-21) that Yahoo records and the exchange calendar lists as holidays | 0 |
+| short gaps filled | ~8 per NSE name (e.g. 2010-11-05, 2024-01-20 special session) | 0 |
 
 ### 3.4 Phase 1 report on real data (`artifacts/real/report.md`)
 
@@ -117,31 +126,31 @@ evaluation 2011 → 2026-11 (186–197 decisions per universe). Sharpe ratios ar
 
 | Universe | Equal weight | Min-var 252/20 % | Markowitz v1 | Best config | Benchmark (TR) | Price index |
 |---|---|---|---|---|---|---|
-| A nifty (INR) | 0.78 | 1.02 | **1.06** | markowitz_v1 | 0.79 | 0.69 |
+| A nifty (INR) | 0.77 | 1.02 | **1.05** | markowitz_v1 | 0.79 | 0.69 |
 | B sp500 (USD) | **0.88** | 0.79 | 0.86 | min_var_126_cap20 0.90 | 0.84 | 0.73 |
-| C global (USD) | 0.86 | 0.80 | **0.92** | markowitz_v1 | 0.78 | 0.67 |
+| C global (USD) | 0.85 | 0.80 | **0.92** | markowitz_v1 | 0.78 | 0.67 |
 
 | Universe | PBO | SPA vs 1/N (p) | SPA vs TR benchmark (p) | CPCV "pick IS best" (mean path Sharpe) | Survivorship: EW CAGR, PIT → static |
 |---|---|---|---|---|---|
-| A | 0.11 | 0.53 | 0.076 | 1.06 | 13.5 % → 20.3 % (+6.8 %/yr) |
+| A | 0.10 | 0.53 | 0.097 | 1.05 | 13.4 % → 20.3 % (+6.9 %/yr) |
 | B | **0.89** | 0.62 | 0.052 | 0.74 (< EW 0.88) | 16.4 % → 23.5 % (+7.1 %/yr) |
-| C | 0.46 | 0.70 | 0.018 | 0.79 | 12.4 % → 18.8 % (+6.4 %/yr) |
+| C | 0.41 | 0.69 | 0.022 | 0.81 | 12.3 % → 18.8 % (+6.5 %/yr) |
 
 What the numbers say:
 
 1. **No classical configuration beats 1/N with statistical confidence** in any universe (SPA vs equal weight
-   p = 0.53–0.70). Markowitz/min-var look better in A and C, but the difference is within noise.
+   p = 0.53–0.69). Markowitz/min-var look better in A and C, but the difference is within noise.
 2. **Selecting the in-sample best is close to useless in the US** (PBO 0.89; the CPCV selection procedure
-   earns 0.74 against 0.88 for plain 1/N). In India the ranking is stable (PBO 0.11), which is why the
+   earns 0.74 against 0.88 for plain 1/N). In India the ranking is stable (PBO 0.10), which is why the
    selected strategy holds up there.
 3. **Survivorship bias is large**: holding today's 30 most liquid names over the whole history adds
-   6.4–7.1 %/yr CAGR to equal weight (Sharpe 0.78 → 1.12 in A, 0.88 → 1.18 in B). Phase 0's S&P equal-weight
+   6.5–7.1 %/yr CAGR to equal weight (Sharpe 0.77 → 1.12 in A, 0.88 → 1.18 in B). Phase 0's S&P equal-weight
    Sharpe of 1.42 is the clearest example; the PIT figure is 0.88.
 4. **Costs matter for short look-backs**: min-var with a 63-day window (6–8× annual turnover) loses
-   0.07–0.17 Sharpe between the cost-free and the realistic run and up to 0.35 at 2× costs
-   (C: 0.94 → 0.77 → 0.59); equal weight loses 0.02–0.04 at 1×.
+   0.07–0.18 Sharpe between the cost-free and the realistic run and up to 0.36 at 2× costs
+   (C: 0.94 → 0.76 → 0.58); equal weight loses 0.02–0.04 at 1×.
 5. **Dividends**: against the price index every strategy "beat the market" with p ≤ 0.016; against total-return
-   ETF proxies the evidence weakens to p = 0.018–0.076. Phase 2+ comparisons use the total-return series.
+   ETF proxies the evidence weakens to p = 0.022–0.097. Phase 2+ comparisons use the total-return series.
 6. DSR of the best configuration is 1.00 in all three universes. DSR tests "Sharpe > 0 after the number of
    trials"; long-only equity clears that easily. It is not a test against 1/N — SPA is.
 
@@ -166,6 +175,8 @@ These results are the hurdle for Phase 2 (signals) and Phase 3 (optimisers/RL): 
 
 * Official PIT index constituents and delisted companies (licensed data) — the pools still miss names that
   disappeared from Yahoo (HDFC Ltd, WBA, …); survivorship is reduced, not removed.
+* Corporate actions beyond the documented list (`KNOWN_CORPORATE_ACTIONS`) are caught only by the ±60 % rule;
+  a licensed corporate-actions feed would replace both.
 * `exchange_calendars` NSE holidays end on 2026-12-31: upgrade the package in January 2027 (until then
   weekdays are used after that date, with a warning).
 * NIFTY 50 TRI itself is not on Yahoo; NIFTYBEES carries the ETF's expense ratio and tracking error.

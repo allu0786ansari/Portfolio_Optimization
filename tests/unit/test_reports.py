@@ -56,3 +56,24 @@ def test_baseline_cli_synthetic_with_rl(tmp_path):
     assert rc == 0
     s = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))["universes"]["synthetic"]
     assert "rl_ppo" in s["strategies"] and "rl_ppo" in s["vs_equal_weight"]
+
+
+def test_phase1_report_on_synthetic_data(tmp_path):
+    """pfo-phase1 end to end: synthetic download -> curate -> engines -> statistics -> report."""
+    import json
+
+    from pfo.reports import phase1
+
+    rc = phase1.main(["--source", "synthetic", "--quick", "--universe", "A", "C", "--synthetic-assets", "15",
+                      "--n-boot", "30", "--spa-boot", "50", "--pbo-splits", "8", "--pbo-max", "40",
+                      "--cpcv-groups", "6", "--out", str(tmp_path)])
+    assert rc == 0
+    summary = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
+    assert summary["gate"]["passed"] and summary["gate"]["universes"] == ["A"]
+    a = summary["universes"]["A"]
+    assert set(a["strategies"]) == {"equal_weight", "inverse_vol_63", "min_var_252_cap20", "markowitz_v1"}
+    assert {"pbo", "dsr_best", "spa_vs_equal_weight", "spa_vs_index", "cpcv"} <= set(a["overfitting"])
+    assert a["survivorship"]["equal_weight"]["static_cagr"] != a["survivorship"]["equal_weight"]["pit_cagr"]
+    report = (tmp_path / "report.md").read_text(encoding="utf-8")
+    assert "Engine validation" in report and "PASS" in report and "informational" in report
+    assert (tmp_path / "nifty" / "metrics.csv").exists() and (tmp_path / "global" / "equity.csv").exists()

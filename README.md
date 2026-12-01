@@ -19,8 +19,8 @@
 ---
 
 > [!WARNING]
-> **v2 rebuild in progress.** Phase 0 (remediation) is merged to `main`; **Phase 1 (data platform &
-> event-driven backtester) is on branch `phase1`.**
+> **v2 rebuild in progress.** Phase 0 (remediation) and Phase 1 (data platform & event-driven
+> backtester) are merged to `main`.
 > A code audit found that the v1 results below were produced with **look-ahead bias** (the RL
 > agent was rewarded with a return it could already see) and **overlapping test windows**
 > (735 unique days counted as 3,780). They are kept for the record but are **not valid**.

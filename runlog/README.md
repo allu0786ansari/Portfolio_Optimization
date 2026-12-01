@@ -21,7 +21,7 @@ Each phase is built on its own branch from the current `main`, and is merged int
 
 ```
 main ─┬─ phase0 ─► merged 2026-12-01
-      ├─ phase1 ─► exit gate passed 2026-12-01; merged after the local run
+      ├─ phase1 ─► merged 2026-12-01
       └─ phase2 … phase7 ─► tag v2.0.0
 ```
 
@@ -34,7 +34,7 @@ main ─┬─ phase0 ─► merged 2026-12-01
 | Phase | Weeks | Branch | Goal | Exit gate | Status |
 |---|---|---|---|---|---|
 | 0 Remediate | 1–2 | `phase0` | Fix v1 defects; leakage-safe core; CI green | Leakage suite passes on v1 data; CI < 10 min | ✅ done — exit gate passed on fresh real data; CI green; **merged to `main` 2026-12-01** |
-| 1 Data & backtester | 3–5 | `phase1` | PIT data, calendars, FX, event-driven simulator, CPCV | 1/N and min-var reproduce reference stats | ✅ exit gate passed on fresh real data (engines agree to 6.7e-16); CI green — **awaiting your local run, then merge to `main`** |
+| 1 Data & backtester | 3–5 | `phase1` | PIT data, calendars, FX, event-driven simulator, CPCV | 1/N and min-var reproduce reference stats | ✅ done — exit gate passed on fresh real data on GitHub and on Windows (engines agree to 6.7e-16); CI green; **merged to `main` 2026-12-01** |
 | 2 Signals & risk | 6–8 | `phase2` | Forecasters, conformal, regimes, risk models | ≥ 1 forecaster passes rank-IC rule | ⏳ |
 | 3 Classical & RL | 9–10 | `phase3` | Convex/robust/CVaR/HRP/BL/MIQP; redesigned RL | Strategy CPCV report with DSR/PBO | ⏳ |
 | 4 Quantum track | 11–14 | `phase4` | IR compiler, QUBO/HUBO, simulators, hardware | Pre-registered benchmark executed | ⏳ |
