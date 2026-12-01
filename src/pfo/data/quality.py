@@ -13,16 +13,19 @@ changed. Rules, in order:
 4. **unreversed extreme jumps** (|move| > ``jump_threshold``) in the first
    ``burn_in`` rows mean the start of the Yahoo history is unreliable (e.g.
    an unadjusted split): history before the jump is discarded. Later jumps
-   that look like **unadjusted corporate actions** - a rise above the
-   threshold (no large cap gains 60% in a day; reverse splits, mis-adjusted
-   demergers do) or a fall to ~1/k of the price (k = 2..10, a split; also
-   below the threshold, e.g. -50%) - are
-   *neutralised*: earlier prices are multiplied and volumes divided by the
-   jump factor (exactly what a vendor split adjustment does, so traded
-   value, returns before the break and liquidity ranks are unchanged).
-   Other large falls are real (YESBANK 2020-03-05: -56%) and are kept.
-   Every such jump starts a ``quarantine`` of ``quarantine_days`` sessions
-   during which the curation layer makes the asset ineligible;
+   beyond the threshold, and falls to ~1/k of the price (k = 2..10, an
+   unadjusted split, e.g. -50%), are treated as **unadjusted corporate
+   actions** and *neutralised*: earlier prices are multiplied and volumes
+   divided by the jump factor (what a vendor split adjustment does, so
+   traded value, returns before the break and liquidity ranks are
+   unchanged). Example: Vedanta's 2026 demerger appears in Yahoo as a -65%
+   day; shareholders received the demerged companies' shares, so booking it
+   as a loss would be wrong. Large-cap one-day moves beyond +-60% are
+   corporate actions in practice; the list is in the dataset card for review.
+   Falls between ``flag_threshold`` and the threshold are kept as real moves
+   and flagged (YESBANK 2020-03-05: -56%). Every jump starts a
+   ``quarantine`` of ``quarantine_days`` sessions during which the curation
+   layer makes the asset ineligible;
 5. missing sessions inside the series' life are **gaps**; gaps up to
    ``max_fill`` sessions are forward-filled (marked ``filled``), longer gaps
    stay NaN (the asset is not tradable then);
@@ -103,6 +106,7 @@ def clean_ohlcv(
     spike_threshold: float = 0.25,
     revert_tolerance: float = 0.05,
     jump_threshold: float = 0.6,
+    flag_threshold: float = 0.4,
     burn_in: int = 60,
     max_fill: int = 5,
     stale_run: int = 5,
@@ -156,19 +160,20 @@ def clean_ohlcv(
     def split_like(ratio: float) -> bool:
         return any(abs(ratio * k - 1.0) < split_tolerance for k in range(2, 11))
 
-    # candidates: any move beyond the threshold, plus split-sized falls (-50%, -67%, ...) below it
-    cand = (r.abs() > jump_threshold) | ((r < -0.45) & (1.0 + r).map(lambda x: split_like(float(x))))
-    jumps = r[cand.fillna(False)]
+    # candidates: any move beyond the flag threshold (split-sized falls are caught there too)
+    jumps = r[(r.abs() > flag_threshold).fillna(False)]
     breaks: list[pd.Timestamp] = []
     for d, v in jumps.items():
         pos = prices.index.get_loc(d)
         assert isinstance(pos, int)
         day = pd.Timestamp(d)
-        if pos < burn_in:
-            rep.start_truncated_at = str(day.date())
-            continue
         ratio = 1.0 + float(v)
-        if v > 0 or split_like(ratio):
+        corporate = abs(v) > jump_threshold or (v < -0.45 and split_like(ratio))
+        if pos < burn_in:
+            if corporate:
+                rep.start_truncated_at = str(day.date())
+            continue
+        if corporate:
             before = prices.index < day
             prices.loc[before, PRICE_COLS] = prices.loc[before, PRICE_COLS] * ratio
             vol.loc[before] = vol.loc[before] / ratio

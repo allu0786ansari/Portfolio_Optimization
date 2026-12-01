@@ -71,13 +71,14 @@ def test_isolated_bad_tick_is_repaired_and_reported():
 
 def test_real_crash_is_kept_but_flagged():
     df = _series()
-    df.iloc[200:, :4] *= 0.3  # -70% and no reversal (YESBANK-style)
+    df.iloc[200:, :4] *= 0.44  # -56% and no reversal (YESBANK 2020-03-05)
     out, rep = clean_ohlcv(df, "X", "NYSE")
-    assert rep.jumps_flagged and not rep.spikes_repaired
+    assert rep.jumps_flagged and not rep.spikes_repaired and not rep.jumps_neutralised
     assert out["Close"].iloc[200] == pytest.approx(df["Close"].iloc[200])
+    assert out["quarantine"].iloc[200]
 
 
-@pytest.mark.parametrize("factor", [1.65, 0.5])  # mis-adjusted demerger / unadjusted 2:1 split
+@pytest.mark.parametrize("factor", [1.65, 0.35, 0.5])  # reverse split / demerger (Vedanta 2026) / 2:1 split
 def test_corporate_action_like_jump_is_neutralised_and_quarantined(factor):
     df = _series()
     df.iloc[200:, :4] *= factor
@@ -254,8 +255,30 @@ def test_calendar_beyond_published_holidays_falls_back_to_weekdays():
         pytest.skip("installed exchange_calendars has no NSE bound")
     s = calendars.sessions("NSE", cap - pd.Timedelta(days=20), cap + pd.Timedelta(days=20))
     after = s[s > cap]
-    assert len(after) > 0 and (after.dayofweek < 5).all()
+    assert len(after) > 0 and (after.day_of_week < 5).all()
     closes = calendars.close_times_utc("NSE", after)
     assert (closes.dt.hour == 10).all()
     ends = month_end_sessions(["NSE", "NYSE"], cap - pd.Timedelta(days=60), cap - pd.Timedelta(days=1))
     assert len(ends) >= 1  # month-end extension past the bound does not raise
+
+
+def test_global_calendar_ends_where_every_exchange_has_reported(synth_raw, tmp_path):
+    """Ragged edge: today's NSE close exists, today's NYSE close does not yet."""
+    import shutil
+
+    from pfo.data.curate import curate
+    from pfo.data.universes import UNIVERSES
+
+    raw = tmp_path / "raw"
+    shutil.copytree(synth_raw, raw)
+    for t in [*UNIVERSES["sp500"]["pool"], "^GSPC"]:
+        name = "benchmark_sp500" if t == "^GSPC" else t
+        f = raw / f"{name}.parquet"
+        if f.exists():
+            df = pd.read_parquet(f)
+            df.iloc[:-3].to_parquet(f)  # US data stops 3 sessions earlier
+    c = curate("C", raw, k_per_region=10)
+    us_last = max(pd.read_parquet(raw / f"{t}.parquet").index.max() for t in UNIVERSES["sp500"]["pool"][:20])
+    assert c.dates[-1] == pd.Timestamp(us_last).tz_localize(None).normalize()
+    regions = c.assets["region"]
+    assert c.eligible.iloc[-1][regions == "sp500"].sum() == 10

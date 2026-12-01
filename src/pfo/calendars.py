@@ -107,13 +107,13 @@ def close_times_utc(exchange: str, dates: pd.DatetimeIndex) -> pd.Series:
         if cap is not None:
             last_close = pd.Timestamp(closes.dropna().iloc[-1])
             offset = last_close - last_close.normalize()
-            later = dates[(dates > cap) & (dates.dayofweek < 5)]
+            later = dates[(dates > cap) & (dates.day_of_week < 5)]
             out.loc[later] = later.tz_localize("UTC") + offset
     elif cap is not None:
         cal = _calendar(exchange, *_bounds(exchange, cap - pd.Timedelta(days=30), cap))
         last_close = pd.Timestamp(cal.closes.dropna().iloc[-1])
         offset = last_close - last_close.normalize()
-        later = dates[dates.dayofweek < 5]
+        later = dates[dates.day_of_week < 5]
         out.loc[later] = later.tz_localize("UTC") + offset
     out.name = "close_utc"
     return out

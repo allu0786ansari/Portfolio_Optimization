@@ -20,7 +20,8 @@ Input: the raw layout written by ``pfo-download``. Output, per universe,
 Rules
 -----
 * Calendar: the listing exchange's sessions (A, B) or the union of NSE and
-  NYSE sessions (C). On a date where an asset's exchange is closed its price
+  NYSE sessions (C), ending on the last date every exchange has reported
+  (a run at 11:00 UTC has today's NSE close but not today's NYSE close). On a date where an asset's exchange is closed its price
   is carried (return 0) and it cannot trade; dates are never dropped.
 * Every value is point-in-time: FX is joined as of the decision instant
   (``pfo.calendars``), so an NSE price is converted with the last FX fix
@@ -248,7 +249,13 @@ def curate(
         raise FileNotFoundError(f"no raw files for {spec.name} under {raw_dir}; run pfo-download first")
 
     first = min(c.index[0] for c in cleaned.values())
-    last = max(c.index[-1] for c in cleaned.values())
+    # Ragged edge: end at the last date for which EVERY exchange has reported (e.g. a run at
+    # 11:00 UTC has today's NSE close but not yet today's NYSE close).
+    last_by_exchange: dict[str, pd.Timestamp] = {}
+    for t, c in cleaned.items():
+        ex = meta[t]["exchange"]
+        last_by_exchange[ex] = max(last_by_exchange.get(ex, c.index[-1]), c.index[-1])
+    last = min(last_by_exchange.values())
     calendar = calendars.union_sessions(spec.exchanges, first, last)
     decision_utc = calendars.decision_times_utc(spec.decision_exchange, calendar, spec.exchanges)
 
