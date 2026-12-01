@@ -16,22 +16,23 @@ A consolidated `COMPLETE_RUNLOG.md` is written at the end of Phase 7.
 
 ## Branch strategy
 
-Each phase is built on its own branch, stacked on the previous one, and the
-whole stack is merged into `main` at the end:
+Each phase is built on its own branch from the current `main`, and is merged into
+`main` (fast-forward) as soon as its exit gate passes:
 
 ```
-main ── phase0 ── phase1 ── phase2 ── phase3 ── phase4 ── phase5 ── phase6 ── phase7 ──► merge to main
+main ─┬─ phase0 ─► merged 2026-12-01
+      └─ phase1 ─► merged when its exit gate passes ─ … ─ phase7 ─► tag v2.0.0
 ```
 
-* `phaseN` branches from `phaseN-1` (so later phases contain earlier fixes).
-* CI runs on every push to every branch; a phase is "done" when its exit gate passes.
-* Final step: merge `phase7` into `main` (fast-forward / PR), then tag `v2.0.0`.
+* `phaseN` branches from `main` after `phaseN-1` has been merged.
+* CI runs on every push to every branch (Ubuntu + Windows); a phase is merged only when CI is green
+  and its exit gate passes.
 
 ## Status
 
 | Phase | Weeks | Branch | Goal | Exit gate | Status |
 |---|---|---|---|---|---|
-| 0 Remediate | 1–2 | `phase0` | Fix v1 defects; leakage-safe core; CI green | Leakage suite passes on v1 data; CI < 10 min | ✅ done — exit gate passed on fresh real data; CI green (Ubuntu + Windows) |
+| 0 Remediate | 1–2 | `phase0` | Fix v1 defects; leakage-safe core; CI green | Leakage suite passes on v1 data; CI < 10 min | ✅ done — exit gate passed on fresh real data; CI green; **merged to `main` 2026-12-01** |
 | 1 Data & backtester | 3–5 | `phase1` | PIT data, calendars, FX, event-driven simulator, CPCV | 1/N and min-var reproduce reference stats | ⏳ |
 | 2 Signals & risk | 6–8 | `phase2` | Forecasters, conformal, regimes, risk models | ≥ 1 forecaster passes rank-IC rule | ⏳ |
 | 3 Classical & RL | 9–10 | `phase3` | Convex/robust/CVaR/HRP/BL/MIQP; redesigned RL | Strategy CPCV report with DSR/PBO | ⏳ |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Branch | `phase0` (from `main` @ `58291e5`) |
+| Branch | `phase0` (from `main` @ `58291e5`) — merged into `main` (fast-forward) on 2026-12-01 |
 | Date | 2026-11-25 (IST) |
 | Goal | Fix the v1 defects found in the audit; build the leakage-safe core every later phase depends on; get CI green. |
 | Exit gate (proposal §17.1) | Leakage suite passes on v1 data; CI < 10 min. |
