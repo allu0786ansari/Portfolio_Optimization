@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "portfolio-optimizer"
 version = "2.0.0a0"
-description = "Hybrid classical-quantum portfolio optimization platform (v2, phase 0: leakage-safe core)"
+description = "Hybrid classical-quantum portfolio optimization platform (v2)"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = { text = "MIT" }
@@ -20,6 +20,8 @@ dependencies = [
     "python-dotenv>=1.0",
     "pydantic>=2.7",
     "cvxpy>=1.6",
+    "pandera[pandas]>=0.30",
+    "exchange-calendars>=4.10",
 ]
 
 [project.optional-dependencies]
@@ -53,6 +55,9 @@ dev = [
 pfo-v1-baseline = "pfo.reports.v1_baseline:main"
 pfo-leakage-scan = "pfo.reports.leakage_scan:main"
 pfo-download = "pfo.data.download:main"
+pfo-curate = "pfo.data.curate:main"
+pfo-features = "pfo.features.registry:main"
+pfo-phase1 = "pfo.reports.phase1:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

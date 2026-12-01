@@ -46,7 +46,7 @@ jobs:
       - name: Mypy (src/pfo)
         run: mypy
 
-      - name: Leakage suite (Phase 0 exit gate)
+      - name: Leakage suites (Phase 0 + Phase 1)
         run: pytest tests/leakage -m leakage -v
 
       - name: Full test suite with coverage
@@ -60,10 +60,16 @@ jobs:
           pfo-v1-baseline --source synthetic --rl-timesteps 2000 --n-boot 200 --synthetic-days 1300 \
             --out ci-artifacts/baseline_smoke
 
+      - name: Phase 1 smoke run (synthetic download -> curate -> event engine -> PBO/DSR/SPA/CPCV)
+        run: |
+          pfo-phase1 --source synthetic --quick --n-boot 100 --spa-boot 200 --pbo-max 500 \
+            --synthetic-assets 25 --out ci-artifacts/phase1_smoke
+          grep -q "Engine validation.*PASS" ci-artifacts/phase1_smoke/report.md
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: phase0-ci-artifacts
+          name: ci-artifacts
           path: |
             ci-artifacts/
             coverage.xml
@@ -102,6 +108,12 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase0-smoke --rl-timesteps 2000 --n-boot 100 --synthetic-days 1300
           if (-not (Select-String -Path reports\phase0\synthetic\report.md -Pattern "Corrected v1 baseline" -Quiet)) { exit 1 }
+
+      - name: tasks.ps1 phase1-smoke  (synthetic Phase 1 pipeline on Windows)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase1-smoke --n-boot 100 --spa-boot 200 --pbo-max 500 --synthetic-assets 25
+          if (-not (Select-String -Path reports\phase1\synthetic\report.md -Pattern "Engine validation.*PASS" -Quiet)) { exit 1 }
 
   docker:
     name: Docker build + smoke test

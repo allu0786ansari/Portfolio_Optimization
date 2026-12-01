@@ -11,7 +11,7 @@ allocator) plus a minimum-variance benchmark under the v2 timing contract:
 
 Usage::
 
-    pfo-v1-baseline --source v1 --universe both          # real data (after fetch_data)
+    pfo-v1-baseline --source v1 --universe both          # real data (after pfo-download)
     pfo-v1-baseline --source synthetic --rl-timesteps 5000  # smoke run, no downloads
 """
 

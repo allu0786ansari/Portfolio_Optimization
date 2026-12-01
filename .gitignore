@@ -22,7 +22,8 @@ env/
 data/raw/
 data/processed/
 data/processed.dvc
-data/raw/
+data/curated/
+data/features/
 
 # DVC internals
 .dvc/tmp/
@@ -79,3 +80,6 @@ mlflow-data/
 # Trained model binaries (registry is the source of truth)
 models/rl_agent/saved_models/*.zip
 models/rl_agent/saved_models/*.spec.json
+
+# Phase 1 synthetic report inputs (regenerated)
+reports/**/_synthetic/

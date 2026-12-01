@@ -1,0 +1,125 @@
+name: Phase 1 - real data run
+
+# Fresh download of the Phase 1 data set (equity pools incl. former index
+# members, benchmarks, FX, macro), curation of universes A/B/C, feature
+# materialisation, leakage gates, tests and the Phase 1 report - on GitHub's
+# runners (they can reach Yahoo Finance). Outputs are committed to
+# runlog/phase1/artifacts/real/ and uploaded as artifacts.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First date to download"
+        default: "2010-01-01"
+  push:
+    branches: [phase1]
+    paths:
+      - ".github/workflows/phase1-real-data.yml"
+
+permissions:
+  contents: write   # the last step commits the outputs to runlog/phase1/artifacts/real/
+
+defaults:
+  run:
+    shell: bash      # -eo pipefail: a failing command before "| tee" fails the step
+
+concurrency:
+  group: phase1-real-data-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.32"
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+  START: ${{ github.event.inputs.start || '2010-01-01' }}
+
+jobs:
+  real-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked deps (CPU torch)
+        run: |
+          bash scripts/install_deps.sh "dev rl ml serving data"
+          uv pip install --system --no-deps -e .
+          mkdir -p reports/phase1
+
+      - name: 1. Fresh download - pools, benchmarks, FX, macro (writes data/raw/_manifest.json)
+        run: pfo-download --universe both --start "$START" 2>&1 | tee reports/phase1/download_log.txt
+
+      - name: 2. Curate universes A (nifty) / B (sp500) / C (global USD)
+        run: pfo-curate --universe A B C 2>&1 | tee reports/phase1/curate_log.txt
+
+      - name: 3. Materialise versioned feature sets
+        run: pfo-features --universe A B C 2>&1 | tee reports/phase1/features_log.txt
+
+      - name: 4. Leakage gates (Phase 0 + Phase 1 suites; Phase 0 scan on real data)
+        run: |
+          pytest tests/leakage -m leakage -q | tee reports/phase1/pytest_leakage.txt
+          pfo-leakage-scan --source v1 --universe both --out reports/phase1/leakage_scan_real.json
+
+      - name: 5. Tests including the real-data checks
+        env:
+          API_KEY: ci-test-key
+        run: pytest tests -q -m "not slow" | tee reports/phase1/pytest_real_data.txt
+
+      - name: 6. Phase 1 report (exit gate, backtests, cost sensitivity, survivorship, PBO/DSR/SPA/CPCV)
+        run: pfo-phase1 --source curated --out reports/phase1/real 2>&1 | tee reports/phase1/phase1_log.txt
+
+      - name: Job summary
+        if: always()
+        run: |
+          { echo "## Phase 1 real-data run"; echo; cat reports/phase1/real/report.md 2>/dev/null || echo "report did not finish"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 7. Commit outputs to runlog/phase1/artifacts/real
+        if: success()
+        run: |
+          DEST=runlog/phase1/artifacts/real
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          cp reports/phase1/real/report.md reports/phase1/real/summary.json "$DEST"/
+          for u in nifty sp500 global; do
+            mkdir -p "$DEST/$u"
+            cp reports/phase1/real/$u/metrics.csv reports/phase1/real/$u/cost_sensitivity_sharpe.csv \
+               reports/phase1/real/$u/eligible_count.csv "$DEST/$u"/
+            cp data/curated/$u/card.json data/curated/$u/quality.json "$DEST/$u"/
+            cp data/features/$u/*.json "$DEST/$u"/ 2>/dev/null || true
+          done
+          cp data/raw/_manifest.json "$DEST"/data_manifest.json
+          cp reports/phase1/leakage_scan_real.json reports/phase1/pytest_leakage.txt \
+             reports/phase1/pytest_real_data.txt "$DEST"/
+          for f in download_log curate_log features_log phase1_log; do
+            sed 's/\x1b\[[0-9;]*m//g' reports/phase1/$f.txt > "$DEST/$f.txt" || true
+          done
+          echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$DEST"/RUN_INFO.txt
+          echo "commit: ${{ github.sha }}" >> "$DEST"/RUN_INFO.txt
+          echo "finished_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$DEST"/RUN_INFO.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          git commit -m "phase1: real-data run outputs (workflow run ${{ github.run_id }})" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase1-real-reports
+          path: reports/phase1/
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase1-curated-data
+          path: |
+            data/raw/
+            data/curated/
+          retention-days: 30

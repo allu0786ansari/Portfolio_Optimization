@@ -1,4 +1,4 @@
-.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data train backtest serve dashboard up down logs clean
+.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data curate features phase1-smoke phase1-report data-version train backtest serve dashboard up down logs clean
 
 UV ?= uv
 EXTRAS = --extra dev --extra rl --extra ml --extra serving --extra data
@@ -42,8 +42,26 @@ phase0-smoke:    ## corrected-baseline pipeline on synthetic data (~3 min)
 phase0-baseline: ## corrected v1 baseline on real data (run `make data` first)
 	$(UV) run pfo-v1-baseline --source v1 --universe both --out reports/phase0/real
 
-data:            ## FRESH download of prices + benchmarks (deletes old data, writes _manifest.json)
+data:            ## FRESH download: equity pools + benchmarks + FX + macro (deletes old data)
 	$(UV) run pfo-download --universe both
+
+curate:          ## Phase 1: curated universes A/B/C in data/curated (run `make data` first)
+	$(UV) run pfo-curate --universe A B C
+
+features:        ## Phase 1: materialise versioned feature sets in data/features
+	$(UV) run pfo-features --universe A B C
+
+phase1-smoke:    ## Phase 1 report on synthetic data, 4 strategies (~1 min)
+	$(UV) run pfo-phase1 --source synthetic --quick --out reports/phase1/synthetic
+
+phase1-report:   ## Phase 1 report on real curated data (~2-5 min)
+	$(UV) run pfo-phase1 --source curated --out reports/phase1/real
+
+data-version:    ## optional: DVC-version data/raw + data/curated in ../pfo-dvc-store
+	test -d .dvc || $(UV) run dvc init
+	$(UV) run dvc remote add --default --force localstore ../pfo-dvc-store
+	$(UV) run dvc add data/raw data/curated
+	$(UV) run dvc push
 
 train:           ## train PPO + SAC (needs MLflow at $$MLFLOW_TRACKING_URI)
 	$(UV) run python -m models.rl_agent.train_agent --algo ppo

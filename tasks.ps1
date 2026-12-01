@@ -71,7 +71,12 @@ $Tasks = [ordered]@{
     "leakage-real"    = "Phase 0 exit gate on downloaded data (run 'data' first)"
     "phase0-smoke"    = "corrected-baseline pipeline on synthetic data (~3 min)"
     "phase0-baseline" = "corrected v1 baseline on real data (run 'data' first)"
-    "data"            = "FRESH download of prices + benchmarks (deletes old data, writes _manifest.json)"
+    "data"            = "FRESH download: equity pools + benchmarks + FX + macro (deletes old data, writes _manifest.json)"
+    "curate"          = "Phase 1: build curated universes A/B/C in data/curated (run 'data' first)"
+    "features"        = "Phase 1: materialise the versioned feature sets in data/features (run 'curate' first)"
+    "phase1-smoke"    = "Phase 1 report on synthetic data, 4 strategies (~1 min)"
+    "phase1-report"   = "Phase 1 report on real curated data: exit gate, backtests, PBO/DSR/SPA/CPCV (~2-5 min)"
+    "data-version"    = "optional: version data/raw + data/curated with DVC in a local remote (..\pfo-dvc-store)"
     "train"           = "train PPO + SAC (needs MLflow at MLFLOW_TRACKING_URI)"
     "serve"           = "run the API on http://localhost:8000"
     "dashboard"       = "run the Streamlit dashboard on http://localhost:8501"
@@ -127,6 +132,22 @@ switch ($Task) {
         Invoke-UvRun (@("pfo-v1-baseline", "--source", "v1", "--universe", "both", "--out", "reports/phase0/real") + $Extra)
     }
     "data" { Invoke-UvRun (@("pfo-download", "--universe", "both") + $Extra) }
+    "curate" { Invoke-UvRun (@("pfo-curate", "--universe", "A", "B", "C") + $Extra) }
+    "features" { Invoke-UvRun (@("pfo-features", "--universe", "A", "B", "C") + $Extra) }
+    "phase1-smoke" {
+        Invoke-UvRun (@("pfo-phase1", "--source", "synthetic", "--quick", "--out", "reports/phase1/synthetic") + $Extra)
+    }
+    "phase1-report" {
+        Invoke-UvRun (@("pfo-phase1", "--source", "curated", "--out", "reports/phase1/real") + $Extra)
+    }
+    "data-version" {
+        if (-not (Test-Path ".dvc")) { Invoke-UvRun @("dvc", "init") }
+        $store = Join-Path (Split-Path -Parent (Get-Location)) "pfo-dvc-store"
+        Invoke-UvRun @("dvc", "remote", "add", "--default", "--force", "localstore", $store)
+        Invoke-UvRun @("dvc", "add", "data/raw", "data/curated")
+        Invoke-UvRun @("dvc", "push")
+        Write-Host "Data versioned. Commit the .dvc files: git add data/raw.dvc data/curated.dvc .dvc/config" -ForegroundColor Green
+    }
     "train" {
         Invoke-UvRun @("python", "-m", "models.rl_agent.train_agent", "--algo", "ppo")
         Invoke-UvRun @("python", "-m", "models.rl_agent.train_agent", "--algo", "sac")

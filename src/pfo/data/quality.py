@@ -1,0 +1,196 @@
+"""Data-quality checks and repairs for one daily OHLCV series.
+
+Every repair is counted and reported (``QualityReport``); nothing is silently
+changed. Rules, in order:
+
+1. rows on dates that are not sessions of the listing exchange are dropped
+   (Yahoo occasionally emits weekend/holiday rows);
+2. non-positive or missing prices become NaN; High/Low are made consistent
+   with Open/Close;
+3. **isolated spikes** (a move larger than ``spike_threshold`` that is
+   reversed the next session to within ``revert_tolerance``) are bad ticks:
+   the price is replaced by the geometric mean of its neighbours;
+4. **unreversed extreme jumps** (> ``jump_threshold``) in the first
+   ``burn_in`` rows mean the start of the Yahoo history is unreliable (e.g.
+   an unadjusted split): history before the jump is discarded. Later jumps
+   are flagged only - large real moves happen (YESBANK, 2020-03-05: -56%);
+5. missing sessions inside the series' life are **gaps**; gaps up to
+   ``max_fill`` sessions are forward-filled (marked ``filled``), longer gaps
+   stay NaN (the asset is not tradable then);
+6. a session is **stale** once the close has been unchanged for
+   ``stale_run`` sessions in a row up to and including it (a causal count, so
+   the flag never depends on later rows); the curation layer makes the asset
+   ineligible while stale.
+
+Only rule 3 (a spike is recognised by the next session's reversal) and rule 4
+(burn-in truncation) use a later row. Both are applied when the raw history
+is curated; ``tests/leakage`` checks that eligibility and prices at a date do
+not change when the data after it is removed (beyond the one-session
+spike-confirmation delay, which the decision lag covers).
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+
+import numpy as np
+import pandas as pd
+
+from pfo import calendars
+
+PRICE_COLS = ["Open", "High", "Low", "Close"]
+
+
+@dataclass
+class QualityReport:
+    ticker: str
+    exchange: str
+    rows_in: int = 0
+    off_calendar_dropped: int = 0
+    nonpositive_prices: int = 0
+    spikes_repaired: list[str] = field(default_factory=list)
+    start_truncated_at: str | None = None
+    jumps_flagged: list[str] = field(default_factory=list)
+    gap_sessions_filled: int = 0
+    gap_sessions_unfilled: int = 0
+    stale_sessions: int = 0
+    rows_out: int = 0
+    first: str | None = None
+    last: str | None = None
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @property
+    def n_issues(self) -> int:
+        return (self.off_calendar_dropped + self.nonpositive_prices + len(self.spikes_repaired)
+                + int(self.start_truncated_at is not None) + len(self.jumps_flagged)
+                + self.gap_sessions_filled + self.gap_sessions_unfilled + self.stale_sessions)
+
+
+def _repair_spikes(close: pd.Series, spike_threshold: float, revert_tolerance: float) -> list[pd.Timestamp]:
+    """Find isolated spikes on the close; returns their dates (caller repairs all price columns)."""
+    c = close.to_numpy(dtype=float, copy=True)
+    out = []
+    for i in range(1, len(c) - 1):
+        a, b, d = c[i - 1], c[i], c[i + 1]
+        if not (np.isfinite(a) and np.isfinite(b) and np.isfinite(d)):
+            continue
+        up = b / a - 1.0
+        round_trip = d / a - 1.0
+        if abs(up) > spike_threshold and abs(round_trip) < revert_tolerance:
+            out.append(close.index[i])
+            c[i] = np.sqrt(a * d)
+    return out
+
+
+def clean_ohlcv(
+    df: pd.DataFrame,
+    ticker: str,
+    exchange: str,
+    *,
+    spike_threshold: float = 0.25,
+    revert_tolerance: float = 0.05,
+    jump_threshold: float = 0.6,
+    burn_in: int = 60,
+    max_fill: int = 5,
+    stale_run: int = 5,
+) -> tuple[pd.DataFrame, QualityReport]:
+    """Return the cleaned series on the exchange's sessions plus a report.
+
+    Output columns: Open, High, Low, Close, Volume, filled (bool), stale (bool).
+    Index: every session of ``exchange`` from the first to the last valid close.
+    """
+    rep = QualityReport(ticker=ticker, exchange=exchange, rows_in=len(df))
+    empty = pd.DataFrame(columns=[*PRICE_COLS, "Volume", "filled", "stale"])
+    if df.empty:
+        return empty, rep
+    df = df.copy()
+    df.index = pd.DatetimeIndex(df.index).normalize()
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+
+    sess = calendars.sessions(exchange, df.index.min(), df.index.max())
+    on_cal = df.index.isin(sess)
+    rep.off_calendar_dropped = int((~on_cal).sum())
+    df = df.loc[on_cal]
+
+    prices = df[PRICE_COLS].astype(float)
+    bad = (prices <= 0) | prices.isna()
+    rep.nonpositive_prices = int(((df[PRICE_COLS] <= 0).sum()).sum())
+    prices = prices.mask(bad)
+    # Fill a missing O/H/L from the close of the same day; drop days without a close.
+    for col in ("Open", "High", "Low"):
+        prices[col] = prices[col].fillna(prices["Close"])
+    keep = prices["Close"].notna()
+    prices, vol = prices.loc[keep], df["Volume"].astype(float).loc[keep].clip(lower=0).fillna(0.0)
+    if prices.empty:
+        return empty, rep
+
+    for _ in range(2):  # a second pass catches spikes adjacent to a repaired one
+        spikes = _repair_spikes(prices["Close"], spike_threshold, revert_tolerance)
+        for d in spikes:
+            i = prices.index.get_loc(d)
+            assert isinstance(i, int)
+            for col in PRICE_COLS:
+                a, b = prices[col].iloc[i - 1], prices[col].iloc[i + 1]
+                prices.iloc[i, prices.columns.get_loc(col)] = float(np.sqrt(a * b))
+            rep.spikes_repaired.append(str(d.date()))
+        if not spikes:
+            break
+
+    r = prices["Close"].pct_change(fill_method=None)
+    jumps = r[r.abs() > jump_threshold]
+    for d, v in jumps.items():
+        pos = prices.index.get_loc(d)
+        assert isinstance(pos, int)
+        if pos < burn_in:
+            rep.start_truncated_at = str(pd.Timestamp(d).date())
+        else:
+            rep.jumps_flagged.append(f"{pd.Timestamp(d).date()}:{v:+.0%}")
+    if rep.start_truncated_at is not None:
+        cut = pd.Timestamp(rep.start_truncated_at)
+        prices, vol = prices.loc[cut:], vol.loc[cut:]
+
+    hi = prices.max(axis=1)
+    lo = prices.min(axis=1)
+    prices["High"], prices["Low"] = hi, lo
+
+    life = calendars.sessions(exchange, prices.index.min(), prices.index.max())
+    out = prices.reindex(life)
+    out["Volume"] = vol.reindex(life)
+    missing = out["Close"].isna()
+    # Fill gaps of at most max_fill consecutive sessions.
+    run_id = (~missing).cumsum()
+    run_len = missing.groupby(run_id).transform("sum")
+    fillable = missing & (run_len <= max_fill)
+    filled_close = out["Close"].ffill()
+    out.loc[fillable, PRICE_COLS] = np.repeat(filled_close[fillable].to_numpy()[:, None], 4, axis=1)
+    out.loc[fillable, "Volume"] = 0.0
+    out["filled"] = fillable
+    rep.gap_sessions_filled = int(fillable.sum())
+    rep.gap_sessions_unfilled = int((missing & ~fillable).sum())
+
+    c = out["Close"]
+    same = c.eq(c.shift(1)) & c.notna() & ~out["filled"]
+    grp = (~same).cumsum()
+    run_so_far = same.astype(int).groupby(grp).cumsum()  # causal: counts only repeats up to t
+    out["stale"] = same & (run_so_far >= stale_run - 1)
+    rep.stale_sessions = int(out["stale"].sum())
+
+    out.index.name = "date"
+    rep.rows_out = int(out["Close"].notna().sum())
+    rep.first, rep.last = str(out.index[0].date()), str(out.index[-1].date())
+    return out, rep
+
+
+def abdi_ranaldo_spread(high: pd.Series, low: pd.Series, close: pd.Series, window: int = 63) -> pd.Series:
+    """Rolling proportional bid-ask spread estimate (Abdi & Ranaldo, 2017).
+
+    s^2 = 4 E[(c_t - eta_t)(c_t - eta_{t+1})], eta = mid of log high/low. The
+    estimate at t only uses pairs (t-1, t), so it is known at the close of t.
+    """
+    c = np.log(close)
+    eta = (np.log(high) + np.log(low)) / 2.0
+    prod = (c.shift(1) - eta.shift(1)) * (c.shift(1) - eta)
+    s2 = 4.0 * prod.rolling(window, min_periods=max(10, window // 3)).mean()
+    return pd.Series(np.sqrt(s2.clip(lower=0.0)), index=close.index)

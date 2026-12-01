@@ -102,10 +102,10 @@ def test_rsi_bounded(sample_returns):
 def test_raw_data_files_exist():
     from data.config import RAW_DIR
     parquet_files = list(RAW_DIR.glob("*.parquet"))
-    # Lenient check — at least some files should exist after running fetch_data.py
+    # Lenient check — at least some files should exist after running pfo-download
     # Skip this test if data hasn't been downloaded yet
     if len(parquet_files) == 0:
-        pytest.skip("Raw data not downloaded yet — run fetch_data.py first")
+        pytest.skip("Raw data not downloaded yet — run pfo-download first")
     assert len(parquet_files) >= 5, f"Expected at least 5 Parquet files, found {len(parquet_files)}"
 
 

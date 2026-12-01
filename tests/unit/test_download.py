@@ -22,13 +22,20 @@ def test_fresh_download_replaces_old_files_and_writes_manifest(tmp_path, monkeyp
     (tmp_path / "STALE.parquet").write_bytes(b"old v1 file")
     m = D.download(["sp500"], tmp_path, start="2020-01-01", fetch=fake_fetch, pause=0)
     assert not (tmp_path / "STALE.parquet").exists()
-    n = len(UNIVERSES["sp500"]["tickers"]) + 1
+    n = len(UNIVERSES["sp500"]["pool"]) + 1 + len(D.FX_SERIES) + len(D.MACRO_SERIES)
     assert m["n_files"] == n and not m["failures"]
     manifest = json.loads((tmp_path / "_manifest.json").read_text(encoding="utf-8"))
     entry = manifest["files"]["AAPL.parquet"]
     assert entry["rows"] == 700 and len(entry["sha256"]) == 64 and entry["problems"] == []
     df = pd.read_parquet(tmp_path / "AAPL.parquet")
     assert df.index.tz is None and list(df.columns) == D.COLUMNS
+
+
+def test_v1_member_download_without_extras(tmp_path, monkeypatch):
+    monkeypatch.setattr(D.time, "sleep", lambda s: None)
+    m = D.download(["sp500"], tmp_path, start="2020-01-01", fetch=fake_fetch, pause=0, members="v1", extras=False)
+    assert m["n_files"] == len(UNIVERSES["sp500"]["tickers"]) + 1
+    assert not (tmp_path / "fx").exists()
 
 
 def test_downloaded_files_load_into_the_backtest_loader(tmp_path, monkeypatch):

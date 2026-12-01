@@ -32,10 +32,18 @@ class History:
     features_now: np.ndarray | None  # (N, F) raw features at row t
     prev_weights: np.ndarray  # target weights of the previous decision
     date: pd.Timestamp
+    eligible: np.ndarray | None = None  # (N,) bool point-in-time universe on day t (None = all)
 
     def __post_init__(self) -> None:
         if len(self.returns) != self.t + 1:
             raise ValueError("History.returns must contain exactly rows 0..t")
+        if self.eligible is not None and len(self.eligible) != self.returns.shape[1]:
+            raise ValueError("eligible mask has the wrong length")
+
+    @property
+    def eligible_idx(self) -> np.ndarray:
+        n = self.returns.shape[1]
+        return np.arange(n) if self.eligible is None else np.flatnonzero(self.eligible)
 
 
 class Strategy(ABC):
@@ -47,6 +55,13 @@ class Strategy(ABC):
     @abstractmethod
     def decide(self, hist: History) -> np.ndarray:
         """Return long-only target weights (sum <= 1) for the decision day."""
+
+
+def embed(w_sub: np.ndarray, idx: np.ndarray, n: int) -> np.ndarray:
+    """Place sub-universe weights into a length-``n`` vector (zeros elsewhere)."""
+    out = np.zeros(n)
+    out[idx] = w_sub
+    return out
 
 
 def normalize_long_only(w: np.ndarray) -> np.ndarray:

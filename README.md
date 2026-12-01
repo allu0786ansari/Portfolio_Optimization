@@ -19,13 +19,15 @@
 ---
 
 > [!WARNING]
-> **v2 rebuild in progress — Phase 0 (remediation) complete on branch `phase0`.**
+> **v2 rebuild in progress.** Phase 0 (remediation) is merged to `main`; **Phase 1 (data platform &
+> event-driven backtester) is on branch `phase1`.**
 > A code audit found that the v1 results below were produced with **look-ahead bias** (the RL
 > agent was rewarded with a return it could already see) and **overlapping test windows**
 > (735 unique days counted as 3,780). They are kept for the record but are **not valid**.
-> The corrected baseline is produced by `.\tasks.ps1 phase0-baseline` (Windows) / `make phase0-baseline`; see
-> [`runlog/phase0/PHASE0_RUNLOG.md`](runlog/phase0/PHASE0_RUNLOG.md) and
-> [`runlog/phase0/PHASE0_HOW_TO_RUN.md`](runlog/phase0/PHASE0_HOW_TO_RUN.md). The v2 proposal is in `Document/`.
+> Current instructions: [`runlog/phase1/PHASE1_HOW_TO_RUN.md`](runlog/phase1/PHASE1_HOW_TO_RUN.md)
+> (Phase 0: [`runlog/phase0/PHASE0_HOW_TO_RUN.md`](runlog/phase0/PHASE0_HOW_TO_RUN.md)). The v1
+> data scripts `fetch_data.py` / `macro_features.py` referenced below were replaced by
+> `pfo-download`, `pfo-curate` and `pfo-features`. The v2 proposal is in `Document/`.
 
 ## Table of Contents
 
@@ -134,9 +136,7 @@ portfolio-optimizer/
 │   ├── raw/                          # Raw OHLCV Parquet files (DVC tracked)
 │   ├── processed/                    # Feature-engineered data
 │   └── ingestion/
-│       ├── fetch_data.py             # yfinance + Alpaca API integration
-│       ├── feature_engineering.py   # Momentum, volatility, beta, RSI
-│       └── macro_features.py        # VIX, yields, sector ETFs
+│       └── feature_engineering.py   # v1 LSTM features (replaced in Phase 2)
 │
 ├── models/
 │   ├── forecasting/
@@ -490,10 +490,10 @@ venv\Scripts\activate   # Windows
 pip install -r requirements.txt
 pip install prometheus-client
 
-# Run data pipeline
-python -m data.ingestion.fetch_data
-python -m data.ingestion.feature_engineering
-python -m data.ingestion.macro_features
+# Run data pipeline (v2: see runlog/phase1/PHASE1_HOW_TO_RUN.md)
+pfo-download
+pfo-curate
+pfo-features
 
 # Train models
 python -m models.rl_agent.train_agent --algo ppo

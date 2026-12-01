@@ -21,7 +21,6 @@ Phase 6 moves training out of the API process entirely (ADR-03).
 import os
 import sys
 import threading
-import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -66,21 +65,22 @@ def retrain_status() -> dict:
 
 @retrain_router.post("/fetch-data", response_model=RetrainResponse)
 def fetch_data() -> RetrainResponse:
+    """Fresh download (pfo-download) + curation of universes A/B/C (pfo-curate)."""
     _acquire("fetch-data")
     try:
-        from data.config import ALL_TICKERS, RAW_DIR
-        from data.ingestion.fetch_data import fetch_all_tickers, fetch_benchmarks
+        from data.config import RAW_DIR
+        from pfo.data.curate import curate, save_curated
+        from pfo.data.download import download
 
-        cutoff = time.time() - 86400
-        removed = 0
-        for f in RAW_DIR.glob("*.parquet"):
-            if f.stat().st_mtime < cutoff:
-                f.unlink()
-                removed += 1
-        fetched = fetch_all_tickers(ALL_TICKERS)
-        fetch_benchmarks()
-        return RetrainResponse(status="success", message="Market data refreshed",
-                               details={"stale_files_removed": removed, "tickers": len(fetched)})
+        manifest = download(["nifty", "sp500"], RAW_DIR, fresh=True)
+        curated = {}
+        for key in ("A", "B", "C"):
+            d = curate(key, RAW_DIR)
+            save_curated(d, RAW_DIR.parent / "curated")
+            curated[key] = {"rows": d.card["rows"], "last": d.card["last"], "loaded": d.card["loaded"]}
+        return RetrainResponse(status="success", message="Market data downloaded and curated",
+                               details={"files": manifest["n_files"], "failures": list(manifest["failures"]),
+                                        "curated": curated})
     except Exception as e:  # surfaced to Airflow as a task failure
         logger.exception("fetch-data failed")
         raise HTTPException(status_code=500, detail=str(e)) from e

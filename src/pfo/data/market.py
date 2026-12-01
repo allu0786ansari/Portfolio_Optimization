@@ -81,7 +81,7 @@ def load_v1_universe(
     if not series:
         raise FileNotFoundError(
             f"No price files for {universe} under {raw_dir} or {processed_dir}. "
-            "Run `python -m data.ingestion.fetch_data` first."
+            "Run `pfo-download` (tasks.ps1 data) first."
         )
     bench = None
     bpath = raw_dir / f"benchmark_{bench_name}.parquet"

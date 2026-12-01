@@ -12,13 +12,22 @@ downloader:
   rows / first / last date / SHA-256 per file) so every result can be traced
   to an exact data snapshot.
 
-File layout (unchanged, read by ``pfo.data.market.load_v1_universe``):
-``data/raw/<TICKER>.parquet`` and ``data/raw/benchmark_<name>.parquet`` with
-columns Open, High, Low, Close, Volume (dividend/split-adjusted).
+File layout (Phase 1)::
+
+    data/raw/<TICKER>.parquet            equities: the full candidate pool (v1 names included)
+    data/raw/benchmark_<name>.parquet    index levels (^NSEI, ^GSPC)
+    data/raw/fx/<PAIR>.parquet           FX (USDINR) for the global USD universe
+    data/raw/macro/<NAME>.parquet        macro series (VIX, rates, DXY, gold, oil)
+    data/raw/_manifest.json              sha256 + rows + dates per file (keys are relative paths)
+
+All files have columns Open, High, Low, Close, Volume (dividend/split-adjusted).
+Equities and benchmarks stay flat in ``data/raw`` so the Phase 0 tools
+(``pfo-v1-baseline``, legacy env) keep working on the v1 names.
 
 Usage::
 
-    pfo-download                      # fresh download of both universes + benchmarks
+    pfo-download                          # fresh: both pools + benchmarks + FX + macro
+    pfo-download --members v1 --no-extras # Phase 0 set only (20 + 20 names)
     pfo-download --universe sp500 --start 2015-01-01
 """
 
@@ -37,7 +46,7 @@ import numpy as np
 import pandas as pd
 from loguru import logger
 
-from pfo.data.universes import UNIVERSES
+from pfo.data.universes import FX_SERIES, MACRO_SERIES, UNIVERSES, safe_name
 
 Fetcher = Callable[[str, str, str], pd.DataFrame]
 COLUMNS = ["Open", "High", "Low", "Close", "Volume"]
@@ -115,22 +124,36 @@ def download(
     fresh: bool = True,
     fetch: Fetcher | None = None,
     pause: float = 0.3,
+    members: str = "pool",
+    extras: bool = True,
 ) -> dict:
-    """Download universes + benchmarks into ``out_dir`` and write the manifest."""
+    """Download universes + benchmarks (+ FX/macro) into ``out_dir`` and write the manifest.
+
+    ``members``: ``"pool"`` (Phase 1 candidate pools incl. former members) or ``"v1"``.
+    """
+    if members not in ("pool", "v1"):
+        raise ValueError("members must be 'pool' or 'v1'")
     fetch = fetch or yfinance_fetcher
     end = end or (date.today() + pd.Timedelta(days=1)).isoformat()  # yfinance's end is exclusive
     out_dir.mkdir(parents=True, exist_ok=True)
     if fresh:
-        old = list(out_dir.glob("*.parquet")) + list(out_dir.glob("_manifest.json"))
+        old = (list(out_dir.glob("*.parquet")) + list(out_dir.glob("fx/*.parquet"))
+               + list(out_dir.glob("macro/*.parquet")) + list(out_dir.glob("_manifest.json")))
         for f in old:
             f.unlink()
         logger.info(f"fresh download: removed {len(old)} old files from {out_dir}")
 
-    jobs: list[tuple[str, str, str]] = []  # (universe, ticker, filename)
+    jobs: list[tuple[str, str, str]] = []  # (group, ticker, relative path)
     for u in universes:
         spec = UNIVERSES[u]
-        jobs += [(u, t, f"{t.replace('/', '_')}.parquet") for t in spec["tickers"]]
+        names = spec["pool"] if members == "pool" else spec["tickers"]
+        jobs += [(u, t, f"{safe_name(t)}.parquet") for t in names]
         jobs.append((u, str(spec["benchmark_ticker"]), f"benchmark_{spec['benchmark']}.parquet"))
+    if extras:
+        (out_dir / "fx").mkdir(exist_ok=True)
+        (out_dir / "macro").mkdir(exist_ok=True)
+        jobs += [("fx", v["ticker"], f"fx/{k}.parquet") for k, v in FX_SERIES.items()]
+        jobs += [("macro", v["ticker"], f"macro/{k}.parquet") for k, v in MACRO_SERIES.items()]
 
     files: dict[str, dict] = {}
     failures: dict[str, str] = {}
@@ -167,7 +190,8 @@ def download(
         "downloaded_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "source": "Yahoo Finance via yfinance (auto_adjust=True)",
         "yfinance_version": yf_version,
-        "start": start, "end_exclusive": end, "universes": universes, "fresh": fresh,
+        "start": start, "end_exclusive": end, "universes": universes, "members": members,
+        "extras": extras, "fresh": fresh,
         "n_files": len(files), "failures": failures, "files": files,
     }
     (out_dir / "_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -181,17 +205,24 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--end", default=None, help="exclusive end date (default: tomorrow, i.e. include today)")
     p.add_argument("--out", default="data/raw")
     p.add_argument("--resume", action="store_true", help="keep existing files instead of a fresh download")
+    p.add_argument("--members", choices=["pool", "v1"], default="pool",
+                   help="pool = Phase 1 candidate pools incl. former members (default); v1 = the 20+20 v1 names")
+    p.add_argument("--no-extras", action="store_true", help="skip FX and macro series")
     a = p.parse_args(argv)
     universes = ["nifty", "sp500"] if a.universe == "both" else [a.universe]
-    m = download(universes, Path(a.out), a.start, a.end, fresh=not a.resume)
+    m = download(universes, Path(a.out), a.start, a.end, fresh=not a.resume,
+                 members=a.members, extras=not a.no_extras)
     bad = {k: v["problems"] for k, v in m["files"].items() if v["problems"]}
     logger.info(f"wrote {m['n_files']} files + _manifest.json to {a.out}")
     if m["failures"]:
         logger.error(f"{len(m['failures'])} downloads failed: {list(m['failures'])}")
     if bad:
         logger.warning(f"{len(bad)} files have validation problems (see _manifest.json)")
-    # Benchmarks are mandatory; individual stocks may fail (dropped later by coverage rules).
-    bench_failed = [t for t in m["failures"] if t.startswith("^")]
+    # Benchmarks and FX are mandatory; individual stocks and macro series may fail
+    # (stocks are excluded by eligibility rules, macro features by the registry).
+    fx_tickers = {v["ticker"] for v in FX_SERIES.values()}
+    bench = {str(UNIVERSES[u]["benchmark_ticker"]) for u in universes}
+    bench_failed = [t for t in m["failures"] if t in bench or t in fx_tickers]
     return 1 if bench_failed or m["n_files"] == 0 else 0
 
 
