@@ -1,0 +1,14 @@
+{
+  "key": "risk_liquidity@v1",
+  "kind": "asset",
+  "description": "vol, ADV, spread, 12-1 momentum, reversal",
+  "code_sha": "5bc2ad4a5166f40b",
+  "params": {},
+  "params_sha": "44136fa355b3678a",
+  "data_sha": "58f9c2a328dbe75b",
+  "universe": "global",
+  "rows": 4381,
+  "columns": 894,
+  "file_sha256": "2a0ccd1716b2e29ee81edc2dc1d401a47c6dedaa17914d674dac495e5f110bf9",
+  "created_utc": "2026-12-01T11:32:52+00:00"
+}

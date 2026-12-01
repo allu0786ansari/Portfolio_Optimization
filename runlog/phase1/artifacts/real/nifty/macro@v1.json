@@ -1,0 +1,16 @@
+{
+  "key": "macro@v1",
+  "kind": "market",
+  "description": "PIT as-of joined macro state (VIX, rates, DXY, gold, oil, FX)",
+  "code_sha": "de1224e05d2e9383",
+  "params": {
+    "tnx_scaled": false
+  },
+  "params_sha": "09d5992d9c588360",
+  "data_sha": "8aba6eb06f6c4175",
+  "universe": "nifty",
+  "rows": 4170,
+  "columns": 10,
+  "file_sha256": "6ef66cd71ae8cf1fa554bb3841b31a1d859178f0dead6ca8270c1f064cf1dd72",
+  "created_utc": "2026-12-01T11:32:49+00:00"
+}

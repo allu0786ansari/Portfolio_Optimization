@@ -1,0 +1,10 @@
+2026-12-01 11:34:49.029 +00:00 | INFO     | pfo.reports.phase1:analyse_universe:115 - A: 10 strategies, 186 decisions from 2011-01-31
+2026-12-01 11:34:59.955 +00:00 | INFO     | pfo.reports.phase1:analyse_universe:120 - A: engine validation max |diff| = 6.66e-16 (PASS)
+2026-12-01 11:35:32.494 +00:00 | INFO     | pfo.reports.phase1:analyse_universe:186 - A: done in 43s
+2026-12-01 11:35:32.497 +00:00 | INFO     | pfo.reports.phase1:analyse_universe:115 - B: 10 strategies, 191 decisions from 2010-12-31
+2026-12-01 11:35:43.749 +00:00 | INFO     | pfo.reports.phase1:analyse_universe:120 - B: engine validation max |diff| = 7.77e-16 (PASS)
+2026-12-01 11:36:17.142 +00:00 | INFO     | pfo.reports.phase1:analyse_universe:186 - B: done in 45s
+2026-12-01 11:36:17.146 +00:00 | INFO     | pfo.reports.phase1:analyse_universe:115 - C: 10 strategies, 197 decisions from 2010-12-31
+2026-12-01 11:36:34.612 +00:00 | INFO     | pfo.reports.phase1:analyse_universe:120 - C: engine validation max |diff| = 7.59e-03 (informational)
+2026-12-01 11:37:12.418 +00:00 | INFO     | pfo.reports.phase1:analyse_universe:186 - C: done in 55s
+2026-12-01 11:37:12.423 +00:00 | INFO     | pfo.reports.phase1:run:303 - wrote reports/phase1/real/report.md and summary.json in 143.6s; exit gate PASS

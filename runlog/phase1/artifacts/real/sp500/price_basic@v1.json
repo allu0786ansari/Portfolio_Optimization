@@ -1,0 +1,14 @@
+{
+  "key": "price_basic@v1",
+  "kind": "asset",
+  "description": "Phase 0 v1-equivalent causal price features",
+  "code_sha": "91abe2cf5c3f686d",
+  "params": {},
+  "params_sha": "44136fa355b3678a",
+  "data_sha": "f66760112845edb3",
+  "universe": "sp500",
+  "rows": 4253,
+  "columns": 750,
+  "file_sha256": "49a551fe34ba542732aaf23994e84316574523a3f50b39b85218fd43da25e999",
+  "created_utc": "2026-12-01T11:32:51+00:00"
+}
