@@ -370,7 +370,7 @@
       }
     },
     {
-      "label": "Phase 2: report (real data, ~45 min)",
+      "label": "Phase 2: report (real data, ~30 min)",
       "type": "process",
       "command": "make",
       "args": [

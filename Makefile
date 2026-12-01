@@ -60,7 +60,7 @@ phase1-report:   ## Phase 1 report on real curated data (~2-5 min)
 phase2-smoke:    ## Phase 2 report on synthetic data, quick settings (~1-2 min)
 	$(UV) run pfo-phase2 --source synthetic --quick --out reports/phase2/synthetic
 
-phase2-report:   ## Phase 2 report on real curated data incl. Chronos zero-shot (~30-60 min)
+phase2-report:   ## Phase 2 report on real curated data incl. Chronos zero-shot (~15-40 min)
 	$(UV) run pfo-phase2 --source curated --tsfm amazon/chronos-bolt-small --out reports/phase2/real
 
 data-version:    ## optional: DVC-version data/raw + data/curated in ../pfo-dvc-store

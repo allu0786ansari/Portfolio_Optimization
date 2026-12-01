@@ -10,7 +10,7 @@ sub-folder with three things:
 | `phaseN/PHASEn_HOW_TO_RUN.md` | Instructions to run **that phase only** on your machine (Windows / VS Code first). |
 | `phaseN/artifacts/` | Small outputs of the phase (reports, JSON, CI logs). Data and models are regenerated, never committed. |
 
-Current files: [`phase0/PHASE0_RUNLOG.md`](phase0/PHASE0_RUNLOG.md) · [`phase0/PHASE0_HOW_TO_RUN.md`](phase0/PHASE0_HOW_TO_RUN.md) · [`phase1/PHASE1_RUNLOG.md`](phase1/PHASE1_RUNLOG.md) · [`phase1/PHASE1_HOW_TO_RUN.md`](phase1/PHASE1_HOW_TO_RUN.md)
+Current files: [`phase0/PHASE0_RUNLOG.md`](phase0/PHASE0_RUNLOG.md) · [`phase0/PHASE0_HOW_TO_RUN.md`](phase0/PHASE0_HOW_TO_RUN.md) · [`phase1/PHASE1_RUNLOG.md`](phase1/PHASE1_RUNLOG.md) · [`phase1/PHASE1_HOW_TO_RUN.md`](phase1/PHASE1_HOW_TO_RUN.md) · [`phase2/PHASE2_RUNLOG.md`](phase2/PHASE2_RUNLOG.md) · [`phase2/PHASE2_HOW_TO_RUN.md`](phase2/PHASE2_HOW_TO_RUN.md)
 
 A consolidated `COMPLETE_RUNLOG.md` is written at the end of Phase 7.
 
@@ -22,7 +22,8 @@ Each phase is built on its own branch from the current `main`, and is merged int
 ```
 main ─┬─ phase0 ─► merged 2026-12-01
       ├─ phase1 ─► merged 2026-12-01
-      └─ phase2 … phase7 ─► tag v2.0.0
+      ├─ phase2 ─► exit gate passed 2026-12-01; merged after the local run
+      └─ phase3 … phase7 ─► tag v2.0.0
 ```
 
 * `phaseN` branches from `main` after `phaseN-1` has been merged.
@@ -35,7 +36,7 @@ main ─┬─ phase0 ─► merged 2026-12-01
 |---|---|---|---|---|---|
 | 0 Remediate | 1–2 | `phase0` | Fix v1 defects; leakage-safe core; CI green | Leakage suite passes on v1 data; CI < 10 min | ✅ done — exit gate passed on fresh real data; CI green; **merged to `main` 2026-12-01** |
 | 1 Data & backtester | 3–5 | `phase1` | PIT data, calendars, FX, event-driven simulator, CPCV | 1/N and min-var reproduce reference stats | ✅ done — exit gate passed on fresh real data on GitHub and on Windows (engines agree to 6.7e-16); CI green; **merged to `main` 2026-12-01** |
-| 2 Signals & risk | 6–8 | `phase2` | Forecasters, conformal, regimes, risk models | ≥ 1 forecaster passes rank-IC rule | ⏳ |
+| 2 Signals & risk | 6–8 | `phase2` | Forecasters, conformal, regimes, risk models | ≥ 1 forecaster passes rank-IC rule | ✅ exit gate passed on real data (17/42 admitted, 3 after Holm); CI green — **awaiting your local run, then merge** |
 | 3 Classical & RL | 9–10 | `phase3` | Convex/robust/CVaR/HRP/BL/MIQP; redesigned RL | Strategy CPCV report with DSR/PBO | ⏳ |
 | 4 Quantum track | 11–14 | `phase4` | IR compiler, QUBO/HUBO, simulators, hardware | Pre-registered benchmark executed | ⏳ |
 | 5 Solver Router | 15–16 | `phase5` | Adapters, race/learned policies, certificates | Router regret target met | ⏳ |
@@ -57,12 +58,12 @@ Phases are developed and run one at a time; each replaces the old v1 parts it co
 | v1 component | Replaced in | Status |
 |---|---|---|
 | Market data download (`data/ingestion/fetch_data.py`) | Phase 0 (`pfo-download`, fresh) → Phase 1 (pools, FX, macro, `pfo-curate`, optional DVC) | ✅ done — `fetch_data.py` deleted |
-| v1 features (`feature_engineering.py`, `data/processed`) | Phase 0 (causal features) → Phase 1 (versioned registry `pfo-features`) → Phase 2 (LSTM inputs) | ✅ Phase 0–1 parts done; file kept for the v1 LSTM until Phase 2 |
+| v1 features (`feature_engineering.py`, `data/processed`) | Phase 0 (causal features) → Phase 1 (versioned registry `pfo-features`) | ✅ done — deleted in Phase 2 |
 | Walk-forward backtest + results (`backtesting/`) | Phase 0 (corrected engine) → Phase 1 (event-driven engine, CPCV, PBO/DSR/SPA) | ✅ done |
 | RL environment / training (`models/rl_agent/`) | Phase 0 (timing fix) → Phase 3 (redesign) | ✅ Phase 0 part done |
 | Macro features (`macro_features.py`) | Phase 1 (`macro@v1`, PIT as-of join) | ✅ done — file deleted |
 | 20 + 20 fixed v1 tickers (survivorship bias) | Phase 1 (candidate pools incl. former members + PIT eligibility) | ✅ done |
-| LSTM / ARIMA forecasting (`models/forecasting/`) | Phase 2 | ⏳ |
+| LSTM / ARIMA forecasting (`models/forecasting/`) | Phase 2 (`pfo.signals`: rules, Ridge, LightGBM, PatchTST, Chronos, ensemble, conformal) | ✅ done — deleted |
 | Markowitz / Black-Litterman (`models/classical/`) | Phase 3 | ⏳ |
 | API, dashboard, Airflow, monitoring (`serving/`, `dashboard/`, `mlops/`) | Phase 0 (defect fixes) → Phase 6 (rebuild) | ✅ Phase 0 part done |
 | README, SYSTEM_DESIGN | Phase 7 | ⏳ |

@@ -47,7 +47,7 @@ Synthetic numbers prove the plumbing only.
 .\tasks.ps1 features
 ```
 
-## 4. Phase 2 report and exit gate (~30-60 min)
+## 4. Phase 2 report and exit gate (~15-40 min)
 
 ```powershell
 .\tasks.ps1 phase2-report             # -> reports\phase2\real\report.md + summary.json
