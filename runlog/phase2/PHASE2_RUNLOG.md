@@ -7,6 +7,7 @@
 | Exit gate (proposal §12) | *At least one forecaster passes the rank-IC admission rule* (CPCV mean rank IC > 0 with a bootstrap CI excluding 0, §7.1) |
 | Result | **PASS on real data** — 17 of 42 (universe, horizon, forecaster) tests admitted, 12 of them learned models; **3 survive a Holm correction** over all 42 tests (workflow run [46668726479](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46668726479), [report](artifacts/real/report.md)) |
 | How to run | [`PHASE2_HOW_TO_RUN.md`](PHASE2_HOW_TO_RUN.md) |
+| Merged | into `main` on 2026-12-02, after the user's local run (its outputs are local-only: `reports/` is not committed) |
 
 ## 1. Environment
 
