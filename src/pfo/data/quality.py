@@ -10,10 +10,19 @@ changed. Rules, in order:
 3. **isolated spikes** (a move larger than ``spike_threshold`` that is
    reversed the next session to within ``revert_tolerance``) are bad ticks:
    the price is replaced by the geometric mean of its neighbours;
-4. **unreversed extreme jumps** (> ``jump_threshold``) in the first
+4. **unreversed extreme jumps** (|move| > ``jump_threshold``) in the first
    ``burn_in`` rows mean the start of the Yahoo history is unreliable (e.g.
    an unadjusted split): history before the jump is discarded. Later jumps
-   are flagged only - large real moves happen (YESBANK, 2020-03-05: -56%);
+   that look like **unadjusted corporate actions** - a rise above the
+   threshold (no large cap gains 60% in a day; reverse splits, mis-adjusted
+   demergers do) or a fall to ~1/k of the price (k = 2..10, a split; also
+   below the threshold, e.g. -50%) - are
+   *neutralised*: earlier prices are multiplied and volumes divided by the
+   jump factor (exactly what a vendor split adjustment does, so traded
+   value, returns before the break and liquidity ranks are unchanged).
+   Other large falls are real (YESBANK 2020-03-05: -56%) and are kept.
+   Every such jump starts a ``quarantine`` of ``quarantine_days`` sessions
+   during which the curation layer makes the asset ineligible;
 5. missing sessions inside the series' life are **gaps**; gaps up to
    ``max_fill`` sessions are forward-filled (marked ``filled``), longer gaps
    stay NaN (the asset is not tradable then);
@@ -51,6 +60,7 @@ class QualityReport:
     spikes_repaired: list[str] = field(default_factory=list)
     start_truncated_at: str | None = None
     jumps_flagged: list[str] = field(default_factory=list)
+    jumps_neutralised: list[str] = field(default_factory=list)
     gap_sessions_filled: int = 0
     gap_sessions_unfilled: int = 0
     stale_sessions: int = 0
@@ -65,6 +75,7 @@ class QualityReport:
     def n_issues(self) -> int:
         return (self.off_calendar_dropped + self.nonpositive_prices + len(self.spikes_repaired)
                 + int(self.start_truncated_at is not None) + len(self.jumps_flagged)
+                + len(self.jumps_neutralised)
                 + self.gap_sessions_filled + self.gap_sessions_unfilled + self.stale_sessions)
 
 
@@ -95,14 +106,16 @@ def clean_ohlcv(
     burn_in: int = 60,
     max_fill: int = 5,
     stale_run: int = 5,
+    quarantine_days: int = 21,
+    split_tolerance: float = 0.03,
 ) -> tuple[pd.DataFrame, QualityReport]:
     """Return the cleaned series on the exchange's sessions plus a report.
 
-    Output columns: Open, High, Low, Close, Volume, filled (bool), stale (bool).
+    Output columns: Open, High, Low, Close, Volume, filled, stale, quarantine (bools).
     Index: every session of ``exchange`` from the first to the last valid close.
     """
     rep = QualityReport(ticker=ticker, exchange=exchange, rows_in=len(df))
-    empty = pd.DataFrame(columns=[*PRICE_COLS, "Volume", "filled", "stale"])
+    empty = pd.DataFrame(columns=[*PRICE_COLS, "Volume", "filled", "stale", "quarantine"])
     if df.empty:
         return empty, rep
     df = df.copy()
@@ -139,17 +152,34 @@ def clean_ohlcv(
             break
 
     r = prices["Close"].pct_change(fill_method=None)
-    jumps = r[r.abs() > jump_threshold]
+
+    def split_like(ratio: float) -> bool:
+        return any(abs(ratio * k - 1.0) < split_tolerance for k in range(2, 11))
+
+    # candidates: any move beyond the threshold, plus split-sized falls (-50%, -67%, ...) below it
+    cand = (r.abs() > jump_threshold) | ((r < -0.45) & (1.0 + r).map(lambda x: split_like(float(x))))
+    jumps = r[cand.fillna(False)]
+    breaks: list[pd.Timestamp] = []
     for d, v in jumps.items():
         pos = prices.index.get_loc(d)
         assert isinstance(pos, int)
+        day = pd.Timestamp(d)
         if pos < burn_in:
-            rep.start_truncated_at = str(pd.Timestamp(d).date())
+            rep.start_truncated_at = str(day.date())
+            continue
+        ratio = 1.0 + float(v)
+        if v > 0 or split_like(ratio):
+            before = prices.index < day
+            prices.loc[before, PRICE_COLS] = prices.loc[before, PRICE_COLS] * ratio
+            vol.loc[before] = vol.loc[before] / ratio
+            rep.jumps_neutralised.append(f"{day.date()}:{v:+.0%}")
         else:
-            rep.jumps_flagged.append(f"{pd.Timestamp(d).date()}:{v:+.0%}")
+            rep.jumps_flagged.append(f"{day.date()}:{v:+.0%}")
+        breaks.append(day)
     if rep.start_truncated_at is not None:
         cut = pd.Timestamp(rep.start_truncated_at)
         prices, vol = prices.loc[cut:], vol.loc[cut:]
+        breaks = [b for b in breaks if b >= cut]
 
     hi = prices.max(axis=1)
     lo = prices.min(axis=1)
@@ -176,6 +206,11 @@ def clean_ohlcv(
     run_so_far = same.astype(int).groupby(grp).cumsum()  # causal: counts only repeats up to t
     out["stale"] = same & (run_so_far >= stale_run - 1)
     rep.stale_sessions = int(out["stale"].sum())
+    quarantine = pd.Series(False, index=out.index)
+    for b in breaks:
+        pos = int(out.index.searchsorted(b))
+        quarantine.iloc[pos:pos + quarantine_days] = True
+    out["quarantine"] = quarantine
 
     out.index.name = "date"
     rep.rows_out = int(out["Close"].notna().sum())

@@ -9,7 +9,7 @@ Input: the raw layout written by ``pfo-download``. Output, per universe,
     vol.parquet                    63-session daily volatility of log returns
     spread.parquet                 Abdi-Ranaldo proportional spread estimate
     session.parquet                True where the asset's exchange is open
-    eligible.parquet               PIT membership & priced & not stale
+    eligible.parquet               PIT membership & priced & not stale & not quarantined
     static_eligible.parquet        naive "today's top-K" universe (survivorship demo)
     benchmark.parquet              benchmark level in base currency
     calendar.parquet               decision_utc + per-exchange session flags
@@ -289,7 +289,8 @@ def curate(
         cols["vol"][t] = _to_calendar(stats["vol"], own, calendar)
         cols["spread"][t] = _to_calendar(stats["spread"], own, calendar)
         cols["history"][t] = _to_calendar(stats["history"], own, calendar).fillna(0)
-        cols["stale"][t] = _to_calendar(clean["stale"].astype(float), own, calendar).fillna(0).astype(bool)
+        blocked = clean["stale"] | clean["quarantine"]  # stale run or after a corporate-action-like jump
+        cols["stale"][t] = _to_calendar(blocked.astype(float), own, calendar).fillna(0).astype(bool)
         cols["session"][t] = sess_flag & cols["close"][t].notna()
 
     frames = {p: pd.DataFrame(v, index=calendar) for p, v in cols.items()}
@@ -341,8 +342,8 @@ def curate(
     validate_curated(data, k * len(spec.regions))
     n_elig = eligible.sum(axis=1)
     issues = {t: q for t, q in quality.items() if q["off_calendar_dropped"] or q["spikes_repaired"]
-              or q["start_truncated_at"] or q["jumps_flagged"] or q["gap_sessions_unfilled"]
-              or q["stale_sessions"]}
+              or q["start_truncated_at"] or q["jumps_flagged"] or q["jumps_neutralised"]
+              or q["gap_sessions_unfilled"] or q["stale_sessions"]}
     data.card = {
         "key": spec.key, "name": spec.name, "base_currency": spec.base_currency,
         "exchanges": spec.exchanges, "decision_exchange": spec.decision_exchange,
@@ -360,6 +361,7 @@ def curate(
             "spikes_repaired": sum(len(q["spikes_repaired"]) for q in quality.values()),
             "starts_truncated": sum(q["start_truncated_at"] is not None for q in quality.values()),
             "jumps_flagged": sum(len(q["jumps_flagged"]) for q in quality.values()),
+            "jumps_neutralised": sum(len(q["jumps_neutralised"]) for q in quality.values()),
             "off_calendar_rows_dropped": sum(q["off_calendar_dropped"] for q in quality.values()),
             "gap_sessions_filled": sum(q["gap_sessions_filled"] for q in quality.values()),
             "gap_sessions_unfilled": sum(q["gap_sessions_unfilled"] for q in quality.values()),
@@ -454,7 +456,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         qs = c["quality_summary"]
         logger.info(f"{key} quality: spikes {qs['spikes_repaired']}, truncated starts {qs['starts_truncated']}, "
-                    f"flagged jumps {qs['jumps_flagged']}, stale sessions {qs['stale_sessions']}")
+                    f"neutralised jumps {qs['jumps_neutralised']}, flagged jumps {qs['jumps_flagged']}, "
+                    f"stale sessions {qs['stale_sessions']}")
     return 0
 
 

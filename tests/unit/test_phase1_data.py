@@ -77,6 +77,21 @@ def test_real_crash_is_kept_but_flagged():
     assert out["Close"].iloc[200] == pytest.approx(df["Close"].iloc[200])
 
 
+@pytest.mark.parametrize("factor", [1.65, 0.5])  # mis-adjusted demerger / unadjusted 2:1 split
+def test_corporate_action_like_jump_is_neutralised_and_quarantined(factor):
+    df = _series()
+    df.iloc[200:, :4] *= factor
+    out, rep = clean_ohlcv(df, "X", "NYSE")
+    assert len(rep.jumps_neutralised) == 1 and not rep.jumps_flagged
+    r = out["Close"].pct_change(fill_method=None)
+    assert abs(r.iloc[200]) < 0.05
+    orig = df["Close"].pct_change(fill_method=None)
+    assert np.allclose(r.iloc[1:200], orig.iloc[1:200])  # returns before the break unchanged
+    value = out["Close"] * out["Volume"]
+    assert np.allclose(value, df["Close"] * df["Volume"])  # traded value (liquidity rank) unchanged
+    assert out["quarantine"].sum() == 21 and out["quarantine"].iloc[200]
+
+
 def test_unadjusted_jump_in_burn_in_truncates_the_start():
     df = _series()
     df.iloc[:5, :4] *= 0.2  # unadjusted early history
@@ -229,3 +244,18 @@ def test_dataset_card_hashes_and_round_trip(synth_curated, synth_raw):
     assert card["limitations"] and card["inputs_sha256"]
     pd.testing.assert_frame_equal(d.eligible, synth_curated["C"].eligible, check_freq=False)
     assert d.card["first_investable"] == synth_curated["C"].card["first_investable"]
+
+
+def test_calendar_beyond_published_holidays_falls_back_to_weekdays():
+    """exchange_calendars publishes NSE holidays year by year; the platform must not crash at year end."""
+    cap = calendars.coverage_end("NSE")
+    assert calendars.coverage_end("NYSE") is None  # rule-based calendar, open-ended
+    if cap is None:
+        pytest.skip("installed exchange_calendars has no NSE bound")
+    s = calendars.sessions("NSE", cap - pd.Timedelta(days=20), cap + pd.Timedelta(days=20))
+    after = s[s > cap]
+    assert len(after) > 0 and (after.dayofweek < 5).all()
+    closes = calendars.close_times_utc("NSE", after)
+    assert (closes.dt.hour == 10).all()
+    ends = month_end_sessions(["NSE", "NYSE"], cap - pd.Timedelta(days=60), cap - pd.Timedelta(days=1))
+    assert len(ends) >= 1  # month-end extension past the bound does not raise
