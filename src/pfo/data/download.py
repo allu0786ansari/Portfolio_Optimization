@@ -47,7 +47,7 @@ import numpy as np
 import pandas as pd
 from loguru import logger
 
-from pfo.data.universes import FX_SERIES, MACRO_SERIES, UNIVERSES, safe_name
+from pfo.data.universes import FX_SERIES, MACRO_SERIES, UNAVAILABLE, UNIVERSES, safe_name
 
 Fetcher = Callable[[str, str, str], pd.DataFrame]
 COLUMNS = ["Open", "High", "Low", "Close", "Volume"]
@@ -101,20 +101,28 @@ def _sha256(path: Path) -> str:
 
 
 def fetch_with_retries(fetch: Fetcher, ticker: str, start: str, end: str, retries: int = 4,
-                       backoff: float = 2.0) -> pd.DataFrame:
+                       backoff: float = 2.0, empty_retries: int = 1) -> pd.DataFrame:
+    """Network errors are retried with exponential backoff; an empty answer (Yahoo's
+    "possibly delisted") only ``empty_retries`` times, so a dead ticker costs ~2 s, not 30 s."""
     last: Exception | None = None
+    empties = 0
     for attempt in range(1, retries + 1):
         try:
             df = _normalise(fetch(ticker, start, end))
             if not df.empty:
                 return df
-            last = RuntimeError("empty response")
+            empties += 1
+            last = RuntimeError("no data (delisted or renamed ticker?)")
+            if empties > empty_retries:
+                break
         except Exception as exc:  # network errors, rate limits
             last = exc
+        if attempt == retries:
+            break
         wait = backoff ** attempt
         logger.warning(f"{ticker}: attempt {attempt}/{retries} failed ({last}); retrying in {wait:.0f}s")
         time.sleep(wait)
-    raise RuntimeError(f"{ticker}: download failed after {retries} attempts: {last}")
+    raise RuntimeError(f"{ticker}: download failed: {last}")
 
 
 def download(
@@ -160,7 +168,9 @@ def download(
 
     files: dict[str, dict] = {}
     failures: dict[str, str] = {}
-    for u, ticker, fname in jobs:
+    logger.info(f"downloading {len(jobs)} series {start} -> {end} (about {len(jobs) // 40 + 1}-"
+                f"{len(jobs) // 20 + 2} min; 'NOTE' lines are repaired or quarantined later by pfo-curate)")
+    for k, (u, ticker, fname) in enumerate(jobs, 1):
         path = out_dir / fname
         if not fresh and path.exists():
             df = pd.read_parquet(path)
@@ -169,7 +179,7 @@ def download(
                 df = fetch_with_retries(fetch, ticker, start, end)
             except RuntimeError as exc:
                 failures[ticker] = str(exc)
-                logger.error(str(exc))
+                logger.warning(f"[{k:3d}/{len(jobs)}] {exc} - skipped")
                 continue
             df.to_parquet(path)
             time.sleep(pause)
@@ -179,9 +189,8 @@ def download(
             "first": str(df.index[0].date()), "last": str(df.index[-1].date()),
             "sha256": _sha256(path), "problems": problems,
         }
-        level = logger.warning if problems else logger.info
-        level(f"{ticker:>14}: {len(df):5d} rows {df.index[0].date()} -> {df.index[-1].date()}"
-              + (f"  PROBLEMS: {problems}" if problems else ""))
+        logger.info(f"[{k:3d}/{len(jobs)}] {ticker:>14}: {len(df):5d} rows {df.index[0].date()} -> "
+                    f"{df.index[-1].date()}" + (f"  NOTE: {'; '.join(problems)}" if problems else ""))
 
     try:
         import yfinance
@@ -195,7 +204,9 @@ def download(
         "yfinance_version": yf_version,
         "start": start, "end_exclusive": end, "universes": universes, "members": members,
         "extras": extras, "fresh": fresh,
-        "n_files": len(files), "failures": failures, "files": files,
+        "n_files": len(files), "failures": failures,
+        "not_downloaded": dict(UNAVAILABLE),  # known survivorship gaps (delisted / renamed)
+        "files": files,
     }
     (out_dir / "_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest
@@ -218,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     bad = {k: v["problems"] for k, v in m["files"].items() if v["problems"]}
     logger.info(f"wrote {m['n_files']} files + _manifest.json to {a.out}")
     if m["failures"]:
-        logger.error(f"{len(m['failures'])} downloads failed: {list(m['failures'])}")
+        logger.warning(f"{len(m['failures'])} series unavailable (excluded later): {list(m['failures'])}")
     if bad:
         logger.warning(f"{len(bad)} files have validation problems (see _manifest.json)")
     # Benchmarks and FX are mandatory; individual stocks and macro series may fail

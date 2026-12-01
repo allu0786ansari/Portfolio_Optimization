@@ -294,3 +294,29 @@ def test_benchmark_is_total_return_with_price_index_kept(synth_curated):
     assert "SPY" in b.card["benchmark"]["sp500"]
     c = synth_curated["C"]
     assert set(c.card["benchmark"]) == {"nifty", "sp500"}
+
+
+def test_known_corporate_action_is_neutralised_even_when_small():
+    df = _series()
+    df.iloc[200:, :4] *= 0.6  # -40%: below the automatic threshold (a demerger, e.g. Tata Motors 2025)
+    day = str(df.index[200].date())
+    out, rep = clean_ohlcv(df, "TMPV.NS", "NYSE", known_events=[(day, "demerger")])
+    assert len(rep.corporate_actions) == 1 and not rep.jumps_flagged
+    assert abs(out["Close"].pct_change(fill_method=None).iloc[200]) < 0.05
+    assert out["quarantine"].iloc[200:221].all()
+
+
+def test_dead_ticker_costs_one_retry_not_four(monkeypatch):
+    waits = []
+    monkeypatch.setattr(D.time, "sleep", lambda s: waits.append(s))
+    with pytest.raises(RuntimeError, match="no data"):
+        D.fetch_with_retries(lambda t, s, e: pd.DataFrame(), "GONE.NS", "2020-01-01", "2021-01-01")
+    assert waits == [2.0]
+
+
+def test_renamed_and_delisted_tickers_are_handled():
+    from pfo.data.universes import KNOWN_CORPORATE_ACTIONS, UNAVAILABLE
+
+    assert {"LTM.NS", "TMPV.NS", "TMCV.NS"} <= set(NIFTY_POOL)
+    assert not set(UNAVAILABLE) & (set(NIFTY_POOL) | set(SP500_POOL))
+    assert "TMPV.NS" in KNOWN_CORPORATE_ACTIONS

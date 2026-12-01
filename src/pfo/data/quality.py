@@ -64,6 +64,7 @@ class QualityReport:
     start_truncated_at: str | None = None
     jumps_flagged: list[str] = field(default_factory=list)
     jumps_neutralised: list[str] = field(default_factory=list)
+    corporate_actions: list[str] = field(default_factory=list)
     gap_sessions_filled: int = 0
     gap_sessions_unfilled: int = 0
     off_calendar_dates: list[str] = field(default_factory=list)
@@ -80,7 +81,7 @@ class QualityReport:
     def n_issues(self) -> int:
         return (self.off_calendar_dropped + self.nonpositive_prices + len(self.spikes_repaired)
                 + int(self.start_truncated_at is not None) + len(self.jumps_flagged)
-                + len(self.jumps_neutralised)
+                + len(self.jumps_neutralised) + len(self.corporate_actions)
                 + self.gap_sessions_filled + self.gap_sessions_unfilled + self.stale_sessions)
 
 
@@ -114,6 +115,7 @@ def clean_ohlcv(
     stale_run: int = 5,
     quarantine_days: int = 21,
     split_tolerance: float = 0.03,
+    known_events: list[tuple[str, str]] | None = None,
 ) -> tuple[pd.DataFrame, QualityReport]:
     """Return the cleaned series on the exchange's sessions plus a report.
 
@@ -165,8 +167,11 @@ def clean_ohlcv(
 
     # candidates: any move beyond the flag threshold (split-sized falls are caught there too)
     jumps = r[(r.abs() > flag_threshold).fillna(False)]
+    known_days = {pd.Timestamp(d) for d, _ in known_events or []}
     breaks: list[pd.Timestamp] = []
     for d, v in jumps.items():
+        if pd.Timestamp(d) in known_days:
+            continue  # handled as a documented corporate action below
         pos = prices.index.get_loc(d)
         assert isinstance(pos, int)
         day = pd.Timestamp(d)
@@ -188,6 +193,23 @@ def clean_ohlcv(
         cut = pd.Timestamp(rep.start_truncated_at)
         prices, vol = prices.loc[cut:], vol.loc[cut:]
         breaks = [b for b in breaks if b >= cut]
+
+    # Documented corporate actions (e.g. demergers Yahoo leaves unadjusted): neutralise the
+    # ex-date return whatever its size, unless the jump rule above already did.
+    for date_str, note in known_events or []:
+        day = pd.Timestamp(date_str)
+        if day not in prices.index or day in breaks:
+            continue
+        pos = prices.index.get_loc(day)
+        assert isinstance(pos, int)
+        if pos == 0:
+            continue
+        ratio = float(prices["Close"].iloc[pos] / prices["Close"].iloc[pos - 1])
+        before = prices.index < day
+        prices.loc[before, PRICE_COLS] = prices.loc[before, PRICE_COLS] * ratio
+        vol.loc[before] = vol.loc[before] / ratio
+        rep.corporate_actions.append(f"{day.date()}:{ratio - 1:+.0%} ({note})")
+        breaks.append(day)
 
     hi = prices.max(axis=1)
     lo = prices.min(axis=1)

@@ -51,19 +51,29 @@ Quick end-to-end run without internet (synthetic download → curate → backtes
 
 The report must say **Engine validation … PASS**. Synthetic numbers prove the plumbing only.
 
-## 3. Fresh download (~10 min)
+## 3. Fresh download, 2010-01-01 → today (~3–4 min)
 
 ```powershell
 .\tasks.ps1 data
 ```
 
-* Deletes `data\raw\` (prices, `fx\`, `macro\`, manifest) and downloads from **2010-01-01 to today**:
-  the Nifty pool (~77 names) and S&P pool (~76 names), the price indices `^NSEI` and `^GSPC`, their
-  total-return proxies `NIFTYBEES.NS` and `SPY` (ETF adjusted closes include dividends, like the stock
-  data), USD/INR (`INR=X`) and 7 macro series (VIX, India VIX, 10y and 3m US yields, dollar index, gold, oil).
-* Some names fail for ordinary reasons (e.g. `HDFC.NS` was delisted after its 2023 merger,
-  renamed tickers): they are listed under `failures` in `data\raw\_manifest.json` and excluded.
-  Exit code 1 only if a **benchmark or FX** series failed — then just run it again (Yahoo rate limits).
+* Deletes `data\raw\` (prices, `fx\`, `macro\`, manifest) and downloads daily data from **2010-01-01 to
+  today** (Yahoo end date is exclusive, so today's close is included when it exists): the Nifty pool
+  (77 names) and S&P pool (75 names), the price indices `^NSEI` and `^GSPC`, their total-return proxies
+  `NIFTYBEES.NS` and `SPY` (ETF adjusted closes include dividends, like the stock data), USD/INR
+  (`INR=X`) and 7 macro series (VIX, India VIX, 10y and 3m US yields, dollar index, gold, oil).
+  About 165 series; each log line shows a counter `[k/165]`.
+* Lines with `NOTE:` (e.g. NESTLEIND +76 % on 2010-01-08, VEDL −65 % on 2026-04-30, NIFTYBEES on
+  2019-12-23) are raw-data oddities. They are **not errors**: `curate` repairs, neutralises or quarantines
+  them and lists each one in `quality.json` / `card.json`.
+* Renamed tickers are downloaded under their new symbols (`LTM.NS` ← LTIM, `TMPV.NS` ← TATAMOTORS, plus
+  the demerged `TMCV.NS`). Companies Yahoo no longer serves (HDFC Ltd, Walgreens) are not requested; they are
+  listed under `not_downloaded` in `data\raw\_manifest.json` as known survivorship gaps.
+* A ticker that returns no data is skipped after one retry (~2 s). Exit code 1 only if a **price index or
+  FX** series failed — then run it again (Yahoo rate limits).
+* **Don't stop it with Ctrl+C**: the fresh download deletes the old files first. If it was interrupted,
+  continue with `.\tasks.ps1 data --resume` (keeps the files already downloaded, fetches the rest).
+* Other start dates: `.\tasks.ps1 data --start 2005-01-01` (the NSE calendar goes back to 1997).
 * Phase 0's 20 + 20 names are a subset of the pools, so Phase 0 tasks keep working on this data.
 
 ## 4. Curate universes A / B / C (~1 min)

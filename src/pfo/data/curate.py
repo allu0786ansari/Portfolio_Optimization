@@ -51,7 +51,16 @@ from loguru import logger
 from pfo import calendars
 from pfo.data import contracts
 from pfo.data.quality import abdi_ranaldo_spread, clean_ohlcv
-from pfo.data.universes import CURATED, FX_SERIES, UNIVERSES, CuratedSpec, exchange_of, safe_name
+from pfo.data.universes import (
+    CURATED,
+    FX_SERIES,
+    KNOWN_CORPORATE_ACTIONS,
+    UNAVAILABLE,
+    UNIVERSES,
+    CuratedSpec,
+    exchange_of,
+    safe_name,
+)
 
 if TYPE_CHECKING:
     from pfo.data.market import MarketData
@@ -238,7 +247,7 @@ def curate(
             if end:
                 raw = raw.loc[:pd.Timestamp(end)]
             ex = exchange_of(t)
-            clean, rep = clean_ohlcv(raw, t, ex)
+            clean, rep = clean_ohlcv(raw, t, ex, known_events=KNOWN_CORPORATE_ACTIONS.get(t))
             quality[t] = rep.to_dict()
             if clean["Close"].notna().sum() < 20:
                 missing.append(t)
@@ -325,10 +334,15 @@ def curate(
     price_ret = pd.Series(0.0, index=calendar)
     bench_source: dict[str, str] = {}
 
+    bench_quality: dict[str, dict] = {}
+
     def _bench_level(path: Path, ticker: str, region: str) -> pd.Series:
         inputs[path.name] = _sha256(path)
         ex = UNIVERSES[region]["exchange"]
-        b_clean, _ = clean_ohlcv(_read_raw(path), ticker, ex)
+        b_clean, b_rep = clean_ohlcv(_read_raw(path), ticker, ex)
+        bench_quality[ticker] = {k: v for k, v in b_rep.to_dict().items()
+                                 if k in ("spikes_repaired", "start_truncated_at", "jumps_neutralised",
+                                          "jumps_flagged", "off_calendar_dropped", "gap_sessions_filled")}
         lvl = _to_calendar(b_clean["Close"], pd.DatetimeIndex(b_clean.index), calendar)
         return lvl.ffill() * to_base[UNIVERSES[region]["currency"]]
 
@@ -371,7 +385,7 @@ def curate(
     validate_curated(data, k * len(spec.regions))
     n_elig = eligible.sum(axis=1)
     issues = {t: q for t, q in quality.items() if q["off_calendar_dropped"] or q["spikes_repaired"]
-              or q["start_truncated_at"] or q["jumps_flagged"] or q["jumps_neutralised"]
+              or q["start_truncated_at"] or q["jumps_flagged"] or q["jumps_neutralised"] or q["corporate_actions"]
               or q["gap_sessions_unfilled"] or q["stale_sessions"]}
     data.card = {
         "key": spec.key, "name": spec.name, "base_currency": spec.base_currency,
@@ -391,13 +405,17 @@ def curate(
             "starts_truncated": sum(q["start_truncated_at"] is not None for q in quality.values()),
             "jumps_flagged": sum(len(q["jumps_flagged"]) for q in quality.values()),
             "jumps_neutralised": sum(len(q["jumps_neutralised"]) for q in quality.values()),
+            "corporate_actions_applied": sum(len(q["corporate_actions"]) for q in quality.values()),
             "off_calendar_rows_dropped": sum(q["off_calendar_dropped"] for q in quality.values()),
             "gap_sessions_filled": sum(q["gap_sessions_filled"] for q in quality.values()),
             "gap_sessions_unfilled": sum(q["gap_sessions_unfilled"] for q in quality.values()),
             "stale_sessions": sum(q["stale_sessions"] for q in quality.values()),
             "assets_with_issues": sorted(issues),
         },
-        "benchmark": bench_source,
+        "benchmark": bench_source, "benchmark_quality": bench_quality,
+        "known_unavailable": {t: why for t, why in UNAVAILABLE.items()
+                              if any(t.endswith(".NS") == (UNIVERSES[r]["exchange"] == "NSE")
+                                     for r in spec.regions)},
         "inputs_sha256": inputs, "limitations": LIMITATIONS,
     }
     manifest = raw_dir / "_manifest.json"
@@ -491,7 +509,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         qs = c["quality_summary"]
         logger.info(f"{key} quality: spikes {qs['spikes_repaired']}, truncated starts {qs['starts_truncated']}, "
-                    f"neutralised jumps {qs['jumps_neutralised']}, flagged jumps {qs['jumps_flagged']}, "
+                    f"neutralised jumps {qs['jumps_neutralised']}, corporate actions "
+                    f"{qs['corporate_actions_applied']}, flagged jumps {qs['jumps_flagged']}, "
                     f"stale sessions {qs['stale_sessions']}")
     return 0
 

@@ -49,7 +49,10 @@ _NIFTY_FORMER = (
     "YESBANK", "ZEEL", "BHEL", "VEDL", "IOC", "GAIL", "BPCL", "UPL", "IDEA", "DLF",
     "BANKBARODA", "PNB", "HEROMOTOCO", "DIVISLAB", "BRITANNIA", "SHREECEM",
     "INDUSINDBK", "TATAPOWER", "AMBUJACEM", "ACC", "SIEMENS", "LUPIN", "AUROPHARMA",
-    "BOSCHLTD", "INDUSTOWER", "LTIM", "TATAMOTORS", "HDFC",
+    "BOSCHLTD", "INDUSTOWER",
+    "LTM",  # LTIMindtree: NSE symbol LTIM -> LTM on 2026-02-27 (NSE circular NSE/CML/72948)
+    "TMPV",  # Tata Motors: TATAMOTORS -> TMPV on 2025-10-24 after the CV demerger
+    "TMCV",  # Tata Motors Commercial Vehicles: listed 2025-11-12 (demerged from Tata Motors)
 )
 NIFTY_POOL: tuple[str, ...] = tuple(dict.fromkeys(
     list(NIFTY_V1) + [f"{t}.NS" for t in _NIFTY_CURRENT_EXTRA + _NIFTY_FORMER]
@@ -62,8 +65,25 @@ _US_CURRENT_EXTRA = (
 )
 _US_FORMER_OR_FADED = (
     "INTC", "C", "T", "VZ", "MMM", "BA", "F", "AIG", "MO", "SLB", "GILD", "HPQ",
-    "UPS", "MDT", "BMY", "CMCSA", "WBA", "XRX", "GM", "FCX", "HAL", "DVN", "KHC",
+    "UPS", "MDT", "BMY", "CMCSA", "XRX", "GM", "FCX", "HAL", "DVN", "KHC",
 )
+
+# Former members that Yahoo no longer serves at all. They are NOT downloaded (each would only
+# burn retries); they are listed in the manifest and dataset cards as known survivorship gaps.
+UNAVAILABLE: dict[str, str] = {
+    "HDFC.NS": "HDFC Ltd, merged into HDFC Bank on 2023-07-13; delisted",
+    "WBA": "Walgreens Boots Alliance, taken private in August 2025; delisted",
+    "LTIM.NS": "renamed: now LTM.NS (in the pool)",
+    "TATAMOTORS.NS": "renamed: now TMPV.NS (in the pool)",
+}
+
+# Corporate actions that Yahoo leaves unadjusted (Indian demergers). On these ex-dates the
+# one-day return is a transfer of value to the demerged company, not a loss: pfo-curate
+# neutralises the return and quarantines the name, whatever the size of the move.
+KNOWN_CORPORATE_ACTIONS: dict[str, list[tuple[str, str]]] = {
+    "TMPV.NS": [("2025-10-14", "demerger of the commercial-vehicle business (TMCV), record date")],
+    "VEDL.NS": [("2026-04-30", "demerger (appears in Yahoo as a -65% day)")],
+}
 SP500_POOL: tuple[str, ...] = tuple(dict.fromkeys(list(SP500_V1) + list(_US_CURRENT_EXTRA + _US_FORMER_OR_FADED)))
 
 # Phase 0 compatibility: legacy env / v1 baseline / old LSTM pipeline read these.
