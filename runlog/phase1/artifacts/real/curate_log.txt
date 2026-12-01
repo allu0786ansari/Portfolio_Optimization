@@ -1,9 +1,9 @@
-2026-12-01 11:44:00.555 +00:00 | INFO     | pfo.data.curate:curate:220 - curating A (nifty): regions=('nifty',) K/region=30 base=INR
-2026-12-01 11:44:04.296 +00:00 | INFO     | pfo.data.curate:main:487 - A nifty: 74/77 names, 4170 days 2010-01-04 -> 2026-12-01, eligible/day median 30, ever eligible 70, first investable 2011-01-31 -> data/curated/nifty
-2026-12-01 11:44:04.296 +00:00 | INFO     | pfo.data.curate:main:493 - A quality: spikes 0, truncated starts 1, neutralised jumps 1, flagged jumps 5, stale sessions 4
-2026-12-01 11:44:04.296 +00:00 | INFO     | pfo.data.curate:curate:220 - curating B (sp500): regions=('sp500',) K/region=30 base=USD
-2026-12-01 11:44:07.976 +00:00 | INFO     | pfo.data.curate:main:487 - B sp500: 75/76 names, 4253 days 2010-01-04 -> 2026-11-30, eligible/day median 30, ever eligible 66, first investable 2010-12-31 -> data/curated/sp500
-2026-12-01 11:44:07.976 +00:00 | INFO     | pfo.data.curate:main:493 - B quality: spikes 0, truncated starts 0, neutralised jumps 0, flagged jumps 4, stale sessions 0
-2026-12-01 11:44:07.976 +00:00 | INFO     | pfo.data.curate:curate:220 - curating C (global): regions=('nifty', 'sp500') K/region=30 base=USD
-2026-12-01 11:44:14.461 +00:00 | INFO     | pfo.data.curate:main:487 - C global: 149/153 names, 4381 days 2010-01-04 -> 2026-11-30, eligible/day median 60, ever eligible 136, first investable 2010-12-31 -> data/curated/global
-2026-12-01 11:44:14.461 +00:00 | INFO     | pfo.data.curate:main:493 - C quality: spikes 0, truncated starts 1, neutralised jumps 1, flagged jumps 9, stale sessions 4
+2026-12-01 12:26:52.542 +00:00 | INFO     | pfo.data.curate:curate:229 - curating A (nifty): regions=('nifty',) K/region=30 base=INR
+2026-12-01 12:26:56.373 +00:00 | INFO     | pfo.data.curate:main:505 - A nifty: 77/77 names, 4170 days 2010-01-04 -> 2026-12-01, eligible/day median 30, ever eligible 71, first investable 2011-01-31 -> data/curated/nifty
+2026-12-01 12:26:56.373 +00:00 | INFO     | pfo.data.curate:main:511 - A quality: spikes 0, truncated starts 1, neutralised jumps 0, corporate actions 2, flagged jumps 5, stale sessions 4
+2026-12-01 12:26:56.373 +00:00 | INFO     | pfo.data.curate:curate:229 - curating B (sp500): regions=('sp500',) K/region=30 base=USD
+2026-12-01 12:26:59.980 +00:00 | INFO     | pfo.data.curate:main:505 - B sp500: 75/75 names, 4253 days 2010-01-04 -> 2026-11-30, eligible/day median 30, ever eligible 66, first investable 2010-12-31 -> data/curated/sp500
+2026-12-01 12:26:59.980 +00:00 | INFO     | pfo.data.curate:main:511 - B quality: spikes 0, truncated starts 0, neutralised jumps 0, corporate actions 0, flagged jumps 4, stale sessions 0
+2026-12-01 12:26:59.980 +00:00 | INFO     | pfo.data.curate:curate:229 - curating C (global): regions=('nifty', 'sp500') K/region=30 base=USD
+2026-12-01 12:27:07.011 +00:00 | INFO     | pfo.data.curate:main:505 - C global: 152/152 names, 4381 days 2010-01-04 -> 2026-11-30, eligible/day median 60, ever eligible 137, first investable 2010-12-31 -> data/curated/global
+2026-12-01 12:27:07.011 +00:00 | INFO     | pfo.data.curate:main:511 - C quality: spikes 0, truncated starts 1, neutralised jumps 0, corporate actions 2, flagged jumps 9, stale sessions 4

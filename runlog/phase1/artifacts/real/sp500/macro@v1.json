@@ -7,10 +7,10 @@
     "tnx_scaled": false
   },
   "params_sha": "09d5992d9c588360",
-  "data_sha": "75378883056fae30",
+  "data_sha": "586eb9ab181774a7",
   "universe": "sp500",
   "rows": 4253,
   "columns": 10,
   "file_sha256": "48b69879b5e5717c6aa5f5e8da6b0c4d2224a184582afea8e563f1e5ec545947",
-  "created_utc": "2026-12-01T11:44:16+00:00"
+  "created_utc": "2026-12-01T12:27:08+00:00"
 }

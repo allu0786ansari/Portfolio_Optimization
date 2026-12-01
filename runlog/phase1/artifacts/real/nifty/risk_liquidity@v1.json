@@ -5,10 +5,10 @@
   "code_sha": "5bc2ad4a5166f40b",
   "params": {},
   "params_sha": "44136fa355b3678a",
-  "data_sha": "19df06304d5e1159",
+  "data_sha": "a98e0cada1b1b6a6",
   "universe": "nifty",
   "rows": 4170,
-  "columns": 444,
-  "file_sha256": "b87eae9eae722c41e63c0d53b7d9eebec5298985829913c38d46bd90ae552ed8",
-  "created_utc": "2026-12-01T11:44:16+00:00"
+  "columns": 462,
+  "file_sha256": "9eef691a2301324505e8ccb97e3e219e3827e3ad1fe15fde2f3b88a7ebb1d2f1",
+  "created_utc": "2026-12-01T12:27:08+00:00"
 }
