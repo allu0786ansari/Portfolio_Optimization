@@ -74,12 +74,11 @@ coverage.xml
 .hypothesis/
 
 # Phase outputs (large artifacts are regenerated; small summaries live in runlog/)
-reports/**/*.parquet
+# Local run outputs (the committed copies live in runlog/phaseN/artifacts/)
+reports/
 mlflow-data/
 
 # Trained model binaries (registry is the source of truth)
 models/rl_agent/saved_models/*.zip
 models/rl_agent/saved_models/*.spec.json
 
-# Phase 1 synthetic report inputs (regenerated)
-reports/**/_synthetic/
