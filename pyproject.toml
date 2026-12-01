@@ -20,6 +20,7 @@ dependencies = [
     "python-dotenv>=1.0",
     "pydantic>=2.7",
     "cvxpy>=1.6",
+    "pyscipopt>=5.0",  # SCIP: open-source MIQP solver (cardinality-constrained mean-variance, Phase 3)
     "pandera[pandas]>=0.30",
     "exchange-calendars>=4.10",
 ]
@@ -61,6 +62,7 @@ pfo-curate = "pfo.data.curate:main"
 pfo-features = "pfo.features.registry:main"
 pfo-phase1 = "pfo.reports.phase1:main"
 pfo-phase2 = "pfo.reports.phase2:main"
+pfo-phase3 = "pfo.reports.phase3:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

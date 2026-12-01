@@ -33,6 +33,7 @@ class History:
     prev_weights: np.ndarray  # target weights of the previous decision
     date: pd.Timestamp
     eligible: np.ndarray | None = None  # (N,) bool point-in-time universe on day t (None = all)
+    context: dict | None = None  # point-in-time extras on day t, e.g. {"mu": (N,), "width": (N,)}
 
     def __post_init__(self) -> None:
         if len(self.returns) != self.t + 1:

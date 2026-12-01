@@ -79,6 +79,8 @@ $Tasks = [ordered]@{
     "data-version"    = "optional: version data/raw + data/curated with DVC in a local remote (..\pfo-dvc-store)"
     "phase2-smoke"    = "Phase 2 report on synthetic data, quick settings (~1-2 min)"
     "phase2-report"   = "Phase 2 report on real curated data incl. Chronos zero-shot (~15-40 min; --tsfm none skips it)"
+    "phase3-smoke"    = "Phase 3 report on synthetic data (one universe, quick RL) (~3 min)"
+    "phase3-report"   = "Phase 3 report on real curated data: optimisers, MIQP, RL, RQ1/RQ2 (~45-90 min; --rl-timesteps 0 skips RL)"
     "train"           = "train PPO + SAC (needs MLflow at MLFLOW_TRACKING_URI)"
     "serve"           = "run the API on http://localhost:8000"
     "dashboard"       = "run the Streamlit dashboard on http://localhost:8501"
@@ -147,6 +149,12 @@ switch ($Task) {
     }
     "phase2-report" {
         Invoke-UvRun (@("pfo-phase2", "--source", "curated", "--tsfm", "amazon/chronos-bolt-small", "--out", "reports/phase2/real") + $Extra)
+    }
+    "phase3-smoke" {
+        Invoke-UvRun (@("pfo-phase3", "--source", "synthetic", "--quick", "--universe", "A", "--out", "reports/phase3/synthetic") + $Extra)
+    }
+    "phase3-report" {
+        Invoke-UvRun (@("pfo-phase3", "--source", "curated", "--out", "reports/phase3/real") + $Extra)
     }
     "data-version" {
         if (-not (Test-Path ".dvc")) { Invoke-UvRun @("dvc", "init") }

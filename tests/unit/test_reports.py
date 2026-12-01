@@ -96,3 +96,21 @@ def test_phase2_report_on_synthetic_data(tmp_path):
     assert "passed" in summary["gate"] and summary["gate"]["n_tested"] == 12
     report = (tmp_path / "report.md").read_text(encoding="utf-8")
     assert "rank-IC admission rule" in report and "Conformal intervals" in report
+
+
+def test_phase3_report_on_synthetic_data(tmp_path):
+    """pfo-phase3 end to end on one synthetic universe (RL disabled here; it has its own tests)."""
+    import json
+
+    from pfo.reports import phase3
+
+    rc = phase3.main(["--source", "synthetic", "--quick", "--universe", "A", "--synthetic-assets", "20",
+                      "--rl-timesteps", "0", "--out", str(tmp_path)])
+    assert rc == 0
+    s = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
+    u = s["universes"]["A"]
+    assert {"equal_weight", "min_var", "hrp", "risk_parity", "mvo_g5", "robust_mvo_g5_d1", "cvar_l2",
+            "black_litterman_g5", "miqp_k10"} <= set(u["metrics"])
+    assert s["gate"]["passed"] and u["evaluation"][0] >= "2016-01-01"
+    assert "dsr_best" in u["overfitting"] and "pbo" in u["overfitting"]
+    assert "RQ1" in (tmp_path / "report.md").read_text(encoding="utf-8")

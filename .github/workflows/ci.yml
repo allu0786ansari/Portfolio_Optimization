@@ -18,7 +18,7 @@ jobs:
   lint-test:
     name: Lint, type-check, leakage gate, tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -71,6 +71,11 @@ jobs:
           pfo-phase2 --source synthetic --quick --synthetic-assets 20 --out ci-artifacts/phase2_smoke
           grep -q "rank-IC admission rule" ci-artifacts/phase2_smoke/report.md
 
+      - name: Phase 3 smoke run (walk-forward signals -> optimisers incl. MIQP -> RL -> RQ1/RQ2)
+        run: |
+          pfo-phase3 --source synthetic --quick --universe A --synthetic-assets 20 --out ci-artifacts/phase3_smoke
+          grep -q "Strategy CPCV report with DSR and PBO.*PASS" ci-artifacts/phase3_smoke/report.md
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -82,7 +87,7 @@ jobs:
   windows:
     name: Windows (tasks.ps1, as run from VS Code)
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       PYTHONUTF8: "1"
     steps:
@@ -125,6 +130,12 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase2-smoke --synthetic-assets 20
           if (-not (Select-String -Path reports\phase2\synthetic\report.md -Pattern "rank-IC admission rule" -Quiet)) { exit 1 }
+
+      - name: tasks.ps1 phase3-smoke  (synthetic Phase 3 pipeline on Windows)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase3-smoke --synthetic-assets 20
+          if (-not (Select-String -Path reports\phase3\synthetic\report.md -Pattern "DSR and PBO.*PASS" -Quiet)) { exit 1 }
 
   docker:
     name: Docker build + smoke test

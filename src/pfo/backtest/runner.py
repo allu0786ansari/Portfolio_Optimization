@@ -55,6 +55,7 @@ def target_schedule(
     strategy: Strategy,
     rows: list[int],
     eligible: pd.DataFrame | None = None,
+    context: Callable[[int], dict | None] | None = None,
 ) -> pd.DataFrame:
     """Target weights (index = decision dates) produced by ``strategy`` on ``rows``."""
     r = returns.to_numpy(float)
@@ -65,7 +66,7 @@ def target_schedule(
     for k, t in enumerate(rows):
         mask = None if elig is None else elig[t]
         hist = History(t=t, returns=r[: t + 1], features_now=None, prev_weights=prev,
-                       date=returns.index[t], eligible=mask)
+                       date=returns.index[t], eligible=mask, context=None if context is None else context(t))
         w = np.nan_to_num(np.asarray(strategy.decide(hist), dtype=float), nan=0.0)
         w = np.clip(w, 0.0, None)
         if mask is not None:

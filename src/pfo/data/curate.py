@@ -119,6 +119,19 @@ class CuratedData:
             raise ValueError(f"{self.name}: never {need} eligible names")
         return int(ok[0])
 
+    def until(self, last_row: int) -> CuratedData:
+        """Rows 0..last_row of every panel (all curated values are causal, so this is a valid past view)."""
+        sl = slice(0, last_row + 1)
+        out = CuratedData(
+            key=self.key, name=self.name, base_currency=self.base_currency,
+            **{n: getattr(self, n).iloc[sl] for n in (*PANELS, *MASKS)},
+            benchmark=self.benchmark.iloc[sl], calendar=self.calendar.iloc[sl], assets=self.assets,
+            fx=None if self.fx is None else self.fx.iloc[sl], card=dict(self.card), quality=self.quality,
+            benchmark_price=None if self.benchmark_price is None else self.benchmark_price.iloc[sl],
+        )
+        out.card["truncated_at"] = str(self.dates[last_row].date())
+        return out
+
     def to_market(self) -> MarketData:
         from pfo.data.market import MarketData
 

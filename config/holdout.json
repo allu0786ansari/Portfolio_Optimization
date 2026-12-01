@@ -1,0 +1,7 @@
+{
+  "start": "2025-12-01",
+  "locked": true,
+  "policy": "Proposal section 12: the most recent 12 months before the Phase 3 start (data end 2026-11-30) are the final holdout. No strategy, signal or hyper-parameter choice from Phase 3 on may be evaluated on dates >= start. It is unlocked exactly once, in Phase 7 (Week 19), with PFO_UNLOCK_HOLDOUT=phase7.",
+  "locked_on": "2026-12-02",
+  "note": "Phase 1 (baselines) and Phase 2 (signal admission) reports were produced before the lock and did include these dates; they selected no Phase 3 strategy parameters."
+}

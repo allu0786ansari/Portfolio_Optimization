@@ -1,0 +1,114 @@
+name: Phase 3 - real data run
+
+# Fresh download + curation (Phase 1 platform), then the Phase 3 report:
+# walk-forward signals, the optimiser family (incl. MIQP via SCIP), walk-forward
+# RL (allocator + meta-allocator), DSR/PBO/SPA/CPCV and RQ1/RQ2 - on data
+# before the locked holdout. Outputs are committed to runlog/phase3/artifacts/real/.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First date to download"
+        default: "2010-01-01"
+      rl_timesteps:
+        description: "PPO timesteps per seed and fold (0 = no RL)"
+        default: "20000"
+  push:
+    branches: [phase3]
+    paths:
+      - ".github/workflows/phase3-real-data.yml"
+
+permissions:
+  contents: write   # the last step commits the outputs to runlog/phase3/artifacts/real/
+
+defaults:
+  run:
+    shell: bash      # -eo pipefail: a failing command before "| tee" fails the step
+
+concurrency:
+  group: phase3-real-data-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.32"
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+  START: ${{ github.event.inputs.start || '2010-01-01' }}
+  RL_TIMESTEPS: ${{ github.event.inputs.rl_timesteps || '20000' }}
+
+jobs:
+  real-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked deps (CPU torch, LightGBM, SCIP, SB3)
+        run: |
+          bash scripts/install_deps.sh "dev rl ml serving data"
+          uv pip install --system --no-deps -e .
+          mkdir -p reports/phase3
+
+      - name: 1. Fresh download, curation, features (Phase 1 platform)
+        run: |
+          pfo-download --universe both --start "$START" 2>&1 | tee reports/phase3/download_log.txt
+          pfo-curate --universe A B C 2>&1 | tee reports/phase3/curate_log.txt
+          pfo-features --universe A B C 2>&1 | tee reports/phase3/features_log.txt
+
+      - name: 2. Leakage gates (Phase 0-3 suites)
+        run: pytest tests/leakage -m leakage -q | tee reports/phase3/pytest_leakage.txt
+
+      - name: 3. Tests including the real-data checks
+        env:
+          API_KEY: ci-test-key
+        run: pytest tests -q -m "not slow" | tee reports/phase3/pytest_real_data.txt
+
+      - name: 4. Phase 3 report (optimisers, MIQP, RL, RQ1/RQ2)
+        run: pfo-phase3 --source curated --rl-timesteps "$RL_TIMESTEPS" --out reports/phase3/real 2>&1 | tee reports/phase3/phase3_log.txt
+
+      - name: Job summary
+        if: always()
+        run: |
+          { echo "## Phase 3 real-data run"; echo; cat reports/phase3/real/report.md 2>/dev/null || echo "report did not finish"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 5. Commit outputs to runlog/phase3/artifacts/real
+        if: success()
+        run: |
+          DEST=runlog/phase3/artifacts/real
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          cp reports/phase3/real/report.md reports/phase3/real/summary.json "$DEST"/
+          for u in nifty sp500 global; do
+            mkdir -p "$DEST/$u"
+            cp reports/phase3/real/$u/metrics.csv reports/phase3/real/$u/equity.csv "$DEST/$u"/
+          done
+          cp data/raw/_manifest.json "$DEST"/data_manifest.json
+          cp reports/phase3/pytest_leakage.txt reports/phase3/pytest_real_data.txt "$DEST"/
+          for f in download_log curate_log features_log phase3_log; do
+            sed 's/\x1b\[[0-9;]*m//g' reports/phase3/$f.txt > "$DEST/$f.txt" || true
+          done
+          echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$DEST"/RUN_INFO.txt
+          echo "commit: ${{ github.sha }}" >> "$DEST"/RUN_INFO.txt
+          echo "rl_timesteps: $RL_TIMESTEPS" >> "$DEST"/RUN_INFO.txt
+          echo "finished_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$DEST"/RUN_INFO.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          git commit -m "phase3: real-data run outputs (workflow run ${{ github.run_id }})" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: 6. Exit gate - strategy CPCV report with DSR/PBO, holdout untouched
+        run: python -c "import json,sys; g=json.load(open('reports/phase3/real/summary.json'))['gate']; print(g); sys.exit(0 if g['passed'] else 1)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase3-real-reports
+          path: reports/phase3/
