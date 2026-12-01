@@ -1,0 +1,80 @@
+2026-12-01 19:52:43.362 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:153 - A: research data 2010-01-04 -> 2025-11-28 (holdout locked)
+2026-12-01 19:52:43.610 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - nifty: walk-forward ridge from 2013
+2026-12-01 19:52:44.967 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - nifty: walk-forward lightgbm from 2013
+2026-12-01 19:52:44.969 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - nifty: walk-forward momentum_12_1 from 2013
+2026-12-01 19:52:45.421 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - A: equal_weight in 0s
+2026-12-01 19:52:46.374 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - A: min_var in 1s
+2026-12-01 19:52:47.484 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - A: risk_parity in 1s
+2026-12-01 19:52:47.930 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - A: hrp in 0s
+2026-12-01 19:52:49.287 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - A: mvo_g5 in 1s
+2026-12-01 19:52:50.614 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - A: mvo_g20 in 1s
+2026-12-01 19:52:52.114 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - A: robust_mvo_g5_d1 in 1s
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+2026-12-01 19:52:54.406 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - A: cvar_l2 in 2s
+2026-12-01 19:52:55.793 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - A: black_litterman_g5 in 1s
+2026-12-01 19:53:58.261 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - A: miqp_k10 in 62s
+2026-12-01 19:54:35.282 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_allocator: fold 0 trained ([-0.7992580676046894, -0.9022693700937868, -0.8356578491965083]), 98 test decisions
+2026-12-01 19:55:06.441 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_allocator: fold 1 trained ([2.4630887711840286, 2.5260487920287225, 2.4788524027167043]), 98 test decisions
+2026-12-01 19:55:37.575 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_allocator: fold 2 trained ([0.2793482781838633, 0.33413446410519304, 0.3869366029340685]), 99 test decisions
+2026-12-01 19:56:08.924 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_allocator: fold 3 trained ([1.3987162394376453, 1.4998259523166555, 1.4383965893245338]), 99 test decisions
+2026-12-01 19:56:40.320 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_allocator: fold 4 trained ([0.8267126601470647, 0.806428367250348, 0.9097736467016835]), 93 test decisions
+2026-12-01 19:57:07.156 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_meta: fold 0 trained ([-0.6765496465223211, -0.6720797347555381, -0.5422770776957916]), 98 test decisions
+2026-12-01 19:57:33.970 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_meta: fold 1 trained ([3.0715666761964253, 3.2161279813967094, 3.1953726041668036]), 98 test decisions
+2026-12-01 19:58:00.918 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_meta: fold 2 trained ([0.41895020418807044, 0.26259909558009054, 0.3389704590927953]), 99 test decisions
+2026-12-01 19:58:27.915 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_meta: fold 3 trained ([1.5505933652732395, 1.3595589784293927, 1.3435984855429097]), 99 test decisions
+2026-12-01 19:58:55.034 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_meta: fold 4 trained ([0.9667332089424754, 0.8878558766424437, 0.8612499079443573]), 93 test decisions
+2026-12-01 19:59:07.212 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:227 - A: done in 384s
+2026-12-01 19:59:07.215 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:153 - B: research data 2010-01-04 -> 2025-11-28 (holdout locked)
+2026-12-01 19:59:07.466 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - sp500: walk-forward ridge from 2012
+2026-12-01 19:59:09.112 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - sp500: walk-forward lightgbm from 2012
+2026-12-01 19:59:09.113 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - sp500: walk-forward momentum_12_1 from 2012
+2026-12-01 19:59:09.592 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - B: equal_weight in 0s
+2026-12-01 19:59:10.567 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - B: min_var in 1s
+/home/runner/work/Portfolio_Optimization/Portfolio_Optimization/src/pfo/optimizers/convex.py:55: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver=solver) if solver else prob.solve()
+2026-12-01 19:59:11.721 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - B: risk_parity in 1s
+2026-12-01 19:59:12.181 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - B: hrp in 0s
+2026-12-01 19:59:13.492 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - B: mvo_g5 in 1s
+2026-12-01 19:59:14.830 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - B: mvo_g20 in 1s
+2026-12-01 19:59:16.374 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - B: robust_mvo_g5_d1 in 2s
+2026-12-01 19:59:18.761 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - B: cvar_l2 in 2s
+2026-12-01 19:59:20.141 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - B: black_litterman_g5 in 1s
+2026-12-01 20:00:04.580 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - B: miqp_k10 in 44s
+2026-12-01 20:00:39.071 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_allocator: fold 0 trained ([0.7076666847597208, 0.6100328741289952, 0.7344864100412232]), 101 test decisions
+2026-12-01 20:01:10.380 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_allocator: fold 1 trained ([3.1663072128563017, 3.076772634952661, 3.270139796849482]), 100 test decisions
+2026-12-01 20:01:41.907 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_allocator: fold 2 trained ([0.9554464636630494, 1.0386779711353162, 0.9445691239115479]), 101 test decisions
+2026-12-01 20:02:13.437 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_allocator: fold 3 trained ([1.3705461260543081, 1.3071734059093805, 1.2511714516032817]), 101 test decisions
+2026-12-01 20:02:44.992 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_allocator: fold 4 trained ([0.49707619113033774, 0.45675936768866243, 0.47897850698059913]), 94 test decisions
+2026-12-01 20:03:11.871 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_meta: fold 0 trained ([0.5229048729497449, 0.48827685226127204, 0.43649281771661713]), 101 test decisions
+2026-12-01 20:03:38.765 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_meta: fold 1 trained ([3.2411354390960856, 3.2237682985875145, 3.530385864260982]), 100 test decisions
+2026-12-01 20:04:05.731 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_meta: fold 2 trained ([0.9596606986133551, 0.959323150556121, 1.1324144448076263]), 101 test decisions
+2026-12-01 20:04:32.759 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_meta: fold 3 trained ([1.2198368164490545, 1.2647086764243158, 1.267151115013567]), 101 test decisions
+2026-12-01 20:04:59.775 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_meta: fold 4 trained ([0.36126241809049936, 0.3912754524534094, 0.4651261144052583]), 94 test decisions
+2026-12-01 20:05:12.201 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:227 - B: done in 365s
+2026-12-01 20:05:12.204 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:153 - C: research data 2010-01-04 -> 2025-11-28 (holdout locked)
+2026-12-01 20:05:12.720 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - global: walk-forward ridge from 2012
+2026-12-01 20:05:15.364 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - global: walk-forward lightgbm from 2012
+2026-12-01 20:05:15.366 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - global: walk-forward momentum_12_1 from 2012
+2026-12-01 20:05:16.143 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - C: equal_weight in 0s
+2026-12-01 20:05:17.412 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - C: min_var in 1s
+2026-12-01 20:05:19.494 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - C: risk_parity in 2s
+2026-12-01 20:05:20.269 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - C: hrp in 1s
+2026-12-01 20:05:22.551 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - C: mvo_g5 in 2s
+2026-12-01 20:05:24.971 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - C: mvo_g20 in 2s
+2026-12-01 20:05:27.679 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - C: robust_mvo_g5_d1 in 3s
+2026-12-01 20:05:31.351 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - C: cvar_l2 in 4s
+2026-12-01 20:05:34.307 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - C: black_litterman_g5 in 3s
+2026-12-01 20:09:10.417 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:176 - C: miqp_k10 in 216s
+2026-12-01 20:09:46.934 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_allocator: fold 0 trained ([-0.738148314829631, -0.6591784095503395, -0.7460349227378826]), 104 test decisions
+2026-12-01 20:10:18.950 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_allocator: fold 1 trained ([2.799529317910699, 2.683024140720879, 2.772225211471996]), 103 test decisions
+2026-12-01 20:10:50.889 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_allocator: fold 2 trained ([0.6630553029022834, 0.6858923449071187, 0.6763315434586373]), 104 test decisions
+2026-12-01 20:11:22.891 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_allocator: fold 3 trained ([1.1514374556392313, 1.1411269206631283, 1.086172887335413]), 103 test decisions
+2026-12-01 20:11:55.246 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_allocator: fold 4 trained ([0.6963515960414134, 0.6937321989701554, 0.6658017735764803]), 99 test decisions
+2026-12-01 20:12:22.720 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_meta: fold 0 trained ([-0.7647223330089228, -0.7614347459427552, -0.7645438155354499]), 104 test decisions
+2026-12-01 20:12:50.266 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_meta: fold 1 trained ([3.0769044318139747, 3.0709192211910654, 3.232380225348986]), 103 test decisions
+2026-12-01 20:13:17.938 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_meta: fold 2 trained ([0.733723173119461, 0.6613834827587676, 0.8454186363034192]), 104 test decisions
+2026-12-01 20:13:45.533 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_meta: fold 3 trained ([1.158630409785128, 1.2999179312330993, 1.2202402630330615]), 103 test decisions
+2026-12-01 20:14:13.190 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_meta: fold 4 trained ([0.6434183265516717, 0.6226278859952492, 0.6366240668675566]), 99 test decisions
+2026-12-01 20:14:26.201 +00:00 | INFO     | pfo.reports.phase3:analyse_universe:227 - C: done in 554s
+2026-12-01 20:14:26.205 +00:00 | INFO     | pfo.reports.phase3:run:328 - wrote reports/phase3/real/report.md in 1303.0s; exit gate PASS

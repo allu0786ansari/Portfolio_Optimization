@@ -1,0 +1,4 @@
+run: https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46730335080
+commit: ea16cb74a1e1f096b049b74def01a6b842cbfe8d
+rl_timesteps: 20000
+finished_utc: 2026-12-01T20:14:27Z
