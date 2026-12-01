@@ -75,7 +75,7 @@ coverage.xml
 
 # Phase outputs (large artifacts are regenerated; small summaries live in runlog/)
 # Local run outputs (the committed copies live in runlog/phaseN/artifacts/)
-reports/
+/reports/
 mlflow-data/
 
 # Trained model binaries (registry is the source of truth)
