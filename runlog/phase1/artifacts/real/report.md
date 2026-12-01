@@ -1,10 +1,10 @@
 # Phase 1 report - data platform, event-driven backtester, overfitting statistics
 
-Source: **curated** - execution: next-session **open**, orders sized at decision, costs = commission + half-spread + k*sigma*sqrt(Q/ADV) - rebalance every 21 sessions - generated 2026-12-01T11:37:12+00:00.
+Source: **curated** - execution: next-session **open**, orders sized at decision, costs = commission + half-spread + k*sigma*sqrt(Q/ADV) - rebalance every 21 sessions - generated 2026-12-01T11:46:51+00:00.
 
 ## Exit gate
 
-* Engine validation (1/N and min-variance; event vs reference vs Phase 0 simulator, |diff| <= 1e-09 on A, B): **PASS** (max |diff| 7.8e-16)
+* Engine validation (1/N and min-variance; event vs reference vs Phase 0 simulator, |diff| <= 1e-09 on A, B): **PASS** (max |diff| 6.7e-16)
 
 ## A - nifty (INR, NSE)
 
@@ -24,7 +24,10 @@ Engine validation: max |diff| 6.7e-16 (pass).
 | inverse_vol_252 | 0.83 | [0.30, 1.33] | 1.00 | 13.6% | 17.1% | -37.9% | 2.10 | 0.6% |
 | inverse_vol_63 | 0.82 | [0.28, 1.33] | 1.00 | 13.3% | 17.0% | -38.2% | 2.57 | 0.7% |
 | equal_weight | 0.78 | [0.27, 1.29] | 1.00 | 13.5% | 18.2% | -39.6% | 2.16 | 0.7% |
-| *index benchmark* | 0.69 | | | 10.5% | 16.4% | -38.4% | | |
+| *benchmark, total return* | 0.79 | | | 11.4% | 15.1% | -36.3% | | |
+| *price index (no dividends)* | 0.69 | | | 10.5% | 16.4% | -38.4% | | |
+
+Benchmark: nifty: NIFTYBEES.NS (total-return ETF proxy) from 2010-01-05; ^NSEI before.
 
 Cost sensitivity (net Sharpe):
 
@@ -53,14 +56,14 @@ Overfitting statistics over 10 configurations:
 * Best in-sample: **markowitz_v1**; deflated Sharpe ratio **1.00** (SR0 = 0.14 annualised)
 * PBO (CSCV, 4000 combinations): **0.11**; P(OOS loss of IS winner) 0.00
 * Hansen SPA vs equal weight: p = **0.530** (small p = some configuration genuinely beats 1/N)
-* Hansen SPA vs index: p = **0.016**
+* Hansen SPA vs the total-return benchmark: p = **0.076**
 * CPCV (9 paths) of 'pick the in-sample best': Sharpe mean 1.06, range [1.06, 1.06]; chosen {'markowitz_v1': 45}
 
 ## B - sp500 (USD, NYSE)
 
 75/76 pool names loaded, 4253 calendar rows 2010-01-04 -> 2026-11-30; K = 30, eligible per day median 30, 66 names ever eligible. Evaluation 2011-01-03 -> 2026-11-30 (191 decisions).
 
-Engine validation: max |diff| 7.8e-16 (pass).
+Engine validation: max |diff| 6.7e-16 (pass).
 
 | Strategy | Sharpe | 95% CI | PSR(0) | CAGR | Vol | MaxDD | Turnover/yr | Cost drag/yr |
 |---|---|---|---|---|---|---|---|---|
@@ -74,7 +77,10 @@ Engine validation: max |diff| 7.8e-16 (pass).
 | inverse_vol_252 | 0.85 | [0.41, 1.28] | 1.00 | 14.4% | 17.7% | -33.2% | 1.90 | 0.4% |
 | min_var_252_cap10 | 0.81 | [0.36, 1.30] | 1.00 | 11.4% | 14.6% | -29.3% | 3.71 | 0.7% |
 | min_var_252_cap20 | 0.79 | [0.36, 1.29] | 1.00 | 10.5% | 13.9% | -27.4% | 4.40 | 0.8% |
-| *index benchmark* | 0.73 | | | 11.8% | 17.2% | -33.9% | | |
+| *benchmark, total return* | 0.84 | | | 13.7% | 17.1% | -33.7% | | |
+| *price index (no dividends)* | 0.73 | | | 11.8% | 17.2% | -33.9% | | |
+
+Benchmark: sp500: SPY (total-return ETF proxy) from 2010-01-05; ^GSPC before.
 
 Cost sensitivity (net Sharpe):
 
@@ -103,7 +109,7 @@ Overfitting statistics over 10 configurations:
 * Best in-sample: **min_var_126_cap20**; deflated Sharpe ratio **1.00** (SR0 = 0.06 annualised)
 * PBO (CSCV, 4000 combinations): **0.89**; P(OOS loss of IS winner) 0.00
 * Hansen SPA vs equal weight: p = **0.622** (small p = some configuration genuinely beats 1/N)
-* Hansen SPA vs index: p = **0.000**
+* Hansen SPA vs the total-return benchmark: p = **0.052**
 * CPCV (9 paths) of 'pick the in-sample best': Sharpe mean 0.74, range [0.67, 0.89]; chosen {'min_var_126_cap20': 21, 'equal_weight': 11, 'min_var_126_cap10': 6, 'min_var_63_cap10': 4, 'markowitz_v1': 3}
 
 ## C - global (USD, NSE, NYSE)
@@ -124,7 +130,10 @@ Engine validation: max |diff| 7.6e-03 (informational).
 | min_var_252_cap10 | 0.80 | [0.27, 1.36] | 1.00 | 8.7% | 11.3% | -28.7% | 4.56 | 1.1% |
 | min_var_63_cap10 | 0.78 | [0.23, 1.37] | 1.00 | 8.8% | 11.7% | -30.1% | 8.13 | 2.0% |
 | min_var_63_cap20 | 0.77 | [0.23, 1.35] | 1.00 | 8.6% | 11.6% | -30.1% | 8.35 | 2.0% |
-| *index benchmark* | 0.67 | | | 8.6% | 13.6% | -37.2% | | |
+| *benchmark, total return* | 0.78 | | | 9.8% | 13.0% | -36.0% | | |
+| *price index (no dividends)* | 0.67 | | | 8.6% | 13.6% | -37.2% | | |
+
+Benchmark: nifty: NIFTYBEES.NS (total-return ETF proxy) from 2010-01-05; ^NSEI before; sp500: SPY (total-return ETF proxy) from 2010-01-05; ^GSPC before.
 
 Cost sensitivity (net Sharpe):
 
@@ -153,7 +162,7 @@ Overfitting statistics over 10 configurations:
 * Best in-sample: **markowitz_v1**; deflated Sharpe ratio **1.00** (SR0 = 0.07 annualised)
 * PBO (CSCV, 4000 combinations): **0.46**; P(OOS loss of IS winner) 0.00
 * Hansen SPA vs equal weight: p = **0.696** (small p = some configuration genuinely beats 1/N)
-* Hansen SPA vs index: p = **0.001**
+* Hansen SPA vs the total-return benchmark: p = **0.018**
 * CPCV (9 paths) of 'pick the in-sample best': Sharpe mean 0.79, range [0.59, 0.92]; chosen {'markowitz_v1': 35, 'equal_weight': 9, 'min_var_126_cap10': 1}
 
 ## Reading this report

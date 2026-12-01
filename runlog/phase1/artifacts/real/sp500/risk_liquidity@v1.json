@@ -5,10 +5,10 @@
   "code_sha": "5bc2ad4a5166f40b",
   "params": {},
   "params_sha": "44136fa355b3678a",
-  "data_sha": "f66760112845edb3",
+  "data_sha": "75378883056fae30",
   "universe": "sp500",
   "rows": 4253,
   "columns": 450,
-  "file_sha256": "adce4b1a255354e4a18f5d0e387a6137c95e11f421228a9231bcd596badf9f44",
-  "created_utc": "2026-12-01T11:32:51+00:00"
+  "file_sha256": "cfd5c9bc3a142f0ac6f04b59184c54a840b125e12e7403419cedc581d0f7fb4c",
+  "created_utc": "2026-12-01T11:44:16+00:00"
 }
