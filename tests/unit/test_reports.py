@@ -77,3 +77,22 @@ def test_phase1_report_on_synthetic_data(tmp_path):
     report = (tmp_path / "report.md").read_text(encoding="utf-8")
     assert "Engine validation" in report and "PASS" in report and "informational" in report
     assert (tmp_path / "nifty" / "metrics.csv").exists() and (tmp_path / "global" / "equity.csv").exists()
+
+
+def test_phase2_report_on_synthetic_data(tmp_path):
+    """pfo-phase2 end to end on one synthetic universe with quick settings."""
+    import json
+
+    from pfo.reports import phase2
+
+    rc = phase2.main(["--source", "synthetic", "--quick", "--universe", "A", "--synthetic-assets", "15",
+                      "--horizons", "5", "21", "--out", str(tmp_path)])
+    assert rc == 0
+    summary = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
+    u = summary["universes"]["A"]
+    names = {r["name"] for r in u["signals"]["scores"]["21"]}
+    assert {"ridge", "lightgbm", "patchtst", "rule_momentum_12_1", "ensemble_ic_weighted"} <= names
+    assert set(u["risk"]) == {"covariance", "regimes", "comoments", "scenarios"}
+    assert "passed" in summary["gate"] and summary["gate"]["n_tested"] == 12
+    report = (tmp_path / "report.md").read_text(encoding="utf-8")
+    assert "rank-IC admission rule" in report and "Conformal intervals" in report

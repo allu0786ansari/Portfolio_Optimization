@@ -25,7 +25,7 @@ Set-Location -Path $PSScriptRoot
 $env:PYTHONUTF8 = "1"                  # UTF-8 everywhere (Windows default is cp1252)
 $env:PYTHONIOENCODING = "utf-8"
 $env:MLFLOW_DISABLE_AGENT_HINT = "1"
-$Extras = @("--extra", "dev", "--extra", "rl", "--extra", "ml", "--extra", "serving", "--extra", "data")
+$Extras = @("--extra", "dev", "--extra", "rl", "--extra", "ml", "--extra", "serving", "--extra", "data", "--extra", "tsfm")
 
 function Invoke-Step([string] $Exe, [string[]] $Arguments) {
     Write-Host ">> $Exe $($Arguments -join ' ')" -ForegroundColor Cyan
@@ -77,6 +77,8 @@ $Tasks = [ordered]@{
     "phase1-smoke"    = "Phase 1 report on synthetic data, 4 strategies (~1 min)"
     "phase1-report"   = "Phase 1 report on real curated data: exit gate, backtests, PBO/DSR/SPA/CPCV (~2-5 min)"
     "data-version"    = "optional: version data/raw + data/curated with DVC in a local remote (..\pfo-dvc-store)"
+    "phase2-smoke"    = "Phase 2 report on synthetic data, quick settings (~1-2 min)"
+    "phase2-report"   = "Phase 2 report on real curated data incl. Chronos zero-shot (~30-60 min; --tsfm none skips it)"
     "train"           = "train PPO + SAC (needs MLflow at MLFLOW_TRACKING_URI)"
     "serve"           = "run the API on http://localhost:8000"
     "dashboard"       = "run the Streamlit dashboard on http://localhost:8501"
@@ -139,6 +141,12 @@ switch ($Task) {
     }
     "phase1-report" {
         Invoke-UvRun (@("pfo-phase1", "--source", "curated", "--out", "reports/phase1/real") + $Extra)
+    }
+    "phase2-smoke" {
+        Invoke-UvRun (@("pfo-phase2", "--source", "synthetic", "--quick", "--out", "reports/phase2/synthetic") + $Extra)
+    }
+    "phase2-report" {
+        Invoke-UvRun (@("pfo-phase2", "--source", "curated", "--tsfm", "amazon/chronos-bolt-small", "--out", "reports/phase2/real") + $Extra)
     }
     "data-version" {
         if (-not (Test-Path ".dvc")) { Invoke-UvRun @("dvc", "init") }

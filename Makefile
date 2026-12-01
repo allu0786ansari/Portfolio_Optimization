@@ -1,7 +1,7 @@
-.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data curate features phase1-smoke phase1-report data-version train backtest serve dashboard up down logs clean
+.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data curate features phase1-smoke phase1-report phase2-smoke phase2-report data-version train backtest serve dashboard up down logs clean
 
 UV ?= uv
-EXTRAS = --extra dev --extra rl --extra ml --extra serving --extra data
+EXTRAS = --extra dev --extra rl --extra ml --extra serving --extra data --extra tsfm
 export MLFLOW_DISABLE_AGENT_HINT=1
 
 help:            ## list targets
@@ -56,6 +56,12 @@ phase1-smoke:    ## Phase 1 report on synthetic data, 4 strategies (~1 min)
 
 phase1-report:   ## Phase 1 report on real curated data (~2-5 min)
 	$(UV) run pfo-phase1 --source curated --out reports/phase1/real
+
+phase2-smoke:    ## Phase 2 report on synthetic data, quick settings (~1-2 min)
+	$(UV) run pfo-phase2 --source synthetic --quick --out reports/phase2/synthetic
+
+phase2-report:   ## Phase 2 report on real curated data incl. Chronos zero-shot (~30-60 min)
+	$(UV) run pfo-phase2 --source curated --tsfm amazon/chronos-bolt-small --out reports/phase2/real
 
 data-version:    ## optional: DVC-version data/raw + data/curated in ../pfo-dvc-store
 	test -d .dvc || $(UV) run dvc init

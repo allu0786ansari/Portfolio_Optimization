@@ -20,14 +20,15 @@
 
 > [!WARNING]
 > **v2 rebuild in progress.** Phase 0 (remediation) and Phase 1 (data platform & event-driven
-> backtester) are merged to `main`.
+> backtester) are merged to `main`; **Phase 2 (signals & risk) is on branch `phase2`.**
 > A code audit found that the v1 results below were produced with **look-ahead bias** (the RL
 > agent was rewarded with a return it could already see) and **overlapping test windows**
 > (735 unique days counted as 3,780). They are kept for the record but are **not valid**.
-> Current instructions: [`runlog/phase1/PHASE1_HOW_TO_RUN.md`](runlog/phase1/PHASE1_HOW_TO_RUN.md)
+> Current instructions: [`runlog/phase2/PHASE2_HOW_TO_RUN.md`](runlog/phase2/PHASE2_HOW_TO_RUN.md)
+> (Phase 1: [`runlog/phase1/PHASE1_HOW_TO_RUN.md`](runlog/phase1/PHASE1_HOW_TO_RUN.md))
 > (Phase 0: [`runlog/phase0/PHASE0_HOW_TO_RUN.md`](runlog/phase0/PHASE0_HOW_TO_RUN.md)). The v1
-> data scripts `fetch_data.py` / `macro_features.py` referenced below were replaced by
-> `pfo-download`, `pfo-curate` and `pfo-features`. The v2 proposal is in `Document/`.
+> data scripts `fetch_data.py` / `macro_features.py` and the LSTM/ARIMA forecasters referenced below were
+> replaced by `pfo-download`, `pfo-curate`, `pfo-features` (Phase 1) and `pfo-phase2` (Phase 2). The v2 proposal is in `Document/`.
 
 ## Table of Contents
 
@@ -135,22 +136,16 @@ portfolio-optimizer/
 ├── data/
 │   ├── raw/                          # Raw OHLCV Parquet files (DVC tracked)
 │   ├── processed/                    # Feature-engineered data
-│   └── ingestion/
-│       └── feature_engineering.py   # v1 LSTM features (replaced in Phase 2)
+│   (v2: data/raw, data/curated, data/features - see runlog/phase1)
 │
+├── src/pfo/signals/                  # v2 forecasters, CPCV evaluation, conformal (Phase 2)
+├── src/pfo/risk/                     # v2 covariance, co-moments, regimes, scenarios (Phase 2)
 ├── models/
-│   ├── forecasting/
-│   │   ├── lstm_model.py             # PyTorch LSTM architecture
-│   │   ├── arima_baseline.py         # ARIMA comparison model
-│   │   ├── train_forecaster.py       # Training loop + MLflow logging
-│   │   ├── dataset.py                # PyTorch Dataset with walk-forward split
-│   │   └── tune.py                   # Optuna hyperparameter search
 │   ├── rl_agent/
 │   │   ├── portfolio_env.py          # Custom OpenAI Gym environment
 │   │   ├── train_agent.py            # PPO + SAC training with champion-challenger
 │   │   ├── evaluate_agent.py         # Evaluation utilities
 │   │   ├── reward.py                 # Sortino-based reward function
-│   │   └── data_loader.py            # Feature alignment across tickers
 │   └── classical/
 │       └── markowitz.py              # cvxpy Mean-Variance + Ledoit-Wolf
 │

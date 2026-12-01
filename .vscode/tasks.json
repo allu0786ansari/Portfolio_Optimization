@@ -342,6 +342,62 @@
       }
     },
     {
+      "label": "Phase 2: report (synthetic, ~2 min)",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "phase2-smoke"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\tasks.ps1",
+          "phase2-smoke"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Phase 2: report (real data, ~45 min)",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "phase2-report"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\tasks.ps1",
+          "phase2-report"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
       "label": "Phase 0: leakage gate (real data)",
       "type": "process",
       "command": "make",

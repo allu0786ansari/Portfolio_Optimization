@@ -26,7 +26,9 @@ dependencies = [
 
 [project.optional-dependencies]
 data = ["yfinance>=0.2.50", "requests>=2.32", "dvc>=3.50"]
-ml = ["torch>=2.8", "mlflow-skinny>=3.10,<4", "optuna>=4.0", "statsmodels>=0.14"]
+ml = ["torch>=2.8", "mlflow-skinny>=3.10,<4", "optuna>=4.0", "statsmodels>=0.14", "lightgbm>=4.5"]
+# Time-series foundation models (zero-shot forecasts; weights download from Hugging Face on first use)
+tsfm = ["torch>=2.8", "chronos-forecasting>=2.0"]
 rl = ["torch>=2.8", "gymnasium>=1.0,<2", "stable-baselines3>=2.6", "tqdm>=4.66", "rich>=13"]
 serving = [
     "fastapi>=0.115",
@@ -58,6 +60,7 @@ pfo-download = "pfo.data.download:main"
 pfo-curate = "pfo.data.curate:main"
 pfo-features = "pfo.features.registry:main"
 pfo-phase1 = "pfo.reports.phase1:main"
+pfo-phase2 = "pfo.reports.phase2:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

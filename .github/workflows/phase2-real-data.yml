@@ -1,0 +1,116 @@
+name: Phase 2 - real data run
+
+# Fresh download + curation (Phase 1 platform), then the Phase 2 report:
+# CPCV signal leaderboard (rules, Ridge, LightGBM, PatchTST, Chronos zero-shot,
+# ensemble), conformal intervals and risk models - on GitHub's runners (they
+# reach Yahoo Finance and Hugging Face). Outputs are committed to
+# runlog/phase2/artifacts/real/; the exit gate is checked last.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First date to download"
+        default: "2010-01-01"
+      tsfm:
+        description: "Chronos model id for the zero-shot forecaster ('none' to skip)"
+        default: "amazon/chronos-bolt-small"
+  push:
+    branches: [phase2]
+    paths:
+      - ".github/workflows/phase2-real-data.yml"
+
+permissions:
+  contents: write   # the last step commits the outputs to runlog/phase2/artifacts/real/
+
+defaults:
+  run:
+    shell: bash      # -eo pipefail: a failing command before "| tee" fails the step
+
+concurrency:
+  group: phase2-real-data-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.32"
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+  START: ${{ github.event.inputs.start || '2010-01-01' }}
+  TSFM: ${{ github.event.inputs.tsfm || 'amazon/chronos-bolt-small' }}
+
+jobs:
+  real-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked deps (CPU torch, LightGBM, Chronos)
+        run: |
+          bash scripts/install_deps.sh "dev rl ml serving data tsfm"
+          uv pip install --system --no-deps -e .
+          mkdir -p reports/phase2
+
+      - name: 1. Fresh download, curation, features (Phase 1 platform)
+        run: |
+          pfo-download --universe both --start "$START" 2>&1 | tee reports/phase2/download_log.txt
+          pfo-curate --universe A B C 2>&1 | tee reports/phase2/curate_log.txt
+          pfo-features --universe A B C 2>&1 | tee reports/phase2/features_log.txt
+
+      - name: 2. Leakage gates (Phase 0 + 1 + 2 suites)
+        run: pytest tests/leakage -m leakage -q | tee reports/phase2/pytest_leakage.txt
+
+      - name: 3. Tests including the real-data checks
+        env:
+          API_KEY: ci-test-key
+        run: pytest tests -q -m "not slow" | tee reports/phase2/pytest_real_data.txt
+
+      - name: 4. Phase 2 report (signals, conformal, risk models)
+        run: pfo-phase2 --source curated --tsfm "$TSFM" --out reports/phase2/real 2>&1 | tee reports/phase2/phase2_log.txt
+
+      - name: Job summary
+        if: always()
+        run: |
+          { echo "## Phase 2 real-data run"; echo; cat reports/phase2/real/report.md 2>/dev/null || echo "report did not finish"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 5. Commit outputs to runlog/phase2/artifacts/real
+        if: success()
+        run: |
+          DEST=runlog/phase2/artifacts/real
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          cp reports/phase2/real/report.md reports/phase2/real/summary.json "$DEST"/
+          for u in nifty sp500 global; do
+            mkdir -p "$DEST/$u"
+            cp reports/phase2/real/$u/signals_h*.csv reports/phase2/real/$u/covariance_oos_vol.csv \
+               reports/phase2/real/$u/regime_probs.csv "$DEST/$u"/
+          done
+          cp data/raw/_manifest.json "$DEST"/data_manifest.json
+          cp reports/phase2/pytest_leakage.txt reports/phase2/pytest_real_data.txt "$DEST"/
+          for f in download_log curate_log features_log phase2_log; do
+            sed 's/\x1b\[[0-9;]*m//g' reports/phase2/$f.txt > "$DEST/$f.txt" || true
+          done
+          echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$DEST"/RUN_INFO.txt
+          echo "commit: ${{ github.sha }}" >> "$DEST"/RUN_INFO.txt
+          echo "tsfm: $TSFM" >> "$DEST"/RUN_INFO.txt
+          echo "finished_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$DEST"/RUN_INFO.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          git commit -m "phase2: real-data run outputs (workflow run ${{ github.run_id }})" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: 6. Exit gate - at least one forecaster admitted
+        run: python -c "import json,sys; g=json.load(open('reports/phase2/real/summary.json'))['gate']; print(g); sys.exit(0 if g['passed'] else 1)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase2-real-reports
+          path: reports/phase2/

@@ -119,4 +119,4 @@ with st.spinner("Computing efficient frontier..."):
 
     except Exception as e:
         st.error(f"Error computing frontier: {e}")
-        st.info("Make sure feature engineering has been run: python -m data.ingestion.feature_engineering")
+        st.info("Make sure market data has been downloaded: tasks.ps1 data (pfo-download)")

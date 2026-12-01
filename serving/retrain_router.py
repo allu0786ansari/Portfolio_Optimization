@@ -2,7 +2,7 @@
 
 Endpoints (all under the ``/retrain`` prefix, which the DAG expects):
   POST /retrain/fetch-data          -> refresh market data
-  POST /retrain/engineer-features   -> recompute features
+  POST /retrain/engineer-features   -> materialise the versioned feature sets (pfo-features)
   POST /retrain/train?algo=ppo|sac  -> train an agent and log it to MLflow
   POST /retrain/evaluate-champion   -> champion/challenger promotion
   GET  /retrain/status              -> is a job running? last result
@@ -90,13 +90,16 @@ def fetch_data() -> RetrainResponse:
 
 @retrain_router.post("/engineer-features", response_model=RetrainResponse)
 def engineer_features() -> RetrainResponse:
+    """Materialise the versioned feature sets (pfo-features) for the curated universes."""
     _acquire("engineer-features")
     try:
-        from data.ingestion.feature_engineering import engineer_all_features
+        from data.config import RAW_DIR
+        from pfo.features.registry import main as features_main
 
-        results = engineer_all_features()  # overwrites files in place; no destructive pre-delete
-        return RetrainResponse(status="success", message=f"Features engineered for {len(results)} tickers",
-                               details={"tickers_processed": len(results)})
+        rc = features_main(["--curated", str(RAW_DIR.parent / "curated"), "--raw", str(RAW_DIR),
+                            "--out", str(RAW_DIR.parent / "features")])
+        return RetrainResponse(status="success" if rc == 0 else "error", message="Feature sets materialised",
+                               details={"exit_code": rc})
     except Exception as e:
         logger.exception("engineer-features failed")
         raise HTTPException(status_code=500, detail=str(e)) from e

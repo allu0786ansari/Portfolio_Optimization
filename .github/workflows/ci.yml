@@ -66,6 +66,11 @@ jobs:
             --synthetic-assets 25 --out ci-artifacts/phase1_smoke
           grep -q "Engine validation.*PASS" ci-artifacts/phase1_smoke/report.md
 
+      - name: Phase 2 smoke run (synthetic -> panel -> CPCV forecasters -> conformal -> risk models)
+        run: |
+          pfo-phase2 --source synthetic --quick --synthetic-assets 20 --out ci-artifacts/phase2_smoke
+          grep -q "rank-IC admission rule" ci-artifacts/phase2_smoke/report.md
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -114,6 +119,12 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase1-smoke --n-boot 100 --spa-boot 200 --pbo-max 500 --synthetic-assets 25
           if (-not (Select-String -Path reports\phase1\synthetic\report.md -Pattern "Engine validation.*PASS" -Quiet)) { exit 1 }
+
+      - name: tasks.ps1 phase2-smoke  (synthetic Phase 2 pipeline on Windows)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase2-smoke --synthetic-assets 20
+          if (-not (Select-String -Path reports\phase2\synthetic\report.md -Pattern "rank-IC admission rule" -Quiet)) { exit 1 }
 
   docker:
     name: Docker build + smoke test
