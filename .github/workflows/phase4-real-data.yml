@@ -16,7 +16,7 @@ on:
         description: "Evaluation seeds (0 = all 30, as pre-registered)"
         default: "0"
       reuse_run_id:
-        description: "Optional: id of an earlier run of this workflow whose cached instance results are reused"
+        description: "Optional: id of an earlier run of this workflow; its curated data and cached results are reused"
         default: ""
   push:
     branches: [phase4]
@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: write   # the aggregate job commits the outputs to runlog/phase4/artifacts/real/
+  actions: read     # download artifacts of an earlier run (reuse_run_id)
 
 defaults:
   run:
@@ -119,8 +120,16 @@ jobs:
           bash scripts/install_deps.sh "$EXTRAS"
           uv pip install --system --no-deps -e .
       - uses: actions/download-artifact@v4
+        if: github.event.inputs.reuse_run_id == ''
         with:
           name: phase4-data
+      - name: Reuse the curated data of the earlier run (same data -> same instances -> cache hits)
+        if: github.event.inputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: phase4-data
+          run-id: ${{ github.event.inputs.reuse_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Reuse cached results of an earlier run (optional)
         if: github.event.inputs.reuse_run_id != ''
         uses: actions/download-artifact@v4
@@ -165,8 +174,16 @@ jobs:
           bash scripts/install_deps.sh "$EXTRAS"
           uv pip install --system --no-deps -e .
       - uses: actions/download-artifact@v4
+        if: github.event.inputs.reuse_run_id == ''
         with:
           name: phase4-data
+      - name: Reuse the curated data of the earlier run (same data -> same instances -> cache hits)
+        if: github.event.inputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: phase4-data
+          run-id: ${{ github.event.inputs.reuse_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
         with:
           pattern: phase4-results-*
