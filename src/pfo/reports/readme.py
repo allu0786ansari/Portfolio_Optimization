@@ -85,10 +85,11 @@ def block_results(s: dict[int, dict[str, Any] | None]) -> str:
     if p4:
         h = p4["statistics"]["hypotheses"]
         L += [f"**RQ3 - quantum benchmark (Phase 4, pre-registered, {p4['n_instances']} instances, simulators; "
-              f"no hardware credentials).** H1 (no quantum solver beats simulated annealing): "
-              f"{'supported' if h['H1']['supported'] else 'not supported'}; H2 (native higher-order beats quadratised): "
-              f"{'supported' if h['H2']['supported'] else 'not supported'}; H3 (post-processing closes the gap): "
-              f"{'supported' if h['H3']['supported'] else 'not supported'}.", ""]
+              "no hardware credentials).** H1 no solver beats simulated annealing on P1/P2: "
+              f"{'supported' if h['H1']['supported'] else 'rejected'}; H2 native HUBO no worse than quadratised: "
+              f"{'supported' if h['H2']['supported'] else 'rejected'}; H3 classical post-processing closes most of "
+              f"every gap: {'supported' if h['H3']['supported'] else 'rejected'}; H4 XY-mixer QAOA more feasible than "
+              f"penalty QAOA on P1: {'supported' if h.get('H4', {}).get('supported') else 'rejected'}.", ""]
     p5 = s.get(5)
     if p5:
         pol = {p["policy"]: p for p in p5["policies"]["deployed"]}

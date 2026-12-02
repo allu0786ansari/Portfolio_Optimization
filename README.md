@@ -43,7 +43,7 @@ Strategy returns are net of commission, spread and market-impact costs.
 
 No strategy beats 1/N after costs and multiple-testing control; RL allocators converge to near-1/N portfolios.
 
-**RQ3 - quantum benchmark (Phase 4, pre-registered, 36 instances, simulators; no hardware credentials).** H1 (no quantum solver beats simulated annealing): supported; H2 (native higher-order beats quadratised): not supported; H3 (post-processing closes the gap): supported.
+**RQ3 - quantum benchmark (Phase 4, pre-registered, 36 instances, simulators; no hardware credentials).** H1 no solver beats simulated annealing on P1/P2: supported; H2 native HUBO no worse than quadratised: rejected; H3 classical post-processing closes most of every gap: supported; H4 XY-mixer QAOA more feasible than penalty QAOA on P1: supported.
 
 **RQ4 - hybrid router (Phase 5, 120 held-out instances).** Learned policy: median regret 0.000%, 100.0% within 1 %, 0 infeasible, 0.45 CPU-s per request vs 9.34 for racing every solver.
 
