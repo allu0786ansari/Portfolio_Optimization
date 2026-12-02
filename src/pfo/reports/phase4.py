@@ -149,11 +149,14 @@ def run(args: argparse.Namespace) -> int:
     cache.mkdir(exist_ok=True)
     done: dict[str, dict] = {}
     for ir in lib:
-        f = cache / f"{ir.name}_{ir.digest()}.json"
-        if f.exists():
+        # match by instance name (deterministic: class, size, replicate, data date); the content digest is
+        # recorded but not required to match bit for bit, because BLAS reductions differ in the last bits
+        # across CPUs. Re-running on the same curated data therefore reuses the cache.
+        for f in sorted(cache.glob(f"{ir.name}_*.json")):
             blob = json.loads(f.read_text(encoding="utf-8"))
             if blob.get("key") == key:
                 done[ir.name] = blob["result"]
+                break
     todo = [ir for ir in lib if ir.name not in done and (not args.classes or ir.problem in args.classes)
             and (not args.only or any(ir.name.startswith(o) for o in args.only))]
     missing_results = []
