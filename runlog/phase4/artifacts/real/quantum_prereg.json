@@ -1,0 +1,44 @@
+{
+  "title": "Phase 4 pre-registered quantum benchmark (RQ3)",
+  "version": 1,
+  "registered_on": "2026-12-02",
+  "research_question": "RQ3: for which portfolio problem classes do quantum and quantum-inspired solvers reach competitive solution quality at matched time and cost budgets?",
+  "hypotheses": {
+    "H1": "On QUBO classes P1 and P2 no quantum or quantum-inspired solver has a lower median raw optimality gap than simulated annealing (paired Wilcoxon across instances, Holm-adjusted alpha = 0.05).",
+    "H2": "On HUBO classes P3 and P4 native higher-order solvers (polynomial SA, native QAOA, BF-DCQO) reach a raw gap no worse than the same solver family on the quadratized QUBO, with fewer variables.",
+    "H3": "Classical post-processing (repair + lot-moving local search) closes most of the gap of every solver, including random sampling; the quantum contribution is therefore judged on raw samples against the random-sampling control.",
+    "H4": "XY-mixer QAOA (Dicke start) has a higher feasible-sample rate than penalty QAOA at equal depth on P1."
+  },
+  "instances": {
+    "P1": {"sizes": [10, 20, 50, 100, 250], "per_size": 2, "k_fraction": 0.2, "theta": [1.0, 1.0]},
+    "P2": {"sizes": [6, 10, 20, 50, 100], "per_size": 2, "bits": 2, "lots_per_asset": 1, "gamma": 5.0, "kappa": 0.5, "w0": "equal weight"},
+    "P3": {"sizes": [8, 12, 16, 20], "per_size": 2, "bits": 2, "lots_per_asset": 1, "gamma": 5.0, "comoments": "single-factor, shrunk 50 % toward the sample tensors"},
+    "P4": {"sizes": [5, 10, 20, 50], "per_size": 2, "bits": 3, "lots_per_asset": 2, "gamma": 5.0, "eta": 0.5, "w0": "equal weight"},
+    "source": "Real data: universe C (global, USD) curated data, names with a complete 252-session window, ranked by trailing traded value, on two dates before the locked holdout (2019-06-28, 2023-06-30); mu = trailing 252-day mean x 21 shrunk 50 % to the cross-sectional mean, Sigma = Ledoit-Wolf x 21. Sizes above the available names, and runs without curated data, use a seeded 5-factor synthetic model.",
+    "seed": 20261202
+  },
+  "exact_baseline": {"solver": "SCIP (pyscipopt), integer lot formulation of the same encoding", "time_limit_s": 120, "cross_check": "brute force for <= 20 variables"},
+  "penalty": {"rule": "A = 2 x the largest single-variable coefficient mass of the objective (always exceeds any single-flip objective change), then tuned over A x {1, 0.3, 0.1} with simulated annealing on tuning seeds 1000-1004 by feasible-rate x (1 - median gap); the chosen A is used by every penalty-based solver"},
+  "solvers": {
+    "sa": {"reads": 100, "sweeps": 1000, "classes": ["P1", "P2", "P3", "P4"], "note": "QUBO; HUBO via Rosenberg quadratization"},
+    "tabu": {"reads": 10, "timeout_ms": 50, "classes": ["P1", "P2", "P3", "P4"]},
+    "sb": {"agents": 128, "max_steps": 5000, "classes": ["P1", "P2", "P3", "P4"]},
+    "poly_sa_native": {"reads": 64, "sweeps": 300, "classes": ["P3", "P4"], "max_vars": 60},
+    "random": {"reads": 1024, "classes": ["P1", "P2", "P3", "P4"]},
+    "qaoa": {"p": 2, "alpha_cvar": 0.2, "maxiter": 150, "shots": 1024, "max_qubits": 16},
+    "xy_qaoa": {"p": 2, "alpha_cvar": 0.2, "maxiter": 150, "shots": 1024, "max_qubits": 16, "classes": ["P1"]},
+    "cvar_vqa": {"reps": 2, "alpha_cvar": 0.1, "maxiter": 200, "shots": 1024, "max_qubits": 16},
+    "bf_dcqo_open": {"iterations": 5, "steps": 3, "shots": 1024, "max_qubits": 16}
+  },
+  "seeds": {"evaluation": "0-29 (30 per solver and instance)", "tuning": "1000-1004"},
+  "postprocessing": "the 10 lowest-penalised-energy samples of each run: repair to the budget by single-lot moves, then best-improvement lot moves i -> j until none improves; timed and reported separately from the raw result",
+  "metrics": ["raw optimality gap (best feasible raw sample vs best known: SCIP optimum, or best of SCIP and all solvers when SCIP stops at its limit)", "post-processed gap", "feasible-sample rate", "target hit: raw gap <= 0.1 %", "TTS99 = median run time x ln(0.01) / ln(1 - p_hit)", "wall-clock seconds (solver and post-processing separately)", "circuit depth and two-qubit gate count after transpilation to {rz, sx, x, cz} for gate-model runs"],
+  "statistics": {"bootstrap_resamples": 2000, "paired_test": "Wilcoxon signed-rank across instances of a class, per-instance median over seeds", "multiple_comparisons": "Holm over all solver-vs-SA tests", "alpha": 0.05},
+  "hardware": {
+    "gates": ["circuit fits the device after transpilation with depth <= 2000", "simulator raw p_hit beats random sampling (one-sided binomial p < 0.05)", "information gain justifies the QPU minutes"],
+    "ibm": {"credential_env": "QISKIT_IBM_TOKEN", "plan": "Open plan: up to 10 min per 28 days", "shots": 4000, "max_qpu_seconds_per_run": 60, "max_qpu_seconds_total": 300},
+    "dwave": {"credential_env": "DWAVE_API_TOKEN", "qpu_reads": 1000, "hybrid_cqm_time_limit_s": 5, "max_runs": 20},
+    "rule": "hardware runs are executed only when the credentials are present; otherwise each hardware cell is recorded as 'not run: no credentials' and the simulator results stand alone"
+  },
+  "deferred": {"P5_QOBLIB": "QOBLIB class 06 instances are deferred to the Phase 4 follow-up (hosted outside GitHub; format adapter not yet written)"}
+}
