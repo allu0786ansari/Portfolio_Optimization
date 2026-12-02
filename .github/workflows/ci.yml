@@ -81,6 +81,11 @@ jobs:
           pfo-phase4 --source synthetic --quick --seeds 2 --max-vars 20 --jobs 2 --out ci-artifacts/phase4_smoke
           grep -q "Pre-registered benchmark executed, results stored: \*\*PASS" ci-artifacts/phase4_smoke/report.md
 
+      - name: Phase 5 smoke run (router matrix -> learned selector -> offline policies -> online router)
+        run: |
+          pfo-phase5 --source synthetic --quick --per-class-train 4 --per-class-heldout 2 --jobs 2 --out ci-artifacts/phase5_smoke
+          grep -q "Router regret target met on held-out instances: \*\*PASS" ci-artifacts/phase5_smoke/report.md
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -147,6 +152,12 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase4-smoke --seeds 2 --max-vars 20 --jobs 2
           if (-not (Select-String -Path reports\phase4\synthetic\report.md -Pattern "results stored: \*\*PASS" -Quiet)) { exit 1 }
+
+      - name: tasks.ps1 phase5-smoke  (Solver Router on Windows)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase5-smoke --per-class-train 4 --per-class-heldout 2 --jobs 2
+          if (-not (Select-String -Path reports\phase5\synthetic\report.md -Pattern "held-out instances: \*\*PASS" -Quiet)) { exit 1 }
 
   docker:
     name: Docker build + smoke test

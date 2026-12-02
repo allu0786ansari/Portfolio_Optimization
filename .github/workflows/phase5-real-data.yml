@@ -1,0 +1,122 @@
+name: Phase 5 - Solver Router evaluation
+
+# Fresh download + curation of the global universe, leakage + Phase 5 tests, then the
+# pre-registered router evaluation (config/router_prereg.json): training and held-out
+# instance sets, the solver x instance matrix, the learned selector (trained on the
+# training split only), offline policy evaluation, the online router check, and a
+# service smoke test. Outputs (incl. the trained selector) are committed to
+# runlog/phase5/artifacts/real/.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First date to download"
+        default: "2010-01-01"
+  push:
+    branches: [phase5]
+    paths:
+      - ".github/workflows/phase5-real-data.yml"
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: phase5-real-data-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.32"
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+  START: ${{ github.event.inputs.start || '2010-01-01' }}
+
+jobs:
+  router:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install locked deps (CPU torch, SCIP, D-Wave samplers, Qiskit, FastAPI)
+        run: |
+          bash scripts/install_deps.sh "dev rl ml serving data quantum"
+          uv pip install --system --no-deps -e .
+          mkdir -p reports/phase5
+      - name: 1. Fresh download + curation of the global universe
+        run: |
+          pfo-download --universe both --start "$START" 2>&1 | tee reports/phase5/download_log.txt
+          pfo-curate --universe C 2>&1 | tee reports/phase5/curate_log.txt
+      - name: 2. Leakage gates + Phase 5 tests
+        env:
+          API_KEY: ci-test-key
+        run: |
+          pytest tests/leakage -m leakage -q | tee reports/phase5/pytest_leakage.txt
+          pytest tests/unit/test_phase5_router.py -q | tee reports/phase5/pytest_phase5.txt
+      - name: 3. Router evaluation (pre-registered)
+        run: pfo-phase5 --source curated --jobs 4 --out reports/phase5/real 2>&1 | tee reports/phase5/phase5_log.txt
+      - name: 4. Service smoke test with the trained selector
+        env:
+          API_KEY: ci-test-key
+          PFO_ROUTER_SELECTOR: reports/phase5/real/selector.joblib
+        run: |
+          python - <<'EOF' | tee reports/phase5/service_smoke.txt
+          import json
+          from fastapi.testclient import TestClient
+          from pfo.quantum.instances import build_instance, load_prereg, synthetic_window
+          from pfo.router.problem import PortfolioProblem
+          from pfo.router.service import create_app
+          c = TestClient(create_app())
+          h = {"X-API-Key": "ci-test-key"}
+          print("ready", c.get("/ready").json())
+          ir = build_instance("P2", 12, synthetic_window(12, 7), 0, load_prereg()["instances"])
+          r = c.post("/v2/optimize", headers=h, json={"problem": PortfolioProblem.from_ir(ir).model_dump(mode="json"),
+                                                       "sla": {"mode": "learned", "time_budget_ms": 8000}})
+          j = r.json()
+          print("status", r.status_code, "chosen", j["result"]["chosen_solver"], "feasible", j["result"]["feasible"],
+                "objective", j["result"]["objective"], "decision", [d["solver"] for d in j["result"]["decision"]][:3])
+          lb = c.get("/v2/leaderboard", headers=h).json()
+          print("leaderboard rows", len(lb["rows"]))
+          assert r.status_code == 200 and j["result"]["feasible"]
+          EOF
+      - name: Job summary
+        if: always()
+        run: |
+          { echo "## Phase 5 Solver Router"; echo; cat reports/phase5/real/report.md 2>/dev/null || echo "report did not finish"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: 5. Commit outputs to runlog/phase5/artifacts/real
+        if: success()
+        run: |
+          DEST=runlog/phase5/artifacts/real
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          cp reports/phase5/real/report.md reports/phase5/real/summary.json reports/phase5/real/*.csv "$DEST"/
+          cp reports/phase5/real/selector.joblib reports/phase5/real/selector.json "$DEST"/
+          cp data/raw/_manifest.json "$DEST"/data_manifest.json
+          cp config/router_prereg.json "$DEST"/router_prereg.json
+          for f in pytest_leakage pytest_phase5 service_smoke download_log curate_log phase5_log; do
+            sed 's/\x1b\[[0-9;]*m//g' reports/phase5/$f.txt > "$DEST/$f.txt" 2>/dev/null || true
+          done
+          echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$DEST"/RUN_INFO.txt
+          echo "commit: ${{ github.sha }}" >> "$DEST"/RUN_INFO.txt
+          echo "finished_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$DEST"/RUN_INFO.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          git commit -m "phase5: router evaluation outputs (workflow run ${{ github.run_id }})" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: 6. Exit gate - router regret target met on held-out instances
+        run: python -c "import json,sys; g=json.load(open('reports/phase5/real/summary.json'))['gate']; print(g); sys.exit(0 if g['passed'] else 1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase5-real-reports
+          path: reports/phase5/

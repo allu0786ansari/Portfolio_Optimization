@@ -1,0 +1,57 @@
+{
+  "title": "Phase 5 pre-registered Solver Router evaluation (RQ4)",
+  "version": 1,
+  "registered_on": "2026-12-02",
+  "research_question": "RQ4: can a learned solver router deliver best-of-breed results per instance with bounded regret, at lower cost than always racing every solver?",
+  "targets": {
+    "policy": "learned (deployed configuration: certificate + classical polish + safety net)",
+    "median_regret_max": 0.005,
+    "share_within_1pct_min": 0.95,
+    "infeasible_outputs": 0,
+    "cost": "mean CPU-seconds per request strictly below race-all"
+  },
+  "regret": "(objective of the policy's certified answer - best certified objective of any solver on that instance) / max(|best|, 1e-12); objectives are re-scored by the independent float64 certificate, never taken from the solver",
+  "instances": {
+    "classes": ["P1", "P2", "P3", "P4"],
+    "per_class": {"train": 60, "heldout": 30},
+    "ranges": {
+      "P1": {"n_assets": [10, 120], "k_fraction": [0.1, 0.3]},
+      "P2": {"n_assets": [6, 50], "bits": [2, 3], "kappa": [0.1, 1.0]},
+      "P3": {"n_assets": [6, 12], "bits": [2, 2], "gamma": [3.0, 8.0]},
+      "P4": {"n_assets": [5, 25], "bits": [3, 3], "lots_per_asset": 2, "eta": [0.2, 1.0]}
+    },
+    "source": "75 % real (global universe C, a month-end sampled uniformly from the split's date range, names ranked by trailing traded value), 25 % 5-factor synthetic (disjoint seed ranges per split); mu/Sigma/co-moments as in the Phase 4 pre-registration",
+    "split": {"train_dates": ["2011-06-30", "2018-12-31"], "heldout_dates": ["2019-01-31", "2025-10-31"], "note": "held-out dates are later than every training date and before the locked holdout (2025-12-01); the router model never sees a held-out instance"},
+    "seed": 20261216
+  },
+  "portfolio": {
+    "candidates": ["scip", "sa", "tabu", "sb", "poly_sa_native", "qaoa", "xy_qaoa", "cvar_vqa", "bf_dcqo_open"],
+    "scip": {"time_limit_s": 10},
+    "other_solver_parameters": "as in config/quantum_prereg.json (same reads, sweeps, depths, shots, qubit and variable limits)",
+    "hardware": "D-Wave and IBM adapters are registered but excluded from the evaluation (no credentials; non-reproducible queues)",
+    "penalty": "automatic penalty of the Phase 4 compiler (2 x largest single-variable coefficient mass), no per-instance tuning",
+    "seed_rule": "one seed per (instance, solver): crc32(instance name) mod 2^31"
+  },
+  "router": {
+    "certificate": "decode to lots, check budget / cardinality / caps exactly, re-score with the PortfolioIR weight-space objective in float64 (independent of the compiled polynomial)",
+    "polish": "the 10 lowest-penalised-energy samples of the chosen solver(s): repair + best-improvement lot moves (Phase 4 post-processing); part of the deployed router",
+    "safety_net": "always run: greedy repair + lot moves from the equal-lot start; returned if no candidate is certified feasible or if it is better",
+    "utility": "U(s) = -E[gap_s] - alpha * E[time_s] - beta * E[cost_usd_s], subject to E[time_s] <= SLA time budget; E[.] = median forecast of the learned quantile model",
+    "alpha_per_second": 0.001,
+    "beta_per_usd": 0.01,
+    "sla_time_budget_s": 30,
+    "learned_model": "per solver: gradient-boosted quantile regressors (q = 0.5, 0.9) of log10(polished gap + 1e-6) and log10(seconds) on instance features; Thompson-sampling shadow = 20 bootstrap fits, 5 % of decisions logged with a posterior-sampled choice that does not change the response",
+    "features": ["problem class", "n_assets", "n_vars", "polynomial degree", "number of terms", "term density", "bits per asset", "cardinality ratio", "condition number of Sigma", "mean pairwise correlation", "dispersion of mu / sqrt(diag Sigma)", "penalty / objective scale"]
+  },
+  "policies_compared": {
+    "learned": "top-1 by predicted utility + safety net",
+    "learned_top2": "race the two best by predicted utility + safety net",
+    "race_all": "every capable candidate + safety net (cost = sum of CPU-seconds, latency = slowest)",
+    "single_best": "the candidate with the best mean utility on the training set, for every instance (+ safety net)",
+    "cheapest": "sa + safety net",
+    "oracle": "virtual best solver (regret 0 by definition; lower bound on cost)"
+  },
+  "secondary": "the same table without polish (raw certified samples) measures selection quality on its own",
+  "statistics": {"bootstrap_resamples": 2000, "ci": "percentile 95 % for the median regret and the within-1 % share", "paired_test": "Wilcoxon signed-rank of per-instance regret, learned vs single_best, one-sided"},
+  "strategy_level": "champion / challenger promotion (DSR >= 0.95, paired p < 0.05, >= 5 % Sharpe uplift) is implemented as a gate function in Phase 5 and applied to live paper trading in Phase 6"
+}

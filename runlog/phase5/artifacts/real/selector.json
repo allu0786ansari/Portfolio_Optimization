@@ -1,0 +1,20 @@
+{
+  "version": "router-selector/1",
+  "alpha": 0.001,
+  "beta": 0.01,
+  "n_rows": 1164,
+  "solvers": [
+    "bf_dcqo_open",
+    "cvar_vqa",
+    "poly_sa_native",
+    "qaoa",
+    "sa",
+    "sb",
+    "scip",
+    "tabu",
+    "xy_qaoa"
+  ],
+  "prereg_sha256": "beb7c9eed2d8fe2bb4594d438067c137869b59985f4561253859cd248d77cc9a",
+  "trained_on": "train split",
+  "single_best": "tabu"
+}

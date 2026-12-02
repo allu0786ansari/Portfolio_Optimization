@@ -1,0 +1,8 @@
+2026-12-02 12:32:00.663 +00:00 | INFO     | pfo.reports.phase5:run:127 - 360 instances (0 cached, 360 to run), 4 worker(s)
+[Parallel(n_jobs=4)]: Using backend LokyBackend with 4 concurrent workers.
+[Parallel(n_jobs=4)]: Done  10 tasks      | elapsed:   16.0s
+[Parallel(n_jobs=4)]: Done  64 tasks      | elapsed:  1.4min
+[Parallel(n_jobs=4)]: Done 154 tasks      | elapsed:  6.2min
+[Parallel(n_jobs=4)]: Done 280 tasks      | elapsed: 11.3min
+[Parallel(n_jobs=4)]: Done 360 out of 360 | elapsed: 15.9min finished
+2026-12-02 12:49:22.510 +00:00 | INFO     | pfo.reports.phase5:run:220 - wrote reports/phase5/real/report.md in 1047.4s; exit gate PASS

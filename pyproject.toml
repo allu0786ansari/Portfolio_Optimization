@@ -66,6 +66,8 @@ pfo-phase1 = "pfo.reports.phase1:main"
 pfo-phase2 = "pfo.reports.phase2:main"
 pfo-phase3 = "pfo.reports.phase3:main"
 pfo-phase4 = "pfo.reports.phase4:main"
+pfo-phase5 = "pfo.reports.phase5:main"
+pfo-router-serve = "pfo.router.service:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,0 +1,3 @@
+ready {'ready': True, 'selector': 'router-selector/1', 'adapters': 15}
+status 200 chosen safety_net feasible True objective 0.012602016058663734 decision ['sa', 'sb', 'tabu']
+leaderboard rows 31
