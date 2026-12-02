@@ -47,8 +47,10 @@ The smoke report must say **Load test meets SLOs; alert drills pass: PASS**. It 
 - every alert drill;
 - a 20 s load test against an API it starts itself.
 
-Close other heavy programs first. The load test measures latency on your machine. If `--server-workers 4` is too
-much for your CPU, run `.\tasks.ps1 phase6-smoke --server-workers 2`.
+On Windows, uvicorn runs a single process (Windows cannot share one socket between processes). The load test is
+therefore **reported but not gated** in a local Windows run, and the report says so in the exit-gate line. The SLO
+gate applies to the Linux staging run: the GitHub workflow and CI's container load test. The alert drills gate
+everywhere. Close other heavy programs before running it.
 
 ## 3. Phase 6 on real data (~15–25 min)
 
