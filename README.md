@@ -24,7 +24,9 @@
 > A code audit found that the v1 results below were produced with **look-ahead bias** (the RL
 > agent was rewarded with a return it could already see) and **overlapping test windows**
 > (735 unique days counted as 3,780). They are kept for the record but are **not valid**.
-> Current instructions: [`runlog/phase2/PHASE2_HOW_TO_RUN.md`](runlog/phase2/PHASE2_HOW_TO_RUN.md)
+> Current instructions: [`runlog/phase4/PHASE4_HOW_TO_RUN.md`](runlog/phase4/PHASE4_HOW_TO_RUN.md)
+> (Phase 3: [`runlog/phase3/PHASE3_HOW_TO_RUN.md`](runlog/phase3/PHASE3_HOW_TO_RUN.md))
+> (Phase 2: [`runlog/phase2/PHASE2_HOW_TO_RUN.md`](runlog/phase2/PHASE2_HOW_TO_RUN.md))
 > (Phase 1: [`runlog/phase1/PHASE1_HOW_TO_RUN.md`](runlog/phase1/PHASE1_HOW_TO_RUN.md))
 > (Phase 0: [`runlog/phase0/PHASE0_HOW_TO_RUN.md`](runlog/phase0/PHASE0_HOW_TO_RUN.md)). The v1
 > data scripts `fetch_data.py` / `macro_features.py` and the LSTM/ARIMA forecasters referenced below were
@@ -140,6 +142,8 @@ portfolio-optimizer/
 │
 ├── src/pfo/signals/                  # v2 forecasters, CPCV evaluation, conformal (Phase 2)
 ├── src/pfo/risk/                     # v2 covariance, co-moments, regimes, scenarios (Phase 2)
+├── src/pfo/optimizers/, src/pfo/rl/  # v2 convex/MIQP optimisers, RL allocator (Phase 3)
+├── src/pfo/quantum/                  # v2 IR compiler, QUBO/HUBO, SCIP, SA/SB, QAOA, benchmark (Phase 4)
 ├── models/
 │   ├── rl_agent/
 │   │   ├── portfolio_env.py          # Custom OpenAI Gym environment

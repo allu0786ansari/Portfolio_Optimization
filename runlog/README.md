@@ -10,7 +10,7 @@ sub-folder with three things:
 | `phaseN/PHASEn_HOW_TO_RUN.md` | Instructions to run **that phase only** on your machine (Windows / VS Code first). |
 | `phaseN/artifacts/` | Small outputs of the phase (reports, JSON, CI logs). Data and models are regenerated, never committed. |
 
-Current files: [`phase0/PHASE0_RUNLOG.md`](phase0/PHASE0_RUNLOG.md) · [`phase0/PHASE0_HOW_TO_RUN.md`](phase0/PHASE0_HOW_TO_RUN.md) · [`phase1/PHASE1_RUNLOG.md`](phase1/PHASE1_RUNLOG.md) · [`phase1/PHASE1_HOW_TO_RUN.md`](phase1/PHASE1_HOW_TO_RUN.md) · [`phase2/PHASE2_RUNLOG.md`](phase2/PHASE2_RUNLOG.md) · [`phase2/PHASE2_HOW_TO_RUN.md`](phase2/PHASE2_HOW_TO_RUN.md) · [`phase3/PHASE3_RUNLOG.md`](phase3/PHASE3_RUNLOG.md) · [`phase3/PHASE3_HOW_TO_RUN.md`](phase3/PHASE3_HOW_TO_RUN.md)
+Current files: [`phase0/PHASE0_RUNLOG.md`](phase0/PHASE0_RUNLOG.md) · [`phase0/PHASE0_HOW_TO_RUN.md`](phase0/PHASE0_HOW_TO_RUN.md) · [`phase1/PHASE1_RUNLOG.md`](phase1/PHASE1_RUNLOG.md) · [`phase1/PHASE1_HOW_TO_RUN.md`](phase1/PHASE1_HOW_TO_RUN.md) · [`phase2/PHASE2_RUNLOG.md`](phase2/PHASE2_RUNLOG.md) · [`phase2/PHASE2_HOW_TO_RUN.md`](phase2/PHASE2_HOW_TO_RUN.md) · [`phase3/PHASE3_RUNLOG.md`](phase3/PHASE3_RUNLOG.md) · [`phase3/PHASE3_HOW_TO_RUN.md`](phase3/PHASE3_HOW_TO_RUN.md) · [`phase4/PHASE4_RUNLOG.md`](phase4/PHASE4_RUNLOG.md) · [`phase4/PHASE4_HOW_TO_RUN.md`](phase4/PHASE4_HOW_TO_RUN.md)
 
 A consolidated `COMPLETE_RUNLOG.md` is written at the end of Phase 7.
 

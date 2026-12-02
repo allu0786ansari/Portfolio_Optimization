@@ -154,7 +154,8 @@ def run(args: argparse.Namespace) -> int:
             blob = json.loads(f.read_text(encoding="utf-8"))
             if blob.get("key") == key:
                 done[ir.name] = blob["result"]
-    todo = [ir for ir in lib if ir.name not in done and (not args.classes or ir.problem in args.classes)]
+    todo = [ir for ir in lib if ir.name not in done and (not args.classes or ir.problem in args.classes)
+            and (not args.only or any(ir.name.startswith(o) for o in args.only))]
     missing_results = []
     if args.report_only:
         missing_results = [ir.name for ir in todo]
@@ -242,6 +243,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--classes", nargs="+", default=None, choices=["P1", "P2", "P3", "P4"],
                    help="run only these classes (results are cached per instance in <out>/results)")
     p.add_argument("--run-only", action="store_true", help="with --classes: run and cache, no report (CI matrix)")
+    p.add_argument("--only", nargs="+", default=None,
+                   help="with --run-only: run only instances whose name starts with one of these (e.g. P3_N20_r0)")
     p.add_argument("--report-only", action="store_true", help="report from cached results only; never run solvers")
     p.add_argument("--quick", action="store_true", help="small sizes, 3 seeds, 15 s SCIP limit")
     p.add_argument("--out", default="reports/phase4")

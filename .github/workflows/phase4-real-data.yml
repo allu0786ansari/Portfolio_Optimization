@@ -15,6 +15,9 @@ on:
       seeds:
         description: "Evaluation seeds (0 = all 30, as pre-registered)"
         default: "0"
+      reuse_run_id:
+        description: "Optional: id of an earlier run of this workflow whose cached instance results are reused"
+        default: ""
   push:
     branches: [phase4]
     paths:
@@ -93,7 +96,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        problem: [P1, P2, P3, P4]
+        include:   # P3 (dense quartic co-moments) is split so that no shard nears the 6 h job limit
+          - {shard: P1, classes: P1, only: ""}
+          - {shard: P2, classes: P2, only: ""}
+          - {shard: P4, classes: P4, only: ""}
+          - {shard: P3-small, classes: P3, only: "P3_N8 P3_N12"}
+          - {shard: P3-N16, classes: P3, only: "P3_N16"}
+          - {shard: P3-N20-r0, classes: P3, only: "P3_N20_r0"}
+          - {shard: P3-N20-r1, classes: P3, only: "P3_N20_r1"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -111,17 +121,28 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: phase4-data
-      - name: Benchmark ${{ matrix.problem }} (all registered solvers x seeds; cached per instance)
+      - name: Reuse cached results of an earlier run (optional)
+        if: github.event.inputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: phase4-results-*
+          merge-multiple: true
+          path: reports/phase4   # artifacts hold real/results/... relative to reports/phase4
+          run-id: ${{ github.event.inputs.reuse_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Benchmark ${{ matrix.shard }} (all registered solvers x seeds; cached per instance)
         run: |
-          pfo-phase4 --source curated --classes ${{ matrix.problem }} --run-only --seeds "$SEEDS" --jobs 4 \
-            --out reports/phase4/real 2>&1 | tee reports/phase4/phase4_${{ matrix.problem }}_log.txt
+          ONLY=""
+          if [ -n "${{ matrix.only }}" ]; then ONLY="--only ${{ matrix.only }}"; fi
+          pfo-phase4 --source curated --classes ${{ matrix.classes }} $ONLY --run-only --seeds "$SEEDS" --jobs 4 \
+            --out reports/phase4/real 2>&1 | tee reports/phase4/phase4_${{ matrix.shard }}_log.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: phase4-results-${{ matrix.problem }}
+          name: phase4-results-${{ matrix.shard }}
           path: |
             reports/phase4/real/results/
-            reports/phase4/phase4_${{ matrix.problem }}_log.txt
+            reports/phase4/phase4_${{ matrix.shard }}_log.txt
           retention-days: 7
 
   aggregate:
@@ -150,6 +171,7 @@ jobs:
         with:
           pattern: phase4-results-*
           merge-multiple: true
+          path: reports/phase4   # artifacts hold real/results/... relative to reports/phase4
       - name: 4. Statistics, H1-H4, hardware stage (credential-gated), report
         env:
           QISKIT_IBM_TOKEN: ${{ secrets.QISKIT_IBM_TOKEN }}
@@ -172,7 +194,7 @@ jobs:
           cp data/raw/_manifest.json "$DEST"/data_manifest.json
           cp config/quantum_prereg.json "$DEST"/quantum_prereg.json
           cp reports/phase4/pytest_leakage.txt reports/phase4/pytest_phase4.txt "$DEST"/
-          for f in download_log curate_log instances_log phase4_log phase4_P1_log phase4_P2_log phase4_P3_log phase4_P4_log; do
+          for f in download_log curate_log instances_log phase4_log phase4_P1_log phase4_P2_log phase4_P3_log phase4_P4_log phase4_P3-small_log phase4_P3-N16_log phase4_P3-N20-r0_log phase4_P3-N20-r1_log; do
             sed 's/\x1b\[[0-9;]*m//g' reports/phase4/$f.txt > "$DEST/$f.txt" 2>/dev/null || true
           done
           echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$DEST"/RUN_INFO.txt
