@@ -7,7 +7,7 @@
 | Exit gate (proposal §12) | *Router regret target met on held-out instances* |
 | Result | **PASS on real instances**: learned router, deployed configuration: median regret 0.000 %, 100 % of 120 held-out instances within 1 %, 0 infeasible answers, mean CPU 0.45 s vs 9.34 s for racing every solver; online check 20/20 feasible. Workflow run [46881448126](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46881448126) (re-run after the selector fix in §2.1; the first run 46860190438 also passed); [report](artifacts/real/report.md) |
 | How to run | [`PHASE5_HOW_TO_RUN.md`](PHASE5_HOW_TO_RUN.md) |
-| Merged | — |
+| Merged | 2026-12-02, after the user's local Windows run (`phase5-smoke` and `phase5-report --quick` on real data: exit gate PASS, after the selector fix) |
 
 ## 0. Pre-registration
 

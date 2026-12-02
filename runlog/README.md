@@ -25,7 +25,8 @@ main ─┬─ phase0 ─► merged 2026-12-01
       ├─ phase2 ─► merged 2026-12-02
       ├─ phase3 ─► merged 2026-12-02
       ├─ phase4 ─► merged 2026-12-02
-      └─ phase5 … phase7 ─► tag v2.0.0
+      ├─ phase5 ─► merged 2026-12-02
+      └─ phase6 … phase7 ─► tag v2.0.0
 ```
 
 * `phaseN` branches from `main` after `phaseN-1` has been merged.
@@ -41,7 +42,7 @@ main ─┬─ phase0 ─► merged 2026-12-01
 | 2 Signals & risk | 6–8 | `phase2` | Forecasters, conformal, regimes, risk models | ≥ 1 forecaster passes rank-IC rule | ✅ done — exit gate passed on real data (17/42 admitted, 3 after Holm); CI green; run locally by the user; **merged to `main` 2026-12-02** |
 | 3 Classical & RL | 9–10 | `phase3` | Convex/robust/CVaR/HRP/BL/MIQP; redesigned RL | Strategy CPCV report with DSR/PBO | ✅ exit gate passed on real data (holdout locked from 2025-12-01); RQ1 and RQ2 answered: no significant gain over 1/N; CI green; run locally by the user; **merged to `main` 2026-12-02** |
 | 4 Quantum track | 11–14 | `phase4` | IR compiler, QUBO/HUBO, simulators, hardware | Pre-registered benchmark executed | ✅ exit gate passed on real instances (36 instances × 30 seeds, pre-registration hash 24e3e187…); RQ3: no quantum or quantum-inspired advantage; hardware not run (no credentials); CI green; user's local run PASS; merged to `main` |
-| 5 Solver Router | 15–16 | `phase5` | Adapters, race/learned policies, certificates | Router regret target met | ✅ exit gate passed on real held-out instances (median regret 0.000 %, 100 % within 1 %, 0 infeasible, CPU 0.45 s vs 9.34 s race-all); the safety net alone is as good; CI green; awaiting the user's local run |
+| 5 Solver Router | 15–16 | `phase5` | Adapters, race/learned policies, certificates | Router regret target met | ✅ exit gate passed on real held-out instances (median regret 0.000 %, 100 % within 1 %, 0 infeasible, CPU 0.45 s vs 9.34 s race-all); the safety net alone is as good; CI green; user's local run PASS; merged to `main` |
 | 6 Production | 17–18 | `phase6` | API v2, async jobs, MLOps, monitoring, paper trading | Load test meets SLOs; alert drills pass | ⏳ |
 | 7 Validate & publish | 19–20 | `phase7` | Holdout unlock, reports, docs, demo | Acceptance criteria signed off | ⏳ |
 
