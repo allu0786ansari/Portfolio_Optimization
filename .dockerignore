@@ -28,7 +28,10 @@ docs/
 .env.*
 !.env.example
 .venv/
-runlog/
+# runlog/ is small (~12 MB): the API reads the router selector and the Phase 4 instance library from it,
+# the dashboard its artifacts; only the raw logs are left out
+runlog/**/download_log.txt
+runlog/**/curate_log.txt
 reports/
 Document/
 backtesting/backtest_report.html
