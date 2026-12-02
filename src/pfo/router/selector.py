@@ -28,17 +28,39 @@ EPS = 1e-6
 VERSION = "router-selector/1"
 
 
-def _gbr(q: float, seed: int) -> GradientBoostingRegressor:
+MIN_ROWS_MODEL = 8  # fewer training rows -> constant quantile forecast
+
+
+class ConstantQuantile:
+    """Fallback for solvers with very few training rows (e.g. gate-model simulators that only fit tiny instances)."""
+
+    def __init__(self, q: float) -> None:
+        self.q = q
+        self.value = 0.0
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> ConstantQuantile:
+        self.value = float(np.quantile(y, self.q)) if len(y) else 0.0
+        return self
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        return np.full(len(np.atleast_2d(X)), self.value)
+
+
+def _gbr(q: float, seed: int, n_rows: int = 1_000) -> Any:
+    if n_rows < MIN_ROWS_MODEL:
+        return ConstantQuantile(q)
+    # subsampling needs out-of-bag rows on every stage; keep it only when there are enough rows
     return GradientBoostingRegressor(loss="quantile", alpha=q, n_estimators=150, max_depth=3, learning_rate=0.05,
-                                     subsample=0.8, min_samples_leaf=3, random_state=seed)
+                                     subsample=0.8 if n_rows >= 20 else 1.0,
+                                     min_samples_leaf=min(3, max(1, n_rows // 4)), random_state=seed)
 
 
 @dataclass
 class SolverModel:
     solver: str
-    gap: dict[float, GradientBoostingRegressor]
-    time: dict[float, GradientBoostingRegressor]
-    boot_gap: list[GradientBoostingRegressor] = field(default_factory=list)
+    gap: dict[float, Any]
+    time: dict[float, Any]
+    boot_gap: list[Any] = field(default_factory=list)
     n_train: int = 0
 
 
@@ -61,12 +83,13 @@ class Selector:
             X = g[FEATURES].to_numpy(float)
             yg = np.log10(g[gap_col].clip(lower=0).fillna(1e3).clip(upper=1e3).to_numpy(float) + EPS)
             yt = np.log10(g[time_col].clip(lower=1e-4).to_numpy(float))
-            gm = {q: _gbr(q, seed).fit(X, yg) for q in (0.5, 0.9)}
-            tm = {q: _gbr(q, seed).fit(X, yt) for q in (0.5, 0.9)}
+            n = len(g)
+            gm = {q: _gbr(q, seed, n).fit(X, yg) for q in (0.5, 0.9)}
+            tm = {q: _gbr(q, seed, n).fit(X, yt) for q in (0.5, 0.9)}
             boots = []
             for b in range(n_boot):
                 idx = rng.integers(0, len(g), len(g))
-                boots.append(_gbr(0.5, seed + 1 + b).fit(X[idx], yg[idx]))
+                boots.append(_gbr(0.5, seed + 1 + b, n).fit(X[idx], yg[idx]))
             models[str(solver)] = SolverModel(str(solver), gm, tm, boots, len(g))
         return cls(models, alpha, beta, meta={"n_rows": len(table), "solvers": sorted(models)})
 

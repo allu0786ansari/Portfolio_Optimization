@@ -224,3 +224,15 @@ def test_service_auth_sync_async_and_refs(monkeypatch, tmp_path):
     assert c.post("/v2/optimize", json={"problem_ref": "../secret"}, headers=h).status_code == 404
     assert c.post("/v2/optimize", json={"problem_ref": ir.name, "solver": "warp"}, headers=h).status_code == 422
     assert c.get("/v2/jobs/j_missing", headers=h).status_code == 404
+
+
+def test_selector_handles_solvers_with_few_training_rows():
+    # regression: a solver with 1-2 rows (gate-model simulators on quick runs) crashed GBM subsampling
+    t = _table()
+    rare = t[t["solver"] == "fast"].head(1).assign(solver="rare")
+    few = t[t["solver"] == "fast"].head(12).assign(solver="few")
+    sel = Selector.fit(pd.concat([t, rare, few]), 0.001, 0.01, n_boot=3)
+    f = {k: 0.0 for k in FEATURES}
+    r = sel.rank(f, ["fast", "exact", "rare", "few"], 30)
+    assert set(r["solver"]) == {"fast", "exact", "rare", "few"} and np.isfinite(r["utility"]).all()
+    assert sel.thompson(f, ["rare"], np.random.default_rng(0)) == "rare"
