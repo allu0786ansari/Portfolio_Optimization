@@ -19,8 +19,8 @@
 ---
 
 > [!WARNING]
-> **v2 rebuild in progress.** Phases 0 (remediation), 1 (data platform & event-driven backtester) and
-> 2 (signals & risk) are merged to `main`; **Phase 3 (classical optimisers & RL) is on branch `phase3`.**
+> **v2 rebuild in progress.** Phases 0–3 (remediation, data platform & backtester, signals & risk,
+> classical optimisers & RL) are merged to `main`; **Phase 4 (quantum track) is on branch `phase4`.**
 > A code audit found that the v1 results below were produced with **look-ahead bias** (the RL
 > agent was rewarded with a return it could already see) and **overlapping test windows**
 > (735 unique days counted as 3,780). They are kept for the record but are **not valid**.

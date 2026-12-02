@@ -7,6 +7,7 @@
 | Exit gate (proposal §12) | *Strategy CPCV report with DSR/PBO* |
 | Result | **PASS on real data** — report with DSR, PBO, SPA and CPCV for all three universes, holdout untouched (workflow run [46730335080](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46730335080), [report](artifacts/real/report.md)) |
 | How to run | [`PHASE3_HOW_TO_RUN.md`](PHASE3_HOW_TO_RUN.md) |
+| Merged | into `main` on 2026-12-02, after the user's local run (local outputs stay in `reports/`, not committed) |
 
 ## 1. Environment
 
