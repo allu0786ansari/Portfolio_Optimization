@@ -1,4 +1,4 @@
-.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data curate features phase1-smoke phase1-report phase2-smoke phase2-report phase3-smoke phase3-report phase4-smoke phase4-report data-version train backtest serve dashboard up down logs clean
+.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data curate features phase1-smoke phase1-report phase2-smoke phase2-report phase3-smoke phase3-report phase4-smoke phase4-report phase5-smoke phase5-report router-serve data-version train backtest serve dashboard up down logs clean
 
 UV ?= uv
 EXTRAS = --extra dev --extra rl --extra ml --extra serving --extra data --extra tsfm --extra quantum
@@ -74,6 +74,15 @@ phase4-smoke:    ## Phase 4 quantum benchmark, small sizes, 3 seeds, synthetic i
 
 phase4-report:   ## Phase 4 pre-registered benchmark on real instances (full: hours; resumable; --quick ~5 min)
 	$(UV) run pfo-phase4 --source curated --out reports/phase4/real
+
+phase5-smoke:    ## Phase 5 Solver Router evaluation on synthetic instances, quick (~3 min)
+	$(UV) run pfo-phase5 --source synthetic --quick --out reports/phase5/synthetic
+
+phase5-report:   ## Phase 5 pre-registered router evaluation on real instances (~15-40 min, resumable)
+	$(UV) run pfo-phase5 --source curated --out reports/phase5/real
+
+router-serve:    ## Solver Router service on http://127.0.0.1:8010 (needs API_KEY)
+	$(UV) run pfo-router-serve
 
 data-version:    ## optional: DVC-version data/raw + data/curated in ../pfo-dvc-store
 	test -d .dvc || $(UV) run dvc init

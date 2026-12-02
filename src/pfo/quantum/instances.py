@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from sklearn.covariance import LedoitWolf
@@ -53,13 +54,19 @@ def synthetic_window(n: int, seed: int, t: int = 252) -> ReturnWindow:
 
 def real_windows(curated_root: Path, dates: list[str]) -> list[ReturnWindow]:
     """Return windows of the global universe on the pre-registered dates (empty if no curated data)."""
-    from pfo import holdout
     from pfo.data.curate import load_curated
 
     try:
         d = load_curated("C", curated_root)
     except FileNotFoundError:
         return []
+    return windows_from(d, dates)
+
+
+def windows_from(d: Any, dates: list[str]) -> list[ReturnWindow]:
+    """252-session return windows ending on (the last session at or before) each date."""
+    from pfo import holdout
+
     out = []
     for ds in dates:
         t = int(d.dates.searchsorted(np.datetime64(ds), side="right")) - 1

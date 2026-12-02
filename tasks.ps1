@@ -83,6 +83,9 @@ $Tasks = [ordered]@{
     "phase3-report"   = "Phase 3 report on real curated data: optimisers, MIQP, RL, RQ1/RQ2 (~45-90 min; --rl-timesteps 0 skips RL)"
     "phase4-smoke"    = "Phase 4 quantum benchmark on synthetic instances, small sizes, 3 seeds (~2-4 min)"
     "phase4-report"   = "Phase 4 pre-registered benchmark on real instances (full run: hours, resumable; add --quick for ~5 min)"
+    "phase5-smoke"    = "Phase 5 Solver Router evaluation on synthetic instances, quick (~3 min)"
+    "phase5-report"   = "Phase 5 pre-registered router evaluation on real instances (~15-40 min, resumable; --quick ~3 min)"
+    "router-serve"    = "Solver Router service on http://127.0.0.1:8010 (set `$env:API_KEY first)"
     "train"           = "train PPO + SAC (needs MLflow at MLFLOW_TRACKING_URI)"
     "serve"           = "run the API on http://localhost:8000"
     "dashboard"       = "run the Streamlit dashboard on http://localhost:8501"
@@ -163,6 +166,15 @@ switch ($Task) {
     }
     "phase4-report" {
         Invoke-UvRun (@("pfo-phase4", "--source", "curated", "--out", "reports/phase4/real") + $Extra)
+    }
+    "phase5-smoke" {
+        Invoke-UvRun (@("pfo-phase5", "--source", "synthetic", "--quick", "--out", "reports/phase5/synthetic") + $Extra)
+    }
+    "phase5-report" {
+        Invoke-UvRun (@("pfo-phase5", "--source", "curated", "--out", "reports/phase5/real") + $Extra)
+    }
+    "router-serve" {
+        Invoke-UvRun (@("pfo-router-serve") + $Extra)
     }
     "data-version" {
         if (-not (Test-Path ".dvc")) { Invoke-UvRun @("dvc", "init") }
