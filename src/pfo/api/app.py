@@ -306,7 +306,8 @@ def serve_main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--workers", type=int, default=1, help="uvicorn worker processes")
     a = ap.parse_args()
-    uvicorn.run("pfo.api.app:app_factory", host=a.host, port=a.port, workers=a.workers, factory=True)
+    workers = 1 if os.name == "nt" else a.workers  # uvicorn cannot share a socket between processes on Windows
+    uvicorn.run("pfo.api.app:app_factory", host=a.host, port=a.port, workers=workers, factory=True)
 
 
 def app_factory() -> FastAPI:

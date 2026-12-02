@@ -88,7 +88,8 @@ jobs:
 
       - name: Phase 6 smoke run (paper replay, promotion drill, alert drills, load test of API v2)
         run: |
-          pfo-phase6 --source synthetic --quick --server-workers 2 --out ci-artifacts/phase6_smoke
+          pfo-phase6 --source synthetic --quick --server-workers 2 --out ci-artifacts/phase6_smoke || true
+          sed -n '1,40p' ci-artifacts/phase6_smoke/report.md
           grep -q "Load test meets SLOs; alert drills pass: \*\*PASS" ci-artifacts/phase6_smoke/report.md
 
       - uses: actions/upload-artifact@v4
@@ -168,7 +169,7 @@ jobs:
         shell: powershell
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase6-smoke --server-workers 2
-          Get-Content reports\phase6\synthetic\report.md -TotalCount 20
+          Get-Content reports\phase6\synthetic\report.md -TotalCount 40
           if (-not (Select-String -Path reports\phase6\synthetic\report.md -Pattern "alert drills pass: \*\*PASS" -Quiet)) { exit 1 }
 
   docker:

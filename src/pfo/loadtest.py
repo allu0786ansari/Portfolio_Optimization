@@ -140,6 +140,8 @@ async def _drive(url: str, key: str, ops: dict[str, Any], duration: float, warmu
 
 def start_server(port: int, workers: int, env_extra: dict[str, str]) -> subprocess.Popen:
     env = {**os.environ, **env_extra}
+    if os.name == "nt" and workers > 1:  # uvicorn cannot share one socket between processes on Windows
+        workers = 1
     cmd = [sys.executable, "-m", "uvicorn", "pfo.api.app:app_factory", "--factory", "--host", "127.0.0.1",
            "--port", str(port), "--workers", str(workers), "--log-level", "warning", "--no-access-log"]
     return subprocess.Popen(cmd, env=env, cwd=str(ROOT))
@@ -180,7 +182,7 @@ def run_load_test(ops: dict[str, Any], url: str | None = None, key: str | None =
         res = asyncio.run(_drive(url, key or os.environ.get("API_KEY", ""), ops, duration, lt["warmup_s"],
                                  rate, seed))
         res["target"] = url
-        res["server_workers"] = workers if proc else None
+        res["server_workers"] = (1 if os.name == "nt" else workers) if proc else None
         return res
     finally:
         if proc is not None:
