@@ -25,7 +25,7 @@ Set-Location -Path $PSScriptRoot
 $env:PYTHONUTF8 = "1"                  # UTF-8 everywhere (Windows default is cp1252)
 $env:PYTHONIOENCODING = "utf-8"
 $env:MLFLOW_DISABLE_AGENT_HINT = "1"
-$Extras = @("--extra", "dev", "--extra", "rl", "--extra", "ml", "--extra", "serving", "--extra", "data", "--extra", "tsfm")
+$Extras = @("--extra", "dev", "--extra", "rl", "--extra", "ml", "--extra", "serving", "--extra", "data", "--extra", "tsfm", "--extra", "quantum")
 
 function Invoke-Step([string] $Exe, [string[]] $Arguments) {
     Write-Host ">> $Exe $($Arguments -join ' ')" -ForegroundColor Cyan
@@ -81,6 +81,8 @@ $Tasks = [ordered]@{
     "phase2-report"   = "Phase 2 report on real curated data incl. Chronos zero-shot (~15-40 min; --tsfm none skips it)"
     "phase3-smoke"    = "Phase 3 report on synthetic data (one universe, quick RL) (~3 min)"
     "phase3-report"   = "Phase 3 report on real curated data: optimisers, MIQP, RL, RQ1/RQ2 (~45-90 min; --rl-timesteps 0 skips RL)"
+    "phase4-smoke"    = "Phase 4 quantum benchmark on synthetic instances, small sizes, 3 seeds (~2-4 min)"
+    "phase4-report"   = "Phase 4 pre-registered benchmark on real instances (full run: hours, resumable; add --quick for ~5 min)"
     "train"           = "train PPO + SAC (needs MLflow at MLFLOW_TRACKING_URI)"
     "serve"           = "run the API on http://localhost:8000"
     "dashboard"       = "run the Streamlit dashboard on http://localhost:8501"
@@ -155,6 +157,12 @@ switch ($Task) {
     }
     "phase3-report" {
         Invoke-UvRun (@("pfo-phase3", "--source", "curated", "--out", "reports/phase3/real") + $Extra)
+    }
+    "phase4-smoke" {
+        Invoke-UvRun (@("pfo-phase4", "--source", "synthetic", "--quick", "--out", "reports/phase4/synthetic") + $Extra)
+    }
+    "phase4-report" {
+        Invoke-UvRun (@("pfo-phase4", "--source", "curated", "--out", "reports/phase4/real") + $Extra)
     }
     "data-version" {
         if (-not (Test-Path ".dvc")) { Invoke-UvRun @("dvc", "init") }

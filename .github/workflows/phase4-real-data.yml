@@ -1,0 +1,233 @@
+name: Phase 4 - pre-registered quantum benchmark
+
+# Fresh download + curation of the global universe (instances P1-P4 are built from
+# it on two pre-holdout dates), then the benchmark fixed in config/quantum_prereg.json:
+# one job per problem class (they run in parallel, results cached per instance),
+# then an aggregate job that computes gaps, statistics and H1-H4, runs the
+# credential-gated hardware stage (QISKIT_IBM_TOKEN / DWAVE_API_TOKEN repository
+# secrets; skipped when absent) and commits the outputs to runlog/phase4/artifacts/real/.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First date to download"
+        default: "2010-01-01"
+      seeds:
+        description: "Evaluation seeds (0 = all 30, as pre-registered)"
+        default: "0"
+      reuse_run_id:
+        description: "Optional: id of an earlier run of this workflow; its curated data and cached results are reused"
+        default: ""
+  push:
+    branches: [phase4]
+    paths:
+      - ".github/workflows/phase4-real-data.yml"
+
+permissions:
+  contents: write   # the aggregate job commits the outputs to runlog/phase4/artifacts/real/
+  actions: read     # download artifacts of an earlier run (reuse_run_id)
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: phase4-real-data-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.32"
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+  START: ${{ github.event.inputs.start || '2010-01-01' }}
+  SEEDS: ${{ github.event.inputs.seeds || '0' }}
+  EXTRAS: "dev rl ml serving data quantum"
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install locked deps (CPU torch, SCIP, D-Wave samplers, Qiskit)
+        run: |
+          bash scripts/install_deps.sh "$EXTRAS"
+          uv pip install --system --no-deps -e .
+          mkdir -p reports/phase4
+      - name: 1. Fresh download + curation of the global universe
+        run: |
+          pfo-download --universe both --start "$START" 2>&1 | tee reports/phase4/download_log.txt
+          pfo-curate --universe C 2>&1 | tee reports/phase4/curate_log.txt
+      - name: 2. Leakage gates + Phase 4 tests
+        env:
+          API_KEY: ci-test-key
+        run: |
+          pytest tests/leakage -m leakage -q | tee reports/phase4/pytest_leakage.txt
+          pytest tests/unit/test_phase4_quantum.py -q | tee reports/phase4/pytest_phase4.txt
+      - name: 3. Build and store the instance library (fails if the holdout is touched)
+        run: |
+          python - <<'EOF' | tee reports/phase4/instances_log.txt
+          from pathlib import Path
+          from pfo.quantum.instances import instance_library, load_prereg, prereg_sha256
+          lib = instance_library(load_prereg(), Path("data/curated"))
+          print("prereg", prereg_sha256())
+          for ir in lib:
+              print(ir.name, ir.n_vars, ir.digest(), ir.meta["source"])
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phase4-data
+          path: |
+            data/curated/
+            data/raw/_manifest.json
+            reports/phase4/
+          retention-days: 3
+
+  classes:
+    needs: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:   # P3 (dense quartic co-moments) is split so that no shard nears the 6 h job limit
+          - {shard: P1, classes: P1, only: ""}
+          - {shard: P2, classes: P2, only: ""}
+          - {shard: P4, classes: P4, only: ""}
+          - {shard: P3-small, classes: P3, only: "P3_N8 P3_N12"}
+          - {shard: P3-N16, classes: P3, only: "P3_N16"}
+          - {shard: P3-N20-r0, classes: P3, only: "P3_N20_r0"}
+          - {shard: P3-N20-r1, classes: P3, only: "P3_N20_r1"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install locked deps
+        run: |
+          bash scripts/install_deps.sh "$EXTRAS"
+          uv pip install --system --no-deps -e .
+      - uses: actions/download-artifact@v4
+        if: github.event.inputs.reuse_run_id == ''
+        with:
+          name: phase4-data
+      - name: Reuse the curated data of the earlier run (same data -> same instances -> cache hits)
+        if: github.event.inputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: phase4-data
+          run-id: ${{ github.event.inputs.reuse_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Reuse cached results of an earlier run (optional)
+        if: github.event.inputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: phase4-results-*
+          merge-multiple: true
+          path: reports/phase4   # artifacts hold real/results/... relative to reports/phase4
+          run-id: ${{ github.event.inputs.reuse_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Benchmark ${{ matrix.shard }} (all registered solvers x seeds; cached per instance)
+        run: |
+          ONLY=""
+          if [ -n "${{ matrix.only }}" ]; then ONLY="--only ${{ matrix.only }}"; fi
+          pfo-phase4 --source curated --classes ${{ matrix.classes }} $ONLY --run-only --seeds "$SEEDS" --jobs 4 \
+            --out reports/phase4/real 2>&1 | tee reports/phase4/phase4_${{ matrix.shard }}_log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase4-results-${{ matrix.shard }}
+          path: |
+            reports/phase4/real/results/
+            reports/phase4/phase4_${{ matrix.shard }}_log.txt
+          retention-days: 7
+
+  aggregate:
+    needs: classes
+    if: always() && needs.classes.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install locked deps
+        run: |
+          bash scripts/install_deps.sh "$EXTRAS"
+          uv pip install --system --no-deps -e .
+      - uses: actions/download-artifact@v4
+        if: github.event.inputs.reuse_run_id == ''
+        with:
+          name: phase4-data
+      - name: Reuse the curated data of the earlier run (same data -> same instances -> cache hits)
+        if: github.event.inputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: phase4-data
+          run-id: ${{ github.event.inputs.reuse_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: phase4-results-*
+          merge-multiple: true
+          path: reports/phase4   # artifacts hold real/results/... relative to reports/phase4
+      - name: 4. Statistics, H1-H4, hardware stage (credential-gated), report
+        env:
+          QISKIT_IBM_TOKEN: ${{ secrets.QISKIT_IBM_TOKEN }}
+          QISKIT_IBM_INSTANCE: ${{ secrets.QISKIT_IBM_INSTANCE }}
+          DWAVE_API_TOKEN: ${{ secrets.DWAVE_API_TOKEN }}
+        run: |
+          ls reports/phase4/real/results | wc -l
+          pfo-phase4 --source curated --report-only --seeds "$SEEDS" --jobs 4 --out reports/phase4/real 2>&1 | tee reports/phase4/phase4_log.txt
+      - name: Job summary
+        if: always()
+        run: |
+          { echo "## Phase 4 quantum benchmark"; echo; cat reports/phase4/real/report.md 2>/dev/null || echo "report did not finish"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: 5. Commit outputs to runlog/phase4/artifacts/real
+        if: success()
+        run: |
+          DEST=runlog/phase4/artifacts/real
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          cp reports/phase4/real/report.md reports/phase4/real/summary.json reports/phase4/real/*.csv "$DEST"/
+          cp -r reports/phase4/real/instances "$DEST"/instances
+          cp data/raw/_manifest.json "$DEST"/data_manifest.json
+          cp config/quantum_prereg.json "$DEST"/quantum_prereg.json
+          cp reports/phase4/pytest_leakage.txt reports/phase4/pytest_phase4.txt "$DEST"/
+          for f in download_log curate_log instances_log phase4_log phase4_P1_log phase4_P2_log phase4_P3_log phase4_P4_log phase4_P3-small_log phase4_P3-N16_log phase4_P3-N20-r0_log phase4_P3-N20-r1_log; do
+            sed 's/\x1b\[[0-9;]*m//g' reports/phase4/$f.txt > "$DEST/$f.txt" 2>/dev/null || true
+          done
+          echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$DEST"/RUN_INFO.txt
+          echo "commit: ${{ github.sha }}" >> "$DEST"/RUN_INFO.txt
+          echo "seeds: $SEEDS (0 = all registered)" >> "$DEST"/RUN_INFO.txt
+          echo "finished_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$DEST"/RUN_INFO.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          git commit -m "phase4: pre-registered benchmark outputs (workflow run ${{ github.run_id }})" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: 6. Exit gate - pre-registered benchmark executed, results stored
+        run: python -c "import json,sys; g=json.load(open('reports/phase4/real/summary.json'))['gate']; print(g); sys.exit(0 if g['passed'] else 1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase4-real-reports
+          path: reports/phase4/

@@ -454,6 +454,62 @@
       }
     },
     {
+      "label": "Phase 4: quantum benchmark (synthetic, ~3 min)",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "phase4-smoke"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\tasks.ps1",
+          "phase4-smoke"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Phase 4: quantum benchmark (real data, hours, resumable)",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "phase4-report"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\tasks.ps1",
+          "phase4-report"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
       "label": "Phase 0: leakage gate (real data)",
       "type": "process",
       "command": "make",

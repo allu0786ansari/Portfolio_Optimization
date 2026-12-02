@@ -37,7 +37,7 @@ jobs:
 
       - name: Install locked deps (CPU torch)
         run: |
-          bash scripts/install_deps.sh "dev rl ml serving data dashboard"
+          bash scripts/install_deps.sh "dev rl ml serving data dashboard quantum"
           uv pip install --system --no-deps -e .
 
       - name: Ruff
@@ -75,6 +75,11 @@ jobs:
         run: |
           pfo-phase3 --source synthetic --quick --universe A --synthetic-assets 20 --out ci-artifacts/phase3_smoke
           grep -q "Strategy CPCV report with DSR and PBO.*PASS" ci-artifacts/phase3_smoke/report.md
+
+      - name: Phase 4 smoke run (IR -> QUBO/HUBO -> SCIP -> SA/Tabu/SB/poly-SA -> QAOA/XY-QAOA/VQA/BF-DCQO -> H1-H4)
+        run: |
+          pfo-phase4 --source synthetic --quick --seeds 2 --max-vars 20 --jobs 2 --out ci-artifacts/phase4_smoke
+          grep -q "Pre-registered benchmark executed, results stored: \*\*PASS" ci-artifacts/phase4_smoke/report.md
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -136,6 +141,12 @@ jobs:
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase3-smoke --synthetic-assets 20
           if (-not (Select-String -Path reports\phase3\synthetic\report.md -Pattern "DSR and PBO.*PASS" -Quiet)) { exit 1 }
+
+      - name: tasks.ps1 phase4-smoke  (quantum benchmark on Windows)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase4-smoke --seeds 2 --max-vars 20 --jobs 2
+          if (-not (Select-String -Path reports\phase4\synthetic\report.md -Pattern "results stored: \*\*PASS" -Quiet)) { exit 1 }
 
   docker:
     name: Docker build + smoke test

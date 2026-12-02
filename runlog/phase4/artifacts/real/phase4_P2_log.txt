@@ -1,0 +1,3 @@
+2026-12-02 08:28:58.734 +00:00 | INFO     | pfo.reports.phase4:run:166 - 36 instances (36 cached, 0 to run), 30 seeds, 4 worker(s)
+[Parallel(n_jobs=4)]: Using backend LokyBackend with 4 concurrent workers.
+2026-12-02 08:28:58.738 +00:00 | INFO     | pfo.reports.phase4:run:180 - --run-only: 0 instance results written to reports/phase4/real/results
