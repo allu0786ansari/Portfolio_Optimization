@@ -1,9 +1,7 @@
-2026-12-02 14:31:25.226 +00:00 | INFO     | pfo.reports.phase6:run:267 - A: backtests to 2024-11-29, replay 2024-12-02 -> 2025-11-28
-/home/runner/work/Portfolio_Optimization/Portfolio_Optimization/src/pfo/optimizers/convex.py:55: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
-  prob.solve(solver=solver) if solver else prob.solve()
-2026-12-02 14:31:34.890 +00:00 | INFO     | pfo.reports.phase6:run:267 - B: backtests to 2024-11-29, replay 2024-12-02 -> 2025-11-28
-2026-12-02 14:31:43.678 +00:00 | INFO     | pfo.reports.phase6:run:308 - alert drills
+2026-12-02 14:57:24.417 +00:00 | INFO     | pfo.reports.phase6:run:270 - A: backtests to 2024-11-29, replay 2024-12-02 -> 2025-11-28
+2026-12-02 14:57:32.085 +00:00 | INFO     | pfo.reports.phase6:run:270 - B: backtests to 2024-11-29, replay 2024-12-02 -> 2025-11-28
+2026-12-02 14:57:39.076 +00:00 | INFO     | pfo.reports.phase6:run:312 - alert drills
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
   from starlette.testclient import TestClient as TestClient  # noqa
-2026-12-02 14:35:31.113 +00:00 | INFO     | pfo.reports.phase6:run:320 - load test
-2026-12-02 14:36:41.637 +00:00 | INFO     | pfo.reports.phase6:run:352 - wrote reports/phase6/real/report.md in 316.8s; exit gate PASS
+2026-12-02 15:01:21.181 +00:00 | INFO     | pfo.reports.phase6:run:324 - load test
+2026-12-02 15:02:31.104 +00:00 | INFO     | pfo.reports.phase6:run:362 - wrote reports/phase6/real/report.md in 307.0s; exit gate PASS

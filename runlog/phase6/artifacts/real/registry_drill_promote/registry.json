@@ -4,7 +4,7 @@
   },
   "models": {
     "equal_weight@v1": {
-      "created": 1796222125.7929204,
+      "created": 1796223676.797698,
       "evidence": {},
       "name": "equal_weight",
       "spec": {
@@ -13,7 +13,7 @@
       "status": "retired"
     },
     "inverse_vol@v1": {
-      "created": 1796222125.7937746,
+      "created": 1796223676.7984483,
       "evidence": {
         "drill": true
       },

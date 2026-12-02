@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-02T14:36:43+00:00",
+  "generated_utc": "2026-12-02T15:02:32+00:00",
   "universes": {
     "A": {
       "last_date": "2026-12-02",
@@ -15,27 +15,27 @@
       "ic_21d": -0.18005403118185073,
       "ic_negative_weeks": 7,
       "paper_days": 2,
-      "paper_nav": 9911644.95835185,
+      "paper_nav": 9911644.958351849,
       "paper_sharpe_63d": null,
-      "paper_sharpe_63d_floor": -2.2669498391163936
+      "paper_sharpe_63d_floor": -2.266948892788954
     },
     "B": {
-      "last_date": "2026-12-01",
+      "last_date": "2026-12-02",
       "psi": {
-        "ret_21": 0.0824,
-        "vol_63": 0.3007,
-        "mom_252_21": 0.0495,
-        "rel_volume": 0.271,
-        "spread": 0.0629,
-        "dispersion_21": 0.2332
+        "ret_21": 0.0815,
+        "vol_63": 0.3013,
+        "mom_252_21": 0.0479,
+        "rel_volume": 0.2806,
+        "spread": 0.0623,
+        "dispersion_21": 0.2421
       },
       "psi_features_over_threshold": 2,
-      "ic_21d": -0.2758666937614306,
+      "ic_21d": -0.26666666666666666,
       "ic_negative_weeks": 5,
-      "paper_days": 1,
-      "paper_nav": 100000.0,
+      "paper_days": 2,
+      "paper_nav": 99878.9764930665,
       "paper_sharpe_63d": null,
-      "paper_sharpe_63d_floor": -1.8200215741095944
+      "paper_sharpe_63d_floor": -1.8200218655264484
     }
   },
   "worst": {
@@ -46,5 +46,5 @@
     "DataDrift",
     "PredictionDrift"
   ],
-  "seconds": 4.8
+  "seconds": 3.7
 }

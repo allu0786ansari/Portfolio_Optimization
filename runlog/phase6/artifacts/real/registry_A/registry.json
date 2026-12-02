@@ -1,51 +1,55 @@
 {
   "aliases": {
-    "champion": "hrp@v1"
+    "champion": "equal_weight@v1"
   },
   "models": {
     "equal_weight@v1": {
-      "created": 1796221891.1720831,
+      "created": 1796223449.1397455,
       "evidence": {
-        "sharpe": 0.807792435348554
+        "sharpe": 0.8077924354557281
       },
       "name": "equal_weight",
       "spec": {
         "strategy": "equal_weight"
       },
-      "status": "retired"
+      "status": "registered"
     },
     "hrp@v1": {
-      "created": 1796221891.1767364,
+      "created": 1796223449.148203,
       "evidence": {
         "gate": {
-          "dsr": 0.9985194150375574,
-          "p_value": 0.03298350824587706,
-          "passed": true,
-          "reasons": [],
-          "sharpe_challenger": 1.0251694673326375,
-          "sharpe_champion": 0.8547447900382661,
-          "uplift": 0.19938662309569813
+          "dsr": 0.9985194163739918,
+          "p_raw": 0.03298350824587706,
+          "p_value": 0.13993003498250875,
+          "passed": false,
+          "reasons": [
+            "paired p (Holm) 0.140 >= 0.05"
+          ],
+          "sharpe_challenger": 1.0251697211442041,
+          "sharpe_champion": 0.8547448023855178,
+          "uplift": 0.19938690271417317
         }
       },
       "name": "hrp",
       "spec": {
         "strategy": "hrp"
       },
-      "status": "champion"
+      "status": "archived"
     },
     "inverse_vol@v1": {
-      "created": 1796221891.1743457,
+      "created": 1796223449.1410105,
       "evidence": {
         "gate": {
-          "dsr": 0.9956835583184697,
-          "p_value": 0.053973013493253376,
+          "dsr": 0.9956835513085024,
+          "p_raw": 0.053973013493253376,
+          "p_value": 0.13993003498250875,
           "passed": false,
           "reasons": [
-            "paired p 0.054 >= 0.05"
+            "paired p (Holm) 0.140 >= 0.05"
           ],
-          "sharpe_challenger": 0.9222361424284022,
-          "sharpe_champion": 0.8547447900382661,
-          "uplift": 0.07896082336707144
+          "sharpe_challenger": 0.9222361509104707,
+          "sharpe_champion": 0.8547448023855178,
+          "uplift": 0.07896081770440772
         }
       },
       "name": "inverse_vol",
@@ -55,18 +59,19 @@
       "status": "archived"
     },
     "mean_variance@v1": {
-      "created": 1796221891.178259,
+      "created": 1796223449.1487389,
       "evidence": {
         "gate": {
-          "dsr": 0.9991522816303634,
-          "p_value": 0.111944027986007,
+          "dsr": 0.9991522939375855,
+          "p_raw": 0.111944027986007,
+          "p_value": 0.13993003498250875,
           "passed": false,
           "reasons": [
-            "paired p 0.112 >= 0.05"
+            "paired p (Holm) 0.140 >= 0.05"
           ],
-          "sharpe_challenger": 1.0714531499126023,
-          "sharpe_champion": 0.8547447900382661,
-          "uplift": 0.2535357482139602
+          "sharpe_challenger": 1.0714551512331083,
+          "sharpe_champion": 0.8547448023855178,
+          "uplift": 0.2535380715305561
         }
       },
       "name": "mean_variance",
@@ -77,16 +82,19 @@
       "status": "archived"
     },
     "min_var@v1": {
-      "created": 1796221891.173002,
+      "created": 1796223449.140568,
       "evidence": {
         "gate": {
-          "dsr": 0.9998001601180253,
-          "p_value": 0.02798600699650175,
-          "passed": true,
-          "reasons": [],
-          "sharpe_challenger": 1.1863564956657804,
-          "sharpe_champion": 0.8547447900382661,
-          "uplift": 0.38796575245889287
+          "dsr": 0.9998001590894771,
+          "p_raw": 0.02798600699650175,
+          "p_value": 0.13993003498250875,
+          "passed": false,
+          "reasons": [
+            "paired p (Holm) 0.140 >= 0.05"
+          ],
+          "sharpe_challenger": 1.1863562020222058,
+          "sharpe_champion": 0.8547448023855178,
+          "uplift": 0.387965388863658
         }
       },
       "name": "min_var",
@@ -94,26 +102,29 @@
         "max_weight": 0.2,
         "strategy": "min_var"
       },
-      "status": "shadow"
+      "status": "archived"
     },
     "risk_parity@v1": {
-      "created": 1796221891.1752965,
+      "created": 1796223449.1477244,
       "evidence": {
         "gate": {
-          "dsr": 0.9969874044326354,
-          "p_value": 0.031484257871064465,
-          "passed": true,
-          "reasons": [],
-          "sharpe_challenger": 0.9588707167897641,
-          "sharpe_champion": 0.8547447900382661,
-          "uplift": 0.12182107216685854
+          "dsr": 0.9969873994129036,
+          "p_raw": 0.031484257871064465,
+          "p_value": 0.13993003498250875,
+          "passed": false,
+          "reasons": [
+            "paired p (Holm) 0.140 >= 0.05"
+          ],
+          "sharpe_challenger": 0.9588708941511331,
+          "sharpe_champion": 0.8547448023855178,
+          "uplift": 0.12182126346367778
         }
       },
       "name": "risk_parity",
       "spec": {
         "strategy": "risk_parity"
       },
-      "status": "shadow"
+      "status": "archived"
     }
   }
 }

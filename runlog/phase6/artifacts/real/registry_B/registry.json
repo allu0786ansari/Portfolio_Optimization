@@ -4,9 +4,9 @@
   },
   "models": {
     "equal_weight@v1": {
-      "created": 1796221900.8191648,
+      "created": 1796223456.745773,
       "evidence": {
-        "sharpe": 0.8841997129692698
+        "sharpe": 0.8841995610253579
       },
       "name": "equal_weight",
       "spec": {
@@ -15,19 +15,20 @@
       "status": "registered"
     },
     "hrp@v1": {
-      "created": 1796221900.8228292,
+      "created": 1796223456.747987,
       "evidence": {
         "gate": {
-          "dsr": 0.9971960487442133,
-          "p_value": 0.8185907046476761,
+          "dsr": 0.9971987023923122,
+          "p_raw": 0.8180909545227386,
+          "p_value": 1.0,
           "passed": false,
           "reasons": [
-            "paired p 0.819 >= 0.05",
-            "Sharpe uplift -7.4% < 5%"
+            "Sharpe uplift -7.4% < 5%",
+            "paired p (Holm) 1.000 >= 0.05"
           ],
-          "sharpe_challenger": 0.934627057382461,
-          "sharpe_champion": 1.0096766619710842,
-          "uplift": -0.07433033506203053
+          "sharpe_challenger": 0.9347321099576766,
+          "sharpe_champion": 1.0096765220318966,
+          "uplift": -0.07422616099203752
         }
       },
       "name": "hrp",
@@ -37,19 +38,20 @@
       "status": "archived"
     },
     "inverse_vol@v1": {
-      "created": 1796221900.8209262,
+      "created": 1796223456.7469926,
       "evidence": {
         "gate": {
-          "dsr": 0.9977940215683938,
-          "p_value": 0.9075462268865567,
+          "dsr": 0.9977936800770736,
+          "p_raw": 0.9075462268865567,
+          "p_value": 1.0,
           "passed": false,
           "reasons": [
-            "paired p 0.908 >= 0.05",
-            "Sharpe uplift -5.3% < 5%"
+            "Sharpe uplift -5.3% < 5%",
+            "paired p (Holm) 1.000 >= 0.05"
           ],
-          "sharpe_challenger": 0.9562744626484081,
-          "sharpe_champion": 1.0096766619710842,
-          "uplift": -0.05289039683102575
+          "sharpe_challenger": 0.9562742628410122,
+          "sharpe_champion": 1.0096765220318966,
+          "uplift": -0.052890463455975534
         }
       },
       "name": "inverse_vol",
@@ -59,19 +61,20 @@
       "status": "archived"
     },
     "mean_variance@v1": {
-      "created": 1796221900.8238828,
+      "created": 1796223456.748501,
       "evidence": {
         "gate": {
-          "dsr": 0.9792315814705715,
-          "p_value": 0.9655172413793104,
+          "dsr": 0.9792262100324328,
+          "p_raw": 0.9655172413793104,
+          "p_value": 1.0,
           "passed": false,
           "reasons": [
-            "paired p 0.966 >= 0.05",
-            "Sharpe uplift -28.6% < 5%"
+            "Sharpe uplift -28.6% < 5%",
+            "paired p (Holm) 1.000 >= 0.05"
           ],
-          "sharpe_challenger": 0.7210125963348473,
-          "sharpe_champion": 1.0096766619710842,
-          "uplift": -0.28589753186204064
+          "sharpe_challenger": 0.7209956782893036,
+          "sharpe_champion": 1.0096765220318966,
+          "uplift": -0.2859141887954818
         }
       },
       "name": "mean_variance",
@@ -82,19 +85,20 @@
       "status": "archived"
     },
     "min_var@v1": {
-      "created": 1796221900.8200397,
+      "created": 1796223456.7465506,
       "evidence": {
         "gate": {
-          "dsr": 0.9917861992568484,
-          "p_value": 0.8580709645177411,
+          "dsr": 0.9917852793976001,
+          "p_raw": 0.8580709645177411,
+          "p_value": 1.0,
           "passed": false,
           "reasons": [
-            "paired p 0.858 >= 0.05",
-            "Sharpe uplift -18.7% < 5%"
+            "Sharpe uplift -18.7% < 5%",
+            "paired p (Holm) 1.000 >= 0.05"
           ],
-          "sharpe_challenger": 0.8211638487148504,
-          "sharpe_champion": 1.0096766619710842,
-          "uplift": -0.1867061212331286
+          "sharpe_challenger": 0.8211661334912159,
+          "sharpe_champion": 1.0096765220318966,
+          "uplift": -0.18670374563262906
         }
       },
       "name": "min_var",
@@ -105,19 +109,20 @@
       "status": "archived"
     },
     "risk_parity@v1": {
-      "created": 1796221900.8218474,
+      "created": 1796223456.747474,
       "evidence": {
         "gate": {
-          "dsr": 0.9985153898742664,
-          "p_value": 0.6336831584207896,
+          "dsr": 0.9985151676483184,
+          "p_raw": 0.6336831584207896,
+          "p_value": 1.0,
           "passed": false,
           "reasons": [
-            "paired p 0.634 >= 0.05",
-            "Sharpe uplift -1.6% < 5%"
+            "Sharpe uplift -1.6% < 5%",
+            "paired p (Holm) 1.000 >= 0.05"
           ],
-          "sharpe_challenger": 0.9937714180289435,
-          "sharpe_champion": 1.0096766619710842,
-          "uplift": -0.015752809331148223
+          "sharpe_challenger": 0.9937721927186892,
+          "sharpe_champion": 1.0096765220318966,
+          "uplift": -0.015751905651129935
         }
       },
       "name": "risk_parity",
