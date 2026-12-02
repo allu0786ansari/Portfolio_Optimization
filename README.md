@@ -49,7 +49,22 @@ No strategy beats 1/N after costs and multiple-testing control; RL allocators co
 
 **RQ5 - operations (Phase 6).** load test meets SLOs (classical p50 12 ms, p99 71 ms; job status p99 12 ms; errors 0.00%); 8/8 drills pass. Paper vs backtest daily correlation A 0.995, B 0.999; open-loop load test at 40 rps.
 
-**Holdout validation (Phase 7):** pending - the holdout (2025-12-01 -> 2026-11-30) is still locked.
+**Holdout validation (Phase 7, opened once on 2026-12-02 under pre-registration `610cb070d962`).**
+
+| Universe | Holdout | 1/N Sharpe | Best (Sharpe) | SPA vs 1/N p | 1/N inside research band |
+|---|---|---|---|---|---|
+| A India | 2025-12-01 -> 2026-11-30 | 0.28 | equal_weight (0.28) | 0.924 | yes |
+| B US | 2025-12-01 -> 2026-11-30 | 0.69 | min_var (1.36) | 0.122 | yes |
+| C global | 2025-12-01 -> 2026-11-30 | 0.60 | rl_allocator (0.65) | 0.764 | yes |
+
+| Prediction | Result |
+|---|---|
+| V1 | holds - SPA p A 0.924, B 0.122, C 0.764 |
+| V2 | does not hold - outside the research band: A: min_var |
+| V3 | holds - RL vs 1/N correlation 0.995, 0.992, 0.993 |
+| V4 | holds - learned: median regret 0.000%, within 1 % 100.0%, infeasible 0 |
+| V5 | holds - A: corr 1.000, B: corr 0.993 |
+| V6 | holds - convex strategies, max abs dw before the holdout A 0.0e+00, B 0.0e+00, C 0.0e+00; MIQP (time-limited, reported only) A 0.0e+00, B 0.0e+00, C 0.0e+00 |
 <!-- END GENERATED: results -->
 
 **In one sentence:** on three markets and two evaluation windows, nothing we built beats an equal-weight
@@ -68,7 +83,7 @@ negative result is what a leakage-free pipeline, pre-registration and a locked h
 | 4 | Quantum benchmark, pre-registered (RQ3) | **PASS** | [`runlog/phase4`](runlog/phase4/PHASE4_RUNLOG.md) |
 | 5 | Hybrid solver router (RQ4) | **PASS** | [`runlog/phase5`](runlog/phase5/PHASE5_RUNLOG.md) |
 | 6 | Production: API v2, MLOps, paper trading, monitoring (RQ5) | **PASS** | [`runlog/phase6`](runlog/phase6/PHASE6_RUNLOG.md) |
-| 7 | One-time holdout validation and release | pending | [`runlog/phase7`](runlog/phase7/PHASE7_RUNLOG.md) |
+| 7 | One-time holdout validation and release | **PASS** | [`runlog/phase7`](runlog/phase7/PHASE7_RUNLOG.md) |
 <!-- END GENERATED: status -->
 
 ## What is in the box
@@ -157,10 +172,12 @@ Endpoints: `POST /v2/optimize` (sync for small convex problems, otherwise a job)
 | [`runlog/phase4/artifacts/real/summary.json`](runlog/phase4/artifacts/real/summary.json) | `a291406ef0b2677a` |
 | [`runlog/phase5/artifacts/real/summary.json`](runlog/phase5/artifacts/real/summary.json) | `f7796bd11083d215` |
 | [`runlog/phase6/artifacts/real/summary.json`](runlog/phase6/artifacts/real/summary.json) | `e7f5827a89b68306` |
+| [`runlog/phase7/artifacts/real/summary.json`](runlog/phase7/artifacts/real/summary.json) | `4299c8c061071ebe` |
 | [`config/holdout.json`](config/holdout.json) | `00ee2fb3d57394a2` |
 | [`config/quantum_prereg.json`](config/quantum_prereg.json) | `24e3e187d56cb929` |
 | [`config/router_prereg.json`](config/router_prereg.json) | `beb7c9eed2d8fe2b` |
 | [`config/validation_prereg.json`](config/validation_prereg.json) | `610cb070d9622169` |
+| [`runlog/phase7/artifacts/real/UNLOCK_RECORD.json`](runlog/phase7/artifacts/real/UNLOCK_RECORD.json) | `7d8e6cc61d8084b6` |
 <!-- END GENERATED: provenance -->
 
 ## License
