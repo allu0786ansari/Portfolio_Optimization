@@ -7,7 +7,7 @@
 | Exit gate (proposal §12) | *Load test meets SLOs; alert drills pass* |
 | Result | **PASS on real data**. Classical `/v2/optimize` p50 12 ms and p99 71 ms (SLOs 60 / 250 ms); job status p99 12 ms (SLO 50 ms); 0 errors at 40 req/s; 8 / 8 alert drills pass. Workflow run [46907498573](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46907498573); [report](artifacts/real/report.md) |
 | How to run | [`PHASE6_HOW_TO_RUN.md`](PHASE6_HOW_TO_RUN.md) |
-| Merged | — |
+| Merged | 2026-12-02, after the user's local Windows run (`phase6-smoke`: exit gate PASS) |
 
 ## 0. Operations contract
 
