@@ -2,7 +2,8 @@
 
 Policies: ``race`` (every capable adapter), ``learned`` (top-1 by predicted
 utility; 5 % Thompson shadow logged), ``pinned`` (the caller's solver),
-``single_best`` (fixed solver chosen on training data), ``cheapest`` (SA).
+``single_best`` (fixed solver chosen on training data), ``cheapest`` (SA), ``fast``
+(safety net only). Continuous problems use one convex backend unless racing.
 Every request also runs a classical safety net; the answer is the best
 *certified* candidate. Circuit breakers stop calling adapters that keep failing;
 budget guards reject paid jobs that would exceed the allowance.
@@ -129,6 +130,7 @@ class Router:
         self.budget = budget or BudgetGuard()
         self.rng = np.random.default_rng(seed)
         self.shadow_log: list[dict[str, Any]] = []
+        self.injected_failures: set[str] = set()  # alert drills only (pfo.monitoring.drills)
 
     # ------------------------------------------------------------------ selection
     def capable(self, ctx: Context) -> list[str]:
@@ -143,8 +145,13 @@ class Router:
             if solver not in cap:
                 raise ValueError(f"solver {solver!r} cannot solve this problem (capable: {cap})")
             return [solver], [], None
-        if not ctx.problem.discrete:  # continuous: race the convex backends (milliseconds each)
-            return cap, [], None
+        if policy == "fast":  # the safety net alone (Phase 5: as good as any solver at these sizes)
+            return [], [], None
+        if not ctx.problem.discrete:  # continuous: one convex backend, or all of them when racing
+            if policy == "race":
+                return cap, [], None
+            pref: list[str] = [n for n in ("clarabel_qp", "cvx_clarabel", "cvx_osqp", "cvx_scs") if n in cap]
+            return (pref or cap)[:1], [], None
         if policy == "race":
             fit = [n for n in cap if self.adapters[n].estimate(ctx).seconds <= budget_s]
             return fit or cap[:1], [], None
@@ -172,6 +179,8 @@ class Router:
         a = self.adapters[name]
         cand = Candidate(name, "failed", seed=seed)
         try:
+            if name in self.injected_failures:
+                raise RuntimeError("injected failure (alert drill)")
             raw: RawSolve = a.solve(ctx, seed, time_limit_s)
         except Exception as e:  # a failing adapter is an outcome, never a crash
             self.breaker.record(name, False)
@@ -250,7 +259,8 @@ class Router:
         t0 = time.perf_counter()
         policy = policy or ("pinned" if solver else problem.sla.mode)
         ctx = Context.build(problem)
-        feats = instance_features(ctx.compiled) if ctx.compiled is not None else None
+        feats = (instance_features(ctx.compiled) if ctx.compiled is not None and policy in ("learned", "learned_top2")
+                 else None)
         chosen, decision, shadow = self.choose(ctx, policy, solver, feats)
         if shadow is not None:
             self.shadow_log.append({"problem": problem.name, "chosen": chosen, **shadow})
@@ -279,7 +289,9 @@ class Router:
             problem=problem.name, policy=policy, chosen_solver=win.solver if win else None,
             feasible=win is not None, objective=win.objective if win else float("inf"),
             weights=list(win.weights or []) if win else [], gap_to_bound=gap_b,
-            fallback_used=bool(win is not None and win.solver == "safety_net"), candidates=cands,
+            # the safety net answering counts as a fallback unless it was asked for (mode "fast"); with every
+            # adapter's breaker open the router has no candidate left, which is a fallback too
+            fallback_used=bool(win is not None and win.solver == "safety_net" and policy != "fast"), candidates=cands,
             decision=decision, shadow=shadow,
             timings_ms={"compile": ctx.compile_ms, "select": (t_choose - t0) * 1e3 - ctx.compile_ms,
                         "total": (time.perf_counter() - t0) * 1e3},

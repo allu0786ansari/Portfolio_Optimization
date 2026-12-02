@@ -19,13 +19,13 @@ load_dotenv()
 
 RESULTS_PATH = Path("backtesting/backtest_results.json")
 API_BASE_URL = os.getenv("API_URL", "http://localhost:8000")
-API_KEY = os.getenv("API_KEY", "portfolio-secret-key-change-in-production")
+API_KEY = os.getenv("API_KEY", "")  # no default secret: the API answers 401/503 without one
 
 
 V1_WARNING = (
     "These are v1-format backtest results. A Phase 0 audit found look-ahead bias and overlapping "
     "test windows in v1, so v1 numbers are NOT valid. The corrected baseline is in "
-    "reports/phase0/real/report.md (run `tasks.ps1 phase0-baseline`). The dashboard is rebuilt in Phase 6."
+    "reports/phase0/real/report.md. The v2 pages (Quantum Lab, Router Decisions, Operations) read the v2 artifacts."
 )
 
 
@@ -91,20 +91,54 @@ def get_metrics_df(results: dict) -> pd.DataFrame:
 
 
 def call_predict_api(tickers: list[str]) -> dict | None:
-    """Call the FastAPI /predict endpoint and return result dict."""
+    """Kept for the v1 page layout: asks API v2 for the champion allocation of the US universe."""
+    res = call_allocate_api("B")
+    if res is None or "error" in res:
+        return res
+    w = res["weights"]
+    return {"weights": {t: w.get(t, 0.0) for t in tickers} if tickers else w, "model": res["model"],
+            "as_of": res["as_of"]}
+
+
+def _api_headers() -> dict[str, str]:
+    return {"X-API-Key": API_KEY}
+
+
+def call_allocate_api(universe: str = "B", model: str = "champion", as_of: str | None = None) -> dict | None:
+    """POST /v2/allocate -> certified weights of a registered strategy."""
     try:
         import httpx
-        r = httpx.post(
-            f"{API_BASE_URL}/predict",
-            json={"tickers": tickers},
-            headers={"X-API-Key": API_KEY},
-            timeout=10.0,
-        )
+
+        body = {"universe": universe, "model": model, **({"as_of": as_of} if as_of else {})}
+        r = httpx.post(f"{API_BASE_URL}/v2/allocate", json=body, headers=_api_headers(), timeout=30.0)
         if r.status_code == 200:
-            return r.json()
-        return {"error": f"API error {r.status_code}: {r.text}"}
+            return r.json()["result"]
+        return {"error": f"API error {r.status_code}: {r.text[:300]}"}
     except Exception as e:
         return {"error": f"Could not reach API: {e}"}
+
+
+def api_get(path: str) -> dict | None:
+    try:
+        import httpx
+
+        r = httpx.get(f"{API_BASE_URL}{path}", headers=_api_headers(), timeout=10.0)
+        return r.json() if r.status_code == 200 else {"error": f"API error {r.status_code}"}
+    except Exception as e:
+        return {"error": f"Could not reach API: {e}"}
+
+
+ARTIFACTS = Path(__file__).resolve().parent.parent / "runlog"
+
+
+def load_artifact_json(rel: str) -> dict | None:
+    p = ARTIFACTS / rel
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def load_artifact_csv(rel: str) -> pd.DataFrame | None:
+    p = ARTIFACTS / rel
+    return pd.read_csv(p) if p.exists() else None
 
 
 def get_rolling_sharpe_df(results: dict) -> pd.DataFrame:

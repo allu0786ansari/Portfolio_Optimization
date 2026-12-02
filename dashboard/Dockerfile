@@ -24,6 +24,7 @@ COPY models/__init__.py models/
 COPY models/classical/ models/classical/
 COPY backtesting/ backtesting/
 COPY .streamlit/ .streamlit/
+COPY runlog/ runlog/
 RUN mkdir -p data/raw data/processed && chown -R appuser:appuser /app
 USER appuser
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \

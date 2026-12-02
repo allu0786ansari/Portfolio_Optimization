@@ -25,17 +25,16 @@ st.set_page_config(
 st.sidebar.title("📈 Portfolio Optimizer")
 st.sidebar.markdown("---")
 st.sidebar.markdown("""
-**AI-Powered Portfolio Allocation**
+**Portfolio optimisation platform (v2)**
 
-Trained with Reinforcement Learning (PPO/SAC) on Nifty50 + S&P500.
-Walk-forward backtested over 5 years.
+Point-in-time data, CPCV-validated strategies, a quantum benchmark and a certified Solver Router.
 
 ---
 **Stack**
-- RL Agent: Stable-Baselines3 (PPO)
-- Tracking: MLflow
-- API: FastAPI
-- Backtest: Walk-forward (11 windows)
+- API v2 (FastAPI) + job workers
+- Solver Router: SCIP, SA/Tabu/SB, QAOA sims, convex
+- Monitoring: Prometheus / Grafana, drift monitors
+- Paper trading + promotion workflow
 """)
 st.sidebar.markdown("---")
 st.sidebar.caption("Navigate using the pages above ↑")
@@ -52,16 +51,17 @@ An end-to-end AI engineering project demonstrating:
 
 ---
 **Navigate using the sidebar** to explore:
-- 📊 **Performance** — equity curves, Sharpe, drawdown, rolling metrics
-- 🥧 **Allocation** — live portfolio weights from the API
-- ⚖️ **Comparison** — RL vs Markowitz vs Equal-Weight
-- 🔵 **Frontier** — Markowitz efficient frontier visualisation
+- 📊 **Performance**, ⚖️ **Comparison**, 🔵 **Frontier** — v1 pages (kept for reference; see the warning on each)
+- 🥧 **Allocation** — certified weights of the champion strategy from API v2 (`/v2/allocate`)
+- 🧪 **Quantum Lab** — the pre-registered quantum benchmark (Phase 4)
+- 🧭 **Router Decisions** — router evaluation and live decisions (Phase 5)
+- 🛠️ **Operations** — paper trading, drift, alerts, registry and promotion audit (Phase 6)
 """)
 
 col1, col2, col3 = st.columns(3)
 with col1:
-    st.metric("Assets", "40", "Nifty50 + S&P500")
+    st.metric("Universes", "3", "India, US, global")
 with col2:
-    st.metric("Backtest Period", "5 Years", "11 walk-forward windows")
+    st.metric("Data", "2010 -> today", "holdout locked from 2025-12-01")
 with col3:
-    st.metric("Strategy", "RL-PPO", "Champion model")
+    st.metric("Champion", "1/N", "nothing beat it after DSR / SPA (Phase 3)")

@@ -1,0 +1,111 @@
+name: Phase 6 - production stack (load test, alert drills, paper trading)
+
+# Fresh download + curation (India A, US B), leakage + Phase 6 tests, promtool rule tests, then the
+# Phase 6 report on real data: champion / challenger gate, paper-trading replay with drift monitors
+# and the promotion workflow, the promotion drill, every alert drill, and the API v2 load test.
+# The daily pipeline runs once against the fresh data (monitor snapshot). Outputs are committed to
+# runlog/phase6/artifacts/real/.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First date to download"
+        default: "2010-01-01"
+  push:
+    branches: [phase6]
+    paths:
+      - ".github/workflows/phase6-real-data.yml"
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: phase6-real-data-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.32"
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+  START: ${{ github.event.inputs.start || '2010-01-01' }}
+
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install locked deps (CPU torch, SCIP, solvers, FastAPI, Streamlit)
+        run: |
+          bash scripts/install_deps.sh "dev rl ml serving data quantum dashboard"
+          uv pip install --system --no-deps -e .
+          mkdir -p reports/phase6
+      - name: 1. Fresh download + curation (A, B)
+        run: |
+          pfo-download --universe both --start "$START" 2>&1 | tee reports/phase6/download_log.txt
+          pfo-curate --universe A 2>&1 | tee reports/phase6/curate_log.txt
+          pfo-curate --universe B 2>&1 | tee -a reports/phase6/curate_log.txt
+      - name: 2. Leakage gates + Phase 6 tests + alert-rule unit tests
+        env:
+          API_KEY: ci-test-key
+        run: |
+          pytest tests/leakage -m leakage -q | tee reports/phase6/pytest_leakage.txt
+          pytest tests/unit/test_phase6_ops.py tests/unit/test_phase6_dashboard.py -q | tee reports/phase6/pytest_phase6.txt
+          docker run --rm -v "$PWD":/w -w /w --entrypoint promtool prom/prometheus:v2.53.0 test rules tests/alerts/rules_test.yml \
+            | tee reports/phase6/promtool.txt
+      - name: 3. Phase 6 report (gate, paper replay, promotion drill, alert drills, load test)
+        run: pfo-phase6 --source curated --out reports/phase6/real 2>&1 | tee reports/phase6/phase6_log.txt
+      - name: 4. Daily pipeline once on the fresh data (no refresh; monitor snapshot)
+        env:
+          PFO_REGISTRY: reports/phase6/real/registry_B
+          PFO_MONITOR_SNAPSHOT: reports/phase6/real/monitor_snapshot.json
+          PFO_PAPER_DIR: reports/phase6/real/forward_paper
+        run: pfo-pipeline daily --no-refresh 2>&1 | tee reports/phase6/pipeline_daily_log.txt
+      - name: Job summary
+        if: always()
+        run: |
+          { echo "## Phase 6 production stack"; echo; cat reports/phase6/real/report.md 2>/dev/null || echo "report did not finish"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: 5. Commit outputs to runlog/phase6/artifacts/real
+        if: success()
+        run: |
+          DEST=runlog/phase6/artifacts/real
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          cp reports/phase6/real/report.md reports/phase6/real/summary.json reports/phase6/real/*.csv \
+             reports/phase6/real/loadtest.json reports/phase6/real/monitor_snapshot.json "$DEST"/
+          cp reports/phase6/real/paper_ledger_*.sqlite "$DEST"/
+          for r in reports/phase6/real/registry_*; do
+            n=$(basename "$r"); mkdir -p "$DEST/$n"; cp "$r"/registry.json "$r"/audit.jsonl "$DEST/$n"/
+          done
+          cp data/raw/_manifest.json "$DEST"/data_manifest.json
+          cp config/operations.json "$DEST"/operations.json
+          for f in pytest_leakage pytest_phase6 promtool download_log curate_log phase6_log pipeline_daily_log; do
+            sed 's/\x1b\[[0-9;]*m//g' reports/phase6/$f.txt > "$DEST/$f.txt" 2>/dev/null || true
+          done
+          echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$DEST"/RUN_INFO.txt
+          echo "commit: ${{ github.sha }}" >> "$DEST"/RUN_INFO.txt
+          echo "runner: $(nproc) vCPU, $(free -g | awk '/Mem:/{print $2}') GB" >> "$DEST"/RUN_INFO.txt
+          echo "finished_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$DEST"/RUN_INFO.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          git commit -m "phase6: production-stack outputs (workflow run ${{ github.run_id }})" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: 6. Exit gate - load test meets SLOs; alert drills pass
+        run: python -c "import json,sys; g=json.load(open('reports/phase6/real/summary.json'))['gate']; print(g); sys.exit(0 if g['passed'] else 1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase6-real-reports
+          path: reports/phase6/

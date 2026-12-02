@@ -82,3 +82,6 @@ mlflow-data/
 models/rl_agent/saved_models/*.zip
 models/rl_agent/saved_models/*.spec.json
 
+
+# Phase 6 runtime state (job database, registry, monitor snapshot, forward paper ledgers)
+/artifacts/

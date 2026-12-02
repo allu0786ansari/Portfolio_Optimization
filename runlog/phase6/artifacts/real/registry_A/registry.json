@@ -1,0 +1,130 @@
+{
+  "aliases": {
+    "champion": "equal_weight@v1"
+  },
+  "models": {
+    "equal_weight@v1": {
+      "created": 1796223449.1397455,
+      "evidence": {
+        "sharpe": 0.8077924354557281
+      },
+      "name": "equal_weight",
+      "spec": {
+        "strategy": "equal_weight"
+      },
+      "status": "registered"
+    },
+    "hrp@v1": {
+      "created": 1796223449.148203,
+      "evidence": {
+        "gate": {
+          "dsr": 0.9985194163739918,
+          "p_raw": 0.03298350824587706,
+          "p_value": 0.13993003498250875,
+          "passed": false,
+          "reasons": [
+            "paired p (Holm) 0.140 >= 0.05"
+          ],
+          "sharpe_challenger": 1.0251697211442041,
+          "sharpe_champion": 0.8547448023855178,
+          "uplift": 0.19938690271417317
+        }
+      },
+      "name": "hrp",
+      "spec": {
+        "strategy": "hrp"
+      },
+      "status": "archived"
+    },
+    "inverse_vol@v1": {
+      "created": 1796223449.1410105,
+      "evidence": {
+        "gate": {
+          "dsr": 0.9956835513085024,
+          "p_raw": 0.053973013493253376,
+          "p_value": 0.13993003498250875,
+          "passed": false,
+          "reasons": [
+            "paired p (Holm) 0.140 >= 0.05"
+          ],
+          "sharpe_challenger": 0.9222361509104707,
+          "sharpe_champion": 0.8547448023855178,
+          "uplift": 0.07896081770440772
+        }
+      },
+      "name": "inverse_vol",
+      "spec": {
+        "strategy": "inverse_vol"
+      },
+      "status": "archived"
+    },
+    "mean_variance@v1": {
+      "created": 1796223449.1487389,
+      "evidence": {
+        "gate": {
+          "dsr": 0.9991522939375855,
+          "p_raw": 0.111944027986007,
+          "p_value": 0.13993003498250875,
+          "passed": false,
+          "reasons": [
+            "paired p (Holm) 0.140 >= 0.05"
+          ],
+          "sharpe_challenger": 1.0714551512331083,
+          "sharpe_champion": 0.8547448023855178,
+          "uplift": 0.2535380715305561
+        }
+      },
+      "name": "mean_variance",
+      "spec": {
+        "gamma": 5.0,
+        "strategy": "mean_variance"
+      },
+      "status": "archived"
+    },
+    "min_var@v1": {
+      "created": 1796223449.140568,
+      "evidence": {
+        "gate": {
+          "dsr": 0.9998001590894771,
+          "p_raw": 0.02798600699650175,
+          "p_value": 0.13993003498250875,
+          "passed": false,
+          "reasons": [
+            "paired p (Holm) 0.140 >= 0.05"
+          ],
+          "sharpe_challenger": 1.1863562020222058,
+          "sharpe_champion": 0.8547448023855178,
+          "uplift": 0.387965388863658
+        }
+      },
+      "name": "min_var",
+      "spec": {
+        "max_weight": 0.2,
+        "strategy": "min_var"
+      },
+      "status": "archived"
+    },
+    "risk_parity@v1": {
+      "created": 1796223449.1477244,
+      "evidence": {
+        "gate": {
+          "dsr": 0.9969873994129036,
+          "p_raw": 0.031484257871064465,
+          "p_value": 0.13993003498250875,
+          "passed": false,
+          "reasons": [
+            "paired p (Holm) 0.140 >= 0.05"
+          ],
+          "sharpe_challenger": 0.9588708941511331,
+          "sharpe_champion": 0.8547448023855178,
+          "uplift": 0.12182126346367778
+        }
+      },
+      "name": "risk_parity",
+      "spec": {
+        "strategy": "risk_parity"
+      },
+      "status": "archived"
+    }
+  }
+}

@@ -29,17 +29,44 @@ services:
     ports:
       - "8000:8000"
     env_file:
-      - .env
+      - .env                     # PFO_API_KEYS (sha256 digests) or API_KEY; provider tokens (optional)
     environment:
       - MLFLOW_TRACKING_URI=http://mlflow:5000
-      - MLFLOW_DISABLE_AGENT_HINT=1
     volumes:
-      - ./data/raw:/app/data/raw
-      - ./data/processed:/app/data/processed
-      - ./models/rl_agent/saved_models:/app/models/rl_agent/saved_models
+      - pfo_state:/var/lib/pfo   # job database, registry, monitor snapshot, paper ledgers
+      - ./data:/app/data:ro      # curated data ("risk cache") for /v2/allocate
     depends_on:
       mlflow:
         condition: service_healthy
+    restart: unless-stopped
+
+  worker:                        # never inside the API process (ADR-03)
+    build:
+      context: .
+      dockerfile: serving/Dockerfile
+    container_name: portfolio-worker
+    command: ["pfo-worker", "--pool", "cpu"]
+    env_file:
+      - .env
+    volumes:
+      - pfo_state:/var/lib/pfo
+      - ./data:/app/data         # the daily pipeline refreshes data/raw and data/curated
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  quantum-worker:                # hardware and long gate-model jobs (needs QISKIT_IBM_TOKEN / DWAVE_API_TOKEN to do anything)
+    build:
+      context: .
+      dockerfile: serving/Dockerfile
+    container_name: portfolio-quantum-worker
+    command: ["pfo-worker", "--pool", "quantum"]
+    env_file:
+      - .env
+    volumes:
+      - pfo_state:/var/lib/pfo
+    depends_on:
+      - api
     restart: unless-stopped
 
   dashboard:
@@ -56,6 +83,7 @@ services:
     volumes:
       - ./data/raw:/app/data/raw:ro
       - ./data/processed:/app/data/processed:ro
+      - ./runlog:/app/runlog:ro   # v2 artifacts for the Quantum Lab / Router / Operations pages
     depends_on:
       - api
     restart: unless-stopped
@@ -67,6 +95,7 @@ services:
       - "9090:9090"
     volumes:
       - ./mlops/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./mlops/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus_data:/prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -86,11 +115,13 @@ services:
       - GF_USERS_ALLOW_SIGN_UP=false
     volumes:
       - grafana_data:/var/lib/grafana
+      - ./mlops/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./mlops/monitoring/grafana_dashboard.json:/var/lib/grafana/dashboards/pfo.json:ro
     depends_on:
       - prometheus
     restart: unless-stopped
 
-  # ── Airflow — lightweight orchestrator (calls the API's /retrain/* endpoints) ──
+  # ── Airflow — orchestrator only: DAG tasks enqueue /v2/pipeline/* jobs on the API ──
   airflow-init:
     build:
       context: .
@@ -110,8 +141,8 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET_KEY:?set AIRFLOW_WEBSERVER_SECRET_KEY in .env}
       AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?set AIRFLOW_ADMIN_PASSWORD in .env}
-      TRAINING_SERVICE_URL: http://api:8000
-      TRAINING_SERVICE_API_KEY: ${TRAINING_SERVICE_API_KEY:?set TRAINING_SERVICE_API_KEY in .env}
+      PFO_API_URL: http://api:8000
+      PFO_API_KEY: ${PFO_AIRFLOW_API_KEY:?set PFO_AIRFLOW_API_KEY in .env (its sha256 must be in PFO_API_KEYS)}
     volumes:
       - airflow_db:/opt/airflow
       - ./mlops/airflow/dags:/opt/airflow/dags
@@ -160,6 +191,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  pfo_state:
   mlflow_data:
   prometheus_data:
   grafana_data:

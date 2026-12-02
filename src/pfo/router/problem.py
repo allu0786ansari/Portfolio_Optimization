@@ -25,7 +25,7 @@ SCHEMA_VERSION = "pfo.problem/1"
 class SLA(BaseModel):
     time_budget_ms: int = Field(default=30_000, gt=0)
     max_cost_usd: float = Field(default=0.0, ge=0)
-    mode: Literal["learned", "race", "pinned", "single_best", "cheapest"] = "learned"
+    mode: Literal["learned", "race", "pinned", "single_best", "cheapest", "fast"] = "learned"
     polish: bool = True
 
 

@@ -1,0 +1,619 @@
+{
+  "generated_utc": "2026-12-02T15:02:31+00:00",
+  "ops_sha256": "2babb760a8215a1862e20ae17a266b76e7cc74078731e7fe62870670957564d3",
+  "holdout_start": "2025-12-01",
+  "slo": {
+    "classical_optimize_p50_ms": 60,
+    "classical_optimize_p99_ms": 250,
+    "job_status_p99_ms": 50,
+    "availability_monthly": 0.995,
+    "error_rate_max": 0.0,
+    "load_test": {
+      "duration_s": 60,
+      "target_rps": 40,
+      "max_in_flight": 64,
+      "arrivals": "open loop, Poisson at target_rps (latency is measured at a fixed offered load, not at saturation)",
+      "mix": {
+        "optimize_mv_continuous": 0.5,
+        "optimize_discrete_fast": 0.3,
+        "job_status": 0.2
+      },
+      "mv_sizes": [
+        20,
+        50,
+        100
+      ],
+      "discrete_sizes": {
+        "P1": [
+          10,
+          30
+        ],
+        "P2": [
+          6,
+          20
+        ]
+      },
+      "warmup_s": 5
+    }
+  },
+  "config": {
+    "source": "curated",
+    "universes": [
+      "A",
+      "B"
+    ],
+    "quick": false
+  },
+  "gate": {
+    "passed": true,
+    "checks": [
+      "load test meets SLOs (classical p50 12 ms, p99 71 ms; job status p99 12 ms; errors 0.00%)",
+      "8/8 drills pass",
+      "paper replay before holdout"
+    ]
+  },
+  "load_test": {
+    "duration_s": 60,
+    "warmup_s": 5,
+    "target_rps": 40,
+    "codes": {
+      "200": 2586
+    },
+    "by_kind": {
+      "optimize_mv_continuous": {
+        "n": 1216,
+        "errors": 0,
+        "p50_ms": 15.205311500039898,
+        "p95_ms": 54.26781950001214,
+        "p99_ms": 76.55967150005247,
+        "max_ms": 126.71445299997686,
+        "rps": 20.266666666666666
+      },
+      "optimize_discrete_fast": {
+        "n": 710,
+        "errors": 0,
+        "p50_ms": 8.408135000024686,
+        "p95_ms": 25.00416755004834,
+        "p99_ms": 35.41069122995044,
+        "max_ms": 285.84151999996266,
+        "rps": 11.833333333333334
+      },
+      "job_status": {
+        "n": 471,
+        "errors": 0,
+        "p50_ms": 2.4075320000065403,
+        "p95_ms": 7.863525499942625,
+        "p99_ms": 11.747227299929373,
+        "max_ms": 15.717844999926456,
+        "rps": 7.85
+      }
+    },
+    "classical_optimize": {
+      "n": 1926,
+      "p50_ms": 12.037757499967938,
+      "p99_ms": 70.92186025005276
+    },
+    "checks": {
+      "classical_p50": true,
+      "classical_p99": true,
+      "job_status_p99": true,
+      "errors": true
+    },
+    "throughput_rps": 39.95,
+    "error_rate": 0.0,
+    "passed": true,
+    "target": "http://127.0.0.1:55755",
+    "server_workers": 4
+  },
+  "drills": [
+    {
+      "alert": "ServiceLatencyHigh",
+      "baseline_silent": true,
+      "fired": true,
+      "resolved": true,
+      "passed": true,
+      "detail": {
+        "firing_minutes": {
+          "baseline": 0,
+          "fault": 5,
+          "recovery": 0
+        },
+        "fault": {
+          "latency_ms": 400
+        },
+        "optimize_p99_ms_baseline_max": 134.99999999999994,
+        "optimize_p99_ms_fault_median": 497.5
+      }
+    },
+    {
+      "alert": "ServiceErrorRateHigh",
+      "baseline_silent": true,
+      "fired": true,
+      "resolved": true,
+      "passed": true,
+      "detail": {
+        "firing_minutes": {
+          "baseline": 0,
+          "fault": 9,
+          "recovery": 0
+        },
+        "fault": {
+          "error_rate": 0.1
+        },
+        "error_rate_baseline_max": 0.0,
+        "error_rate_fault_median": 0.0967741935483871
+      }
+    },
+    {
+      "alert": "SolverFallbackHigh",
+      "baseline_silent": true,
+      "fired": true,
+      "resolved": true,
+      "passed": true,
+      "detail": {
+        "firing_minutes": {
+          "baseline": 0,
+          "fault": 15,
+          "recovery": 1
+        },
+        "fault": {
+          "fail_solvers": [
+            "clarabel_qp",
+            "cvx_clarabel",
+            "cvx_osqp",
+            "cvx_scs"
+          ]
+        },
+        "fallback_rate_baseline_max": 0.0,
+        "fallback_rate_fault_median": 0.5
+      }
+    },
+    {
+      "alert": "BudgetHigh",
+      "baseline_silent": true,
+      "fired": true,
+      "resolved": true,
+      "passed": true,
+      "detail": {
+        "firing_minutes": {
+          "baseline": 0,
+          "fault": 2,
+          "recovery": 0
+        },
+        "spend_at_fault_end": 0.9,
+        "guard_blocks_over_allowance": true
+      }
+    },
+    {
+      "alert": "DataDrift",
+      "baseline_silent": true,
+      "fired": true,
+      "resolved": true,
+      "passed": true,
+      "detail": {
+        "firing_minutes": {
+          "baseline": 0,
+          "fault": 4,
+          "recovery": 0
+        },
+        "baseline_max_features_over": 0,
+        "fault_features_over": 4,
+        "replay_features_over": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "alert": "PredictionDrift",
+      "baseline_silent": true,
+      "fired": true,
+      "resolved": true,
+      "passed": true,
+      "detail": {
+        "firing_minutes": {
+          "baseline": 0,
+          "fault": 3,
+          "recovery": 0
+        },
+        "baseline_ic_21d": [
+          0.179,
+          0.1648,
+          0.1643,
+          0.1577,
+          0.1539,
+          0.1906
+        ],
+        "fault_ic_21d": [
+          -0.179,
+          -0.1648,
+          -0.1643,
+          -0.1577
+        ]
+      }
+    },
+    {
+      "alert": "PerformanceDrift",
+      "baseline_silent": true,
+      "fired": true,
+      "resolved": true,
+      "passed": true,
+      "detail": {
+        "firing_minutes": {
+          "baseline": 0,
+          "fault": 6,
+          "recovery": 0
+        },
+        "floor": -1.5489808458361196,
+        "fault_min_sharpe": -6.244204955379275,
+        "paper_replay_sharpe_63d_min": -2.8539626810951177,
+        "paper_replay_days_below_floor": 10
+      }
+    }
+  ],
+  "promotion_drill": {
+    "promote": {
+      "final_aliases": {
+        "champion": "inverse_vol@v1"
+      },
+      "final_status": "champion",
+      "audit_chain_valid": true,
+      "audit_events": 12,
+      "canary_accounts": [
+        "acct-0"
+      ],
+      "transitions": [
+        [
+          {
+            "model": "inverse_vol@v1",
+            "to": "canary"
+          }
+        ],
+        [
+          {
+            "model": "inverse_vol@v1",
+            "to": "champion",
+            "previous": "equal_weight@v1"
+          }
+        ]
+      ],
+      "steps": [
+        {
+          "event": "alias",
+          "alias": "champion",
+          "new": "equal_weight@v1",
+          "old": null
+        },
+        {
+          "event": "status:shadow"
+        },
+        {
+          "event": "alias",
+          "alias": "shadow",
+          "new": "inverse_vol@v1",
+          "old": null,
+          "reason": "passed statistical gate"
+        },
+        {
+          "event": "alias",
+          "alias": "shadow",
+          "new": null,
+          "old": "inverse_vol@v1",
+          "reason": "shadow complete"
+        },
+        {
+          "event": "alias",
+          "alias": "canary",
+          "new": "inverse_vol@v1",
+          "old": null,
+          "reason": "start canary"
+        },
+        {
+          "event": "status:canary"
+        },
+        {
+          "event": "alias",
+          "alias": "champion",
+          "new": "inverse_vol@v1",
+          "old": "equal_weight@v1",
+          "reason": "canary passed"
+        },
+        {
+          "event": "alias",
+          "alias": "canary",
+          "new": null,
+          "old": "inverse_vol@v1",
+          "reason": "promoted"
+        },
+        {
+          "event": "status:champion"
+        }
+      ]
+    },
+    "rollback": {
+      "final_aliases": {
+        "champion": "equal_weight@v1"
+      },
+      "final_status": "rolled_back",
+      "audit_chain_valid": true,
+      "audit_events": 10,
+      "canary_accounts": [
+        "acct-0"
+      ],
+      "transitions": [
+        [
+          {
+            "model": "inverse_vol@v1",
+            "to": "canary"
+          }
+        ],
+        [
+          {
+            "model": "inverse_vol@v1",
+            "to": "rolled_back",
+            "alerts": [
+              "PerformanceDrift"
+            ]
+          }
+        ]
+      ],
+      "steps": [
+        {
+          "event": "alias",
+          "alias": "champion",
+          "new": "equal_weight@v1",
+          "old": null
+        },
+        {
+          "event": "status:shadow"
+        },
+        {
+          "event": "alias",
+          "alias": "shadow",
+          "new": "inverse_vol@v1",
+          "old": null,
+          "reason": "passed statistical gate"
+        },
+        {
+          "event": "alias",
+          "alias": "shadow",
+          "new": null,
+          "old": "inverse_vol@v1",
+          "reason": "shadow complete"
+        },
+        {
+          "event": "alias",
+          "alias": "canary",
+          "new": "inverse_vol@v1",
+          "old": null,
+          "reason": "start canary"
+        },
+        {
+          "event": "status:canary"
+        },
+        {
+          "event": "alias",
+          "alias": "canary",
+          "new": null,
+          "old": "inverse_vol@v1",
+          "reason": "rollback on alert ['PerformanceDrift']"
+        },
+        {
+          "event": "status:rolled_back",
+          "alerts": [
+            "PerformanceDrift"
+          ]
+        }
+      ]
+    },
+    "passed": true
+  },
+  "gates": {
+    "A": {
+      "min_var": {
+        "passed": false,
+        "dsr": 0.9998001590894771,
+        "p_value": 0.13993003498250875,
+        "uplift": 0.387965388863658,
+        "sharpe_challenger": 1.1863562020222058,
+        "sharpe_champion": 0.8547448023855178,
+        "reasons": [
+          "paired p (Holm) 0.140 >= 0.05"
+        ],
+        "p_raw": 0.02798600699650175,
+        "decision": "archived"
+      },
+      "inverse_vol": {
+        "passed": false,
+        "dsr": 0.9956835513085024,
+        "p_value": 0.13993003498250875,
+        "uplift": 0.07896081770440772,
+        "sharpe_challenger": 0.9222361509104707,
+        "sharpe_champion": 0.8547448023855178,
+        "reasons": [
+          "paired p (Holm) 0.140 >= 0.05"
+        ],
+        "p_raw": 0.053973013493253376,
+        "decision": "archived"
+      },
+      "risk_parity": {
+        "passed": false,
+        "dsr": 0.9969873994129036,
+        "p_value": 0.13993003498250875,
+        "uplift": 0.12182126346367778,
+        "sharpe_challenger": 0.9588708941511331,
+        "sharpe_champion": 0.8547448023855178,
+        "reasons": [
+          "paired p (Holm) 0.140 >= 0.05"
+        ],
+        "p_raw": 0.031484257871064465,
+        "decision": "archived"
+      },
+      "hrp": {
+        "passed": false,
+        "dsr": 0.9985194163739918,
+        "p_value": 0.13993003498250875,
+        "uplift": 0.19938690271417317,
+        "sharpe_challenger": 1.0251697211442041,
+        "sharpe_champion": 0.8547448023855178,
+        "reasons": [
+          "paired p (Holm) 0.140 >= 0.05"
+        ],
+        "p_raw": 0.03298350824587706,
+        "decision": "archived"
+      },
+      "mean_variance": {
+        "passed": false,
+        "dsr": 0.9991522939375855,
+        "p_value": 0.13993003498250875,
+        "uplift": 0.2535380715305561,
+        "sharpe_challenger": 1.0714551512331083,
+        "sharpe_champion": 0.8547448023855178,
+        "reasons": [
+          "paired p (Holm) 0.140 >= 0.05"
+        ],
+        "p_raw": 0.111944027986007,
+        "decision": "archived"
+      }
+    },
+    "B": {
+      "min_var": {
+        "passed": false,
+        "dsr": 0.9917852793976001,
+        "p_value": 1.0,
+        "uplift": -0.18670374563262906,
+        "sharpe_challenger": 0.8211661334912159,
+        "sharpe_champion": 1.0096765220318966,
+        "reasons": [
+          "Sharpe uplift -18.7% < 5%",
+          "paired p (Holm) 1.000 >= 0.05"
+        ],
+        "p_raw": 0.8580709645177411,
+        "decision": "archived"
+      },
+      "inverse_vol": {
+        "passed": false,
+        "dsr": 0.9977936800770736,
+        "p_value": 1.0,
+        "uplift": -0.052890463455975534,
+        "sharpe_challenger": 0.9562742628410122,
+        "sharpe_champion": 1.0096765220318966,
+        "reasons": [
+          "Sharpe uplift -5.3% < 5%",
+          "paired p (Holm) 1.000 >= 0.05"
+        ],
+        "p_raw": 0.9075462268865567,
+        "decision": "archived"
+      },
+      "risk_parity": {
+        "passed": false,
+        "dsr": 0.9985151676483184,
+        "p_value": 1.0,
+        "uplift": -0.015751905651129935,
+        "sharpe_challenger": 0.9937721927186892,
+        "sharpe_champion": 1.0096765220318966,
+        "reasons": [
+          "Sharpe uplift -1.6% < 5%",
+          "paired p (Holm) 1.000 >= 0.05"
+        ],
+        "p_raw": 0.6336831584207896,
+        "decision": "archived"
+      },
+      "hrp": {
+        "passed": false,
+        "dsr": 0.9971987023923122,
+        "p_value": 1.0,
+        "uplift": -0.07422616099203752,
+        "sharpe_challenger": 0.9347321099576766,
+        "sharpe_champion": 1.0096765220318966,
+        "reasons": [
+          "Sharpe uplift -7.4% < 5%",
+          "paired p (Holm) 1.000 >= 0.05"
+        ],
+        "p_raw": 0.8180909545227386,
+        "decision": "archived"
+      },
+      "mean_variance": {
+        "passed": false,
+        "dsr": 0.9792262100324328,
+        "p_value": 1.0,
+        "uplift": -0.2859141887954818,
+        "sharpe_challenger": 0.7209956782893036,
+        "sharpe_champion": 1.0096765220318966,
+        "reasons": [
+          "Sharpe uplift -28.6% < 5%",
+          "paired p (Holm) 1.000 >= 0.05"
+        ],
+        "p_raw": 0.9655172413793104,
+        "decision": "archived"
+      }
+    }
+  },
+  "paper": {
+    "A": {
+      "broker": "simulated",
+      "start": "2024-12-02",
+      "end": "2025-11-28",
+      "accounts": 4,
+      "rebalance": 21,
+      "champion": "equal_weight@v1",
+      "fills": 1508,
+      "costs": 0.00686799692824886,
+      "check": {
+        "days": 246,
+        "until_champion_change": false,
+        "paper_return": 0.08115176668425628,
+        "backtest_return": 0.09860531455285249,
+        "daily_corr": 0.9953324751861866,
+        "tracking_error_ann": 0.013783704120378378,
+        "paper_sharpe": 0.6320062011643971
+      },
+      "alerts_observed": "DataDrift, PerformanceDrift, PredictionDrift",
+      "audit_chain_valid": true,
+      "registry": {
+        "champion": "equal_weight@v1"
+      }
+    },
+    "B": {
+      "broker": "simulated",
+      "start": "2024-12-02",
+      "end": "2025-11-28",
+      "accounts": 4,
+      "rebalance": 21,
+      "champion": "equal_weight@v1",
+      "fills": 1508,
+      "costs": 0.00791778660729425,
+      "check": {
+        "days": 248,
+        "until_champion_change": false,
+        "paper_return": 0.1897868557139768,
+        "backtest_return": 0.18613988949796378,
+        "daily_corr": 0.9988996485243453,
+        "tracking_error_ann": 0.009995433342139941,
+        "paper_sharpe": 0.9455763429762557
+      },
+      "alerts_observed": "DataDrift, PerformanceDrift, PredictionDrift",
+      "audit_chain_valid": true,
+      "registry": {
+        "champion": "equal_weight@v1"
+      }
+    }
+  },
+  "rq5": [
+    "Continuous running: the paper trader ran 8 accounts through 2 universes day by day with the live code path; paper and backtest engines agree (daily correlation 0.995 or higher).",
+    "Monitored drift: data, prediction and performance drift were evaluated at every rebalance; observed in the replay: A: DataDrift, A: PerformanceDrift, A: PredictionDrift, B: DataDrift, B: PerformanceDrift, B: PredictionDrift; every alert fired under its fault in the drills and resolved after it.",
+    "Safe automated promotion: 10 of 10 challengers archived by the statistical gate (passed: none); in the replay, promoted to champion: none, rolled back: none. The drill promoted a forced challenger only after 2 shadow and 2 canary cycles and rolled another back automatically on an alert during its canary; all audit chains verify.",
+    "Answer: **yes, within this scope** - a staging stack on one machine with simulated brokers; live Alpaca paper trading and the forward run after the holdout window are the remaining evidence (Phase 7)."
+  ],
+  "runtime_seconds": 307.0
+}

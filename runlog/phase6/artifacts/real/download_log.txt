@@ -1,0 +1,168 @@
+2026-12-02 14:51:50.578 +00:00 | INFO     | pfo.data.download:download:153 - fresh download: removed 0 old files from data/raw
+2026-12-02 14:51:50.578 +00:00 | INFO     | pfo.data.download:download:171 - downloading 164 series 2010-01-01 -> 2026-12-03 (about 5-10 min; 'NOTE' lines are repaired or quarantined later by pfo-curate)
+2026-12-02 14:51:52.300 +00:00 | INFO     | pfo.data.download:download:192 - [  1/164]    RELIANCE.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:52.865 +00:00 | INFO     | pfo.data.download:download:192 - [  2/164]         TCS.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:53.417 +00:00 | INFO     | pfo.data.download:download:192 - [  3/164]    HDFCBANK.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:53.987 +00:00 | INFO     | pfo.data.download:download:192 - [  4/164]        INFY.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:54.564 +00:00 | INFO     | pfo.data.download:download:192 - [  5/164]   ICICIBANK.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:55.109 +00:00 | INFO     | pfo.data.download:download:192 - [  6/164]  HINDUNILVR.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:55.665 +00:00 | INFO     | pfo.data.download:download:192 - [  7/164]        SBIN.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:56.309 +00:00 | INFO     | pfo.data.download:download:192 - [  8/164]  BAJFINANCE.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:56.846 +00:00 | INFO     | pfo.data.download:download:192 - [  9/164]  BHARTIARTL.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:57.437 +00:00 | INFO     | pfo.data.download:download:192 - [ 10/164]   KOTAKBANK.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:58.093 +00:00 | INFO     | pfo.data.download:download:192 - [ 11/164]          LT.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:58.645 +00:00 | INFO     | pfo.data.download:download:192 - [ 12/164]    AXISBANK.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:51:59.188 +00:00 | INFO     | pfo.data.download:download:192 - [ 13/164]  ASIANPAINT.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:00.132 +00:00 | INFO     | pfo.data.download:download:192 - [ 14/164]      MARUTI.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:00.821 +00:00 | INFO     | pfo.data.download:download:192 - [ 15/164]       TITAN.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:01.577 +00:00 | INFO     | pfo.data.download:download:192 - [ 16/164]   NESTLEIND.NS:  4175 rows 2010-01-04 -> 2026-12-02  NOTE: daily move 76% on 2010-01-08 (bad tick or unadjusted split?)
+2026-12-02 14:52:02.231 +00:00 | INFO     | pfo.data.download:download:192 - [ 17/164]       WIPRO.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:02.808 +00:00 | INFO     | pfo.data.download:download:192 - [ 18/164]  ULTRACEMCO.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:03.383 +00:00 | INFO     | pfo.data.download:download:192 - [ 19/164]   POWERGRID.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:03.972 +00:00 | INFO     | pfo.data.download:download:192 - [ 20/164]        NTPC.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:04.560 +00:00 | INFO     | pfo.data.download:download:192 - [ 21/164]    ADANIENT.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:05.148 +00:00 | INFO     | pfo.data.download:download:192 - [ 22/164]  ADANIPORTS.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:05.729 +00:00 | INFO     | pfo.data.download:download:192 - [ 23/164]  APOLLOHOSP.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:06.290 +00:00 | INFO     | pfo.data.download:download:192 - [ 24/164]  BAJAJ-AUTO.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:06.877 +00:00 | INFO     | pfo.data.download:download:192 - [ 25/164]  BAJAJFINSV.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:07.613 +00:00 | INFO     | pfo.data.download:download:192 - [ 26/164]         BEL.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:08.247 +00:00 | INFO     | pfo.data.download:download:192 - [ 27/164]       CIPLA.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:08.803 +00:00 | INFO     | pfo.data.download:download:192 - [ 28/164]   COALINDIA.NS:  3964 rows 2010-11-04 -> 2026-12-02
+2026-12-02 14:52:09.396 +00:00 | INFO     | pfo.data.download:download:192 - [ 29/164]     DRREDDY.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:09.985 +00:00 | INFO     | pfo.data.download:download:192 - [ 30/164]   EICHERMOT.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:10.966 +00:00 | INFO     | pfo.data.download:download:192 - [ 31/164]      GRASIM.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:11.557 +00:00 | INFO     | pfo.data.download:download:192 - [ 32/164]     HCLTECH.NS:  4176 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:12.167 +00:00 | INFO     | pfo.data.download:download:192 - [ 33/164]    HDFCLIFE.NS:  2232 rows 2017-11-17 -> 2026-12-02
+2026-12-02 14:52:12.755 +00:00 | INFO     | pfo.data.download:download:192 - [ 34/164]    HINDALCO.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:13.409 +00:00 | INFO     | pfo.data.download:download:192 - [ 35/164]         ITC.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:13.960 +00:00 | INFO     | pfo.data.download:download:192 - [ 36/164]    JSWSTEEL.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:14.549 +00:00 | INFO     | pfo.data.download:download:192 - [ 37/164]         M&M.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:15.164 +00:00 | INFO     | pfo.data.download:download:192 - [ 38/164]        ONGC.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:15.668 +00:00 | INFO     | pfo.data.download:download:192 - [ 39/164]     SBILIFE.NS:  2264 rows 2017-10-03 -> 2026-12-02
+2026-12-02 14:52:16.313 +00:00 | INFO     | pfo.data.download:download:192 - [ 40/164]  SHRIRAMFIN.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:16.889 +00:00 | INFO     | pfo.data.download:download:192 - [ 41/164]   SUNPHARMA.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:17.493 +00:00 | INFO     | pfo.data.download:download:192 - [ 42/164]  TATACONSUM.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:18.077 +00:00 | INFO     | pfo.data.download:download:192 - [ 43/164]   TATASTEEL.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:18.641 +00:00 | INFO     | pfo.data.download:download:192 - [ 44/164]       TECHM.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:19.254 +00:00 | INFO     | pfo.data.download:download:192 - [ 45/164]       TRENT.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:19.742 +00:00 | INFO     | pfo.data.download:download:192 - [ 46/164]     ETERNAL.NS:  1325 rows 2021-07-23 -> 2026-12-02
+2026-12-02 14:52:20.197 +00:00 | INFO     | pfo.data.download:download:192 - [ 47/164]      JIOFIN.NS:   810 rows 2023-08-21 -> 2026-12-02
+2026-12-02 14:52:20.745 +00:00 | INFO     | pfo.data.download:download:192 - [ 48/164]      INDIGO.NS:  2730 rows 2015-11-10 -> 2026-12-02
+2026-12-02 14:52:21.236 +00:00 | INFO     | pfo.data.download:download:192 - [ 49/164]   MAXHEALTH.NS:  1554 rows 2020-08-21 -> 2026-12-02
+2026-12-02 14:52:21.793 +00:00 | INFO     | pfo.data.download:download:192 - [ 50/164]     YESBANK.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:22.465 +00:00 | INFO     | pfo.data.download:download:192 - [ 51/164]        ZEEL.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:23.104 +00:00 | INFO     | pfo.data.download:download:192 - [ 52/164]        BHEL.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:23.688 +00:00 | INFO     | pfo.data.download:download:192 - [ 53/164]        VEDL.NS:  4175 rows 2010-01-04 -> 2026-12-02  NOTE: daily move 65% on 2026-04-30 (bad tick or unadjusted split?)
+2026-12-02 14:52:24.309 +00:00 | INFO     | pfo.data.download:download:192 - [ 54/164]         IOC.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:24.904 +00:00 | INFO     | pfo.data.download:download:192 - [ 55/164]        GAIL.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:25.530 +00:00 | INFO     | pfo.data.download:download:192 - [ 56/164]        BPCL.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:26.072 +00:00 | INFO     | pfo.data.download:download:192 - [ 57/164]         UPL.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:26.669 +00:00 | INFO     | pfo.data.download:download:192 - [ 58/164]        IDEA.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:27.302 +00:00 | INFO     | pfo.data.download:download:192 - [ 59/164]         DLF.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:27.911 +00:00 | INFO     | pfo.data.download:download:192 - [ 60/164]  BANKBARODA.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:28.487 +00:00 | INFO     | pfo.data.download:download:192 - [ 61/164]         PNB.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:29.057 +00:00 | INFO     | pfo.data.download:download:192 - [ 62/164]  HEROMOTOCO.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:29.638 +00:00 | INFO     | pfo.data.download:download:192 - [ 63/164]    DIVISLAB.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:30.175 +00:00 | INFO     | pfo.data.download:download:192 - [ 64/164]   BRITANNIA.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:30.723 +00:00 | INFO     | pfo.data.download:download:192 - [ 65/164]    SHREECEM.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:31.260 +00:00 | INFO     | pfo.data.download:download:192 - [ 66/164]  INDUSINDBK.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:31.873 +00:00 | INFO     | pfo.data.download:download:192 - [ 67/164]   TATAPOWER.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:32.463 +00:00 | INFO     | pfo.data.download:download:192 - [ 68/164]   AMBUJACEM.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:33.174 +00:00 | INFO     | pfo.data.download:download:192 - [ 69/164]         ACC.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:33.934 +00:00 | INFO     | pfo.data.download:download:192 - [ 70/164]     SIEMENS.NS:  4174 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:34.510 +00:00 | INFO     | pfo.data.download:download:192 - [ 71/164]       LUPIN.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:35.101 +00:00 | INFO     | pfo.data.download:download:192 - [ 72/164]  AUROPHARMA.NS:  4174 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:35.788 +00:00 | INFO     | pfo.data.download:download:192 - [ 73/164]    BOSCHLTD.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:36.431 +00:00 | INFO     | pfo.data.download:download:192 - [ 74/164]  INDUSTOWER.NS:  3436 rows 2012-12-28 -> 2026-12-02
+2026-12-02 14:52:36.989 +00:00 | INFO     | pfo.data.download:download:192 - [ 75/164]         LTM.NS:  2560 rows 2016-07-21 -> 2026-12-02
+2026-12-02 14:52:37.635 +00:00 | INFO     | pfo.data.download:download:192 - [ 76/164]        TMPV.NS:  4175 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:38.080 +00:00 | INFO     | pfo.data.download:download:192 - [ 77/164]        TMCV.NS:   261 rows 2025-11-12 -> 2026-12-02
+2026-12-02 14:52:38.638 +00:00 | INFO     | pfo.data.download:download:192 - [ 78/164]          ^NSEI:  4154 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:39.142 +00:00 | INFO     | pfo.data.download:download:192 - [ 79/164]   NIFTYBEES.NS:  4173 rows 2010-01-04 -> 2026-12-02  NOTE: daily move 897% on 2019-12-23 (bad tick or unadjusted split?)
+2026-12-02 14:52:39.780 +00:00 | INFO     | pfo.data.download:download:192 - [ 80/164]           AAPL:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:40.371 +00:00 | INFO     | pfo.data.download:download:192 - [ 81/164]           MSFT:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:40.930 +00:00 | INFO     | pfo.data.download:download:192 - [ 82/164]           NVDA:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:41.461 +00:00 | INFO     | pfo.data.download:download:192 - [ 83/164]           AMZN:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:42.034 +00:00 | INFO     | pfo.data.download:download:192 - [ 84/164]          GOOGL:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:42.586 +00:00 | INFO     | pfo.data.download:download:192 - [ 85/164]           META:  3656 rows 2012-05-18 -> 2026-12-02
+2026-12-02 14:52:43.100 +00:00 | INFO     | pfo.data.download:download:192 - [ 86/164]          BRK-B:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:43.819 +00:00 | INFO     | pfo.data.download:download:192 - [ 87/164]            LLY:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:44.317 +00:00 | INFO     | pfo.data.download:download:192 - [ 88/164]           TSLA:  4133 rows 2010-06-29 -> 2026-12-02
+2026-12-02 14:52:44.882 +00:00 | INFO     | pfo.data.download:download:192 - [ 89/164]           AVGO:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:45.498 +00:00 | INFO     | pfo.data.download:download:192 - [ 90/164]            JPM:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:46.038 +00:00 | INFO     | pfo.data.download:download:192 - [ 91/164]              V:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:46.591 +00:00 | INFO     | pfo.data.download:download:192 - [ 92/164]            UNH:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:47.390 +00:00 | INFO     | pfo.data.download:download:192 - [ 93/164]            XOM:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:47.958 +00:00 | INFO     | pfo.data.download:download:192 - [ 94/164]             MA:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:48.579 +00:00 | INFO     | pfo.data.download:download:192 - [ 95/164]             PG:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:49.280 +00:00 | INFO     | pfo.data.download:download:192 - [ 96/164]           COST:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:49.864 +00:00 | INFO     | pfo.data.download:download:192 - [ 97/164]             HD:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:50.565 +00:00 | INFO     | pfo.data.download:download:192 - [ 98/164]            JNJ:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:51.153 +00:00 | INFO     | pfo.data.download:download:192 - [ 99/164]           ABBV:  3501 rows 2013-01-02 -> 2026-12-02
+2026-12-02 14:52:51.721 +00:00 | INFO     | pfo.data.download:download:192 - [100/164]           NFLX:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:52.258 +00:00 | INFO     | pfo.data.download:download:192 - [101/164]            CRM:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:52.782 +00:00 | INFO     | pfo.data.download:download:192 - [102/164]            AMD:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:53.328 +00:00 | INFO     | pfo.data.download:download:192 - [103/164]           ADBE:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:53.866 +00:00 | INFO     | pfo.data.download:download:192 - [104/164]           ORCL:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:54.490 +00:00 | INFO     | pfo.data.download:download:192 - [105/164]            PEP:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:55.223 +00:00 | INFO     | pfo.data.download:download:192 - [106/164]             KO:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:55.897 +00:00 | INFO     | pfo.data.download:download:192 - [107/164]            WMT:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:56.623 +00:00 | INFO     | pfo.data.download:download:192 - [108/164]            MRK:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:57.299 +00:00 | INFO     | pfo.data.download:download:192 - [109/164]            PFE:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:57.905 +00:00 | INFO     | pfo.data.download:download:192 - [110/164]            CVX:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:58.529 +00:00 | INFO     | pfo.data.download:download:192 - [111/164]            BAC:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:59.269 +00:00 | INFO     | pfo.data.download:download:192 - [112/164]            WFC:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:52:59.872 +00:00 | INFO     | pfo.data.download:download:192 - [113/164]           CSCO:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:00.491 +00:00 | INFO     | pfo.data.download:download:192 - [114/164]            TMO:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:01.112 +00:00 | INFO     | pfo.data.download:download:192 - [115/164]            ABT:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:01.769 +00:00 | INFO     | pfo.data.download:download:192 - [116/164]            MCD:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:02.799 +00:00 | INFO     | pfo.data.download:download:192 - [117/164]            DIS:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:03.478 +00:00 | INFO     | pfo.data.download:download:192 - [118/164]            LIN:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:04.046 +00:00 | INFO     | pfo.data.download:download:192 - [119/164]            ACN:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:04.625 +00:00 | INFO     | pfo.data.download:download:192 - [120/164]           INTU:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:05.223 +00:00 | INFO     | pfo.data.download:download:192 - [121/164]           QCOM:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:05.896 +00:00 | INFO     | pfo.data.download:download:192 - [122/164]            TXN:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:06.464 +00:00 | INFO     | pfo.data.download:download:192 - [123/164]           AMGN:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:07.165 +00:00 | INFO     | pfo.data.download:download:192 - [124/164]            HON:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:07.859 +00:00 | INFO     | pfo.data.download:download:192 - [125/164]            IBM:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:08.535 +00:00 | INFO     | pfo.data.download:download:192 - [126/164]            CAT:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:09.208 +00:00 | INFO     | pfo.data.download:download:192 - [127/164]             GE:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:09.797 +00:00 | INFO     | pfo.data.download:download:192 - [128/164]             GS:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:10.395 +00:00 | INFO     | pfo.data.download:download:192 - [129/164]             MS:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:10.993 +00:00 | INFO     | pfo.data.download:download:192 - [130/164]            UNP:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:11.607 +00:00 | INFO     | pfo.data.download:download:192 - [131/164]            COP:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:12.215 +00:00 | INFO     | pfo.data.download:download:192 - [132/164]            NKE:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:12.806 +00:00 | INFO     | pfo.data.download:download:192 - [133/164]           INTC:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:13.400 +00:00 | INFO     | pfo.data.download:download:192 - [134/164]              C:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:14.006 +00:00 | INFO     | pfo.data.download:download:192 - [135/164]              T:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:14.593 +00:00 | INFO     | pfo.data.download:download:192 - [136/164]             VZ:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:15.220 +00:00 | INFO     | pfo.data.download:download:192 - [137/164]            MMM:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:15.830 +00:00 | INFO     | pfo.data.download:download:192 - [138/164]             BA:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:16.442 +00:00 | INFO     | pfo.data.download:download:192 - [139/164]              F:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:17.039 +00:00 | INFO     | pfo.data.download:download:192 - [140/164]            AIG:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:17.726 +00:00 | INFO     | pfo.data.download:download:192 - [141/164]             MO:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:18.328 +00:00 | INFO     | pfo.data.download:download:192 - [142/164]            SLB:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:18.883 +00:00 | INFO     | pfo.data.download:download:192 - [143/164]           GILD:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:19.565 +00:00 | INFO     | pfo.data.download:download:192 - [144/164]            HPQ:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:20.176 +00:00 | INFO     | pfo.data.download:download:192 - [145/164]            UPS:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:20.849 +00:00 | INFO     | pfo.data.download:download:192 - [146/164]            MDT:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:21.471 +00:00 | INFO     | pfo.data.download:download:192 - [147/164]            BMY:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:22.071 +00:00 | INFO     | pfo.data.download:download:192 - [148/164]          CMCSA:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:22.719 +00:00 | INFO     | pfo.data.download:download:192 - [149/164]            XRX:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:23.252 +00:00 | INFO     | pfo.data.download:download:192 - [150/164]             GM:  4033 rows 2010-11-18 -> 2026-12-02
+2026-12-02 14:53:23.849 +00:00 | INFO     | pfo.data.download:download:192 - [151/164]            FCX:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:24.450 +00:00 | INFO     | pfo.data.download:download:192 - [152/164]            HAL:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:25.051 +00:00 | INFO     | pfo.data.download:download:192 - [153/164]            DVN:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:25.604 +00:00 | INFO     | pfo.data.download:download:192 - [154/164]            KHC:  2871 rows 2015-07-06 -> 2026-12-02
+2026-12-02 14:53:26.100 +00:00 | INFO     | pfo.data.download:download:192 - [155/164]          ^GSPC:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:26.739 +00:00 | INFO     | pfo.data.download:download:192 - [156/164]            SPY:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:27.251 +00:00 | INFO     | pfo.data.download:download:192 - [157/164]          INR=X:  4404 rows 2010-01-01 -> 2026-12-02
+2026-12-02 14:53:27.748 +00:00 | INFO     | pfo.data.download:download:192 - [158/164]           ^VIX:  4258 rows 2010-01-04 -> 2026-12-02  NOTE: daily move 116% on 2018-02-05 (bad tick or unadjusted split?)
+2026-12-02 14:53:28.248 +00:00 | INFO     | pfo.data.download:download:192 - [159/164]      ^INDIAVIX:  4153 rows 2010-01-04 -> 2026-12-02  NOTE: daily move 66% on 2025-04-07 (bad tick or unadjusted split?)
+2026-12-02 14:53:28.749 +00:00 | INFO     | pfo.data.download:download:192 - [160/164]           ^TNX:  4253 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:29.251 +00:00 | INFO     | pfo.data.download:download:192 - [161/164]           ^IRX:  4253 rows 2010-01-04 -> 2026-12-02  NOTE: non-positive close prices; daily move 1167% on 2015-09-01 (bad tick or unadjusted split?)
+2026-12-02 14:53:29.761 +00:00 | INFO     | pfo.data.download:download:192 - [162/164]       DX-Y.NYB:  4256 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:30.247 +00:00 | INFO     | pfo.data.download:download:192 - [163/164]           GC=F:  4255 rows 2010-01-04 -> 2026-12-02
+2026-12-02 14:53:30.747 +00:00 | INFO     | pfo.data.download:download:192 - [164/164]           CL=F:  4255 rows 2010-01-04 -> 2026-12-02  NOTE: non-positive close prices; daily move 306% on 2020-04-20 (bad tick or unadjusted split?)
+2026-12-02 14:53:30.748 +00:00 | INFO     | pfo.data.download:main:230 - wrote 164 files + _manifest.json to data/raw
+2026-12-02 14:53:30.748 +00:00 | WARNING  | pfo.data.download:main:234 - 7 files have validation problems (see _manifest.json)

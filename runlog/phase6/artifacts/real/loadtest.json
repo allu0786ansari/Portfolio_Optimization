@@ -1,0 +1,53 @@
+{
+  "duration_s": 60,
+  "warmup_s": 5,
+  "target_rps": 40,
+  "codes": {
+    "200": 2586
+  },
+  "by_kind": {
+    "optimize_mv_continuous": {
+      "n": 1216,
+      "errors": 0,
+      "p50_ms": 15.205311500039898,
+      "p95_ms": 54.26781950001214,
+      "p99_ms": 76.55967150005247,
+      "max_ms": 126.71445299997686,
+      "rps": 20.266666666666666
+    },
+    "optimize_discrete_fast": {
+      "n": 710,
+      "errors": 0,
+      "p50_ms": 8.408135000024686,
+      "p95_ms": 25.00416755004834,
+      "p99_ms": 35.41069122995044,
+      "max_ms": 285.84151999996266,
+      "rps": 11.833333333333334
+    },
+    "job_status": {
+      "n": 471,
+      "errors": 0,
+      "p50_ms": 2.4075320000065403,
+      "p95_ms": 7.863525499942625,
+      "p99_ms": 11.747227299929373,
+      "max_ms": 15.717844999926456,
+      "rps": 7.85
+    }
+  },
+  "classical_optimize": {
+    "n": 1926,
+    "p50_ms": 12.037757499967938,
+    "p99_ms": 70.92186025005276
+  },
+  "checks": {
+    "classical_p50": true,
+    "classical_p99": true,
+    "job_status_p99": true,
+    "errors": true
+  },
+  "throughput_rps": 39.95,
+  "error_rate": 0.0,
+  "passed": true,
+  "target": "http://127.0.0.1:55755",
+  "server_workers": 4
+}

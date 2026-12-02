@@ -1,0 +1,50 @@
+{
+  "generated_utc": "2026-12-02T15:02:32+00:00",
+  "universes": {
+    "A": {
+      "last_date": "2026-12-02",
+      "psi": {
+        "ret_21": 0.2113,
+        "vol_63": 0.1436,
+        "mom_252_21": 0.4488,
+        "rel_volume": 0.5324,
+        "spread": 1.2944,
+        "dispersion_21": 0.1112
+      },
+      "psi_features_over_threshold": 3,
+      "ic_21d": -0.18005403118185073,
+      "ic_negative_weeks": 7,
+      "paper_days": 2,
+      "paper_nav": 9911644.958351849,
+      "paper_sharpe_63d": null,
+      "paper_sharpe_63d_floor": -2.266948892788954
+    },
+    "B": {
+      "last_date": "2026-12-02",
+      "psi": {
+        "ret_21": 0.0815,
+        "vol_63": 0.3013,
+        "mom_252_21": 0.0479,
+        "rel_volume": 0.2806,
+        "spread": 0.0623,
+        "dispersion_21": 0.2421
+      },
+      "psi_features_over_threshold": 2,
+      "ic_21d": -0.26666666666666666,
+      "ic_negative_weeks": 5,
+      "paper_days": 2,
+      "paper_nav": 99878.9764930665,
+      "paper_sharpe_63d": null,
+      "paper_sharpe_63d_floor": -1.8200218655264484
+    }
+  },
+  "worst": {
+    "psi_features_over_threshold": 3,
+    "ic_negative_weeks": 7
+  },
+  "alerts": [
+    "DataDrift",
+    "PredictionDrift"
+  ],
+  "seconds": 3.7
+}

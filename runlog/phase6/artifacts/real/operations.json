@@ -1,0 +1,52 @@
+{
+  "title": "Phase 6 operations contract: SLOs, alert thresholds, promotion gate, paper trading",
+  "version": 2,
+  "registered_on": "2026-12-02",
+  "changes": [
+    "v2 (2026-12-02, after the first real-data run): rollback_on lists the alert names the engine emits (v1 used snake_case names that never matched, so a canary was promoted while PerformanceDrift was firing); the paired test is Holm-adjusted across the challengers of one retrain round and only the best passing challenger enters shadow (v1 put every passing challenger in shadow, the last one overwrote the alias)"
+  ],
+  "slo": {
+    "classical_optimize_p50_ms": 60,
+    "classical_optimize_p99_ms": 250,
+    "job_status_p99_ms": 50,
+    "availability_monthly": 0.995,
+    "error_rate_max": 0.0,
+    "load_test": {
+      "duration_s": 60,
+      "target_rps": 40,
+      "max_in_flight": 64,
+      "arrivals": "open loop, Poisson at target_rps (latency is measured at a fixed offered load, not at saturation)",
+      "mix": {"optimize_mv_continuous": 0.5, "optimize_discrete_fast": 0.3, "job_status": 0.2},
+      "mv_sizes": [20, 50, 100],
+      "discrete_sizes": {"P1": [10, 30], "P2": [6, 20]},
+      "warmup_s": 5
+    }
+  },
+  "alerts": {
+    "service_latency": {"metric": "p99 /v2/optimize (classical)", "threshold_ms": 250, "for_minutes": 10},
+    "service_errors": {"metric": "5xx share of requests", "threshold": 0.02, "for_minutes": 5},
+    "data_drift": {"metric": "PSI of key features vs training reference", "psi": 0.25, "min_features": 3},
+    "prediction_drift": {"metric": "rolling 21-day rank IC of the registered forecast", "threshold": 0.0, "consecutive_weeks": 2},
+    "performance_drift": {"metric": "rolling 63-day Sharpe of the paper portfolio", "below_percentile_of_backtest": 5},
+    "solver_fallback": {"metric": "share of router requests answered by the safety net", "threshold": 0.05, "min_requests": 20},
+    "budget": {"metric": "QPU / cloud spend vs monthly allowance", "threshold": 0.8}
+  },
+  "promotion": {
+    "gate": {"dsr_min": 0.95, "paired_p_max": 0.05, "sharpe_uplift_min": 0.05,
+             "multiplicity": "Holm across the challengers of one retrain round (per universe)",
+             "selection": "the passing challenger with the highest Sharpe enters shadow; other passers are recorded, not shadowed"},
+    "shadow_cycles_min": 2,
+    "canary_fraction": 0.25,
+    "canary_cycles": 2,
+    "rollback_on": ["PerformanceDrift", "ServiceErrorRateHigh", "SolverFallbackHigh"],
+    "block_promotion_on": ["PerformanceDrift", "ServiceErrorRateHigh", "SolverFallbackHigh"]
+  },
+  "paper_trading": {
+    "rebalance_sessions": 21,
+    "accounts": 4,
+    "initial_capital": {"A": 10000000, "B": 100000},
+    "replay": {"start": "2024-12-02", "end": "2025-11-28", "note": "the last 12 months before the locked holdout; forward paper trading starts after the holdout window"},
+    "brokers": {"A": "simulated (India)", "B": "alpaca paper if ALPACA_API_KEY_ID / ALPACA_API_SECRET_KEY are set, else simulated (US)"}
+  },
+  "rate_limit": {"requests_per_second": 50, "burst": 100}
+}
