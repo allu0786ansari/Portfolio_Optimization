@@ -338,3 +338,25 @@ def test_airflow_dags_only_enqueue_jobs():
     for dag in ("pfo_daily", "pfo_weekly_retrain", "pfo_nightly_benchmark", "pfo_on_alert_retrain"):
         assert f'_dag("{dag}"' in src
     assert "/v2/pipeline/" in src and "import pfo" not in src  # no ML code in Airflow
+
+
+def _boot_registry(root: str) -> None:
+    r = Registry(root)
+    for _ in range(5):
+        r.ensure_champion("equal_weight", {"strategy": "equal_weight"})
+        r.set_status(r.aliases()["champion"], "registered")
+
+
+def test_registry_is_safe_across_processes(tmp_path):
+    import multiprocessing as mp
+
+    ctx = mp.get_context("spawn")  # what Windows and several uvicorn workers do
+    ps = [ctx.Process(target=_boot_registry, args=(str(tmp_path),)) for _ in range(4)]
+    for p in ps:
+        p.start()
+    for p in ps:
+        p.join(60)
+    reg = Registry(tmp_path)
+    assert all(p.exitcode == 0 for p in ps)
+    assert list(reg.models()) == ["equal_weight@v1"] and reg.verify_audit()
+    assert len(reg.audit_log()) == 2 + 4 * 5

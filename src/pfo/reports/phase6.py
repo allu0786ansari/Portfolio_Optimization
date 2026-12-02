@@ -273,10 +273,9 @@ def run(args: argparse.Namespace) -> int:
         gates[uni] = {k: v.as_dict() for k, v in gate_all(bt, ops["promotion"]["gate"], ev_start, args.n_boot).items()}
         reg = Registry(out / f"registry_{uni}")
         if not reg.aliases().get("champion"):
-            champ = reg.register("equal_weight", {"strategy": "equal_weight"},
-                                 {"sharpe": float(S.sharpe_per_period(bt["equal_weight"].dropna()) * np.sqrt(252))},
-                                 actor="phase6")
-            reg.set_alias("champion", champ, actor="phase6", reason="Phase 3: no strategy beat 1/N")
+            reg.ensure_champion("equal_weight", {"strategy": "equal_weight"},
+                                {"sharpe": float(S.sharpe_per_period(bt["equal_weight"].dropna()) * np.sqrt(252))},
+                                actor="phase6", reason="Phase 3: no strategy beat 1/N")
             promoter = Promoter(reg, ops["promotion"])
             models = {spec["strategy"]: reg.register(spec["strategy"], spec, {"gate": gates[uni][spec["strategy"]]},
                                                      actor="phase6") for spec in CHALLENGERS}

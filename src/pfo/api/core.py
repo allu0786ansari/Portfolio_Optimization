@@ -57,10 +57,9 @@ class Services:
                  curated_root: Path | None = None, instance_dir: Path | None = None) -> None:
         self._router = router
         self.registry = registry or Registry(os.getenv("PFO_REGISTRY", ROOT / "artifacts" / "registry"))
-        if not self.registry.aliases().get("champion"):  # Phase 3: nothing beat 1/N -> 1/N is the champion
-            m = self.registry.register("equal_weight", {"strategy": "equal_weight"},
-                                       {"source": "Phase 3: no strategy beat 1/N after DSR / SPA"}, actor="bootstrap")
-            self.registry.set_alias("champion", m, actor="bootstrap", reason="initial champion")
+        # Phase 3: nothing beat 1/N -> 1/N is the initial champion (atomic: several API workers start at once)
+        self.registry.ensure_champion("equal_weight", {"strategy": "equal_weight"},
+                                      {"source": "Phase 3: no strategy beat 1/N after DSR / SPA"})
         self.curated_root = curated_root or Path(os.getenv("PFO_CURATED", ROOT / "data" / "curated"))
         self.instance_dir = instance_dir or _first_existing(os.getenv("PFO_INSTANCE_DIR"),
                                                             ROOT / "runlog/phase4/artifacts/real/instances")

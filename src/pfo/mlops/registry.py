@@ -22,6 +22,36 @@ from pathlib import Path
 from typing import Any
 
 ALIASES = ("champion", "challenger", "shadow", "canary")
+
+
+class _FileLock:
+    """Cross-process lock (several API workers / pipelines share one registry; Windows forbids replacing an
+    open file). An exclusive-create lock file with a stale timeout - no extra dependency."""
+
+    def __init__(self, path: Path, timeout: float = 30.0, stale_s: float = 60.0) -> None:
+        self.path, self.timeout, self.stale_s = path, timeout, stale_s
+
+    def __enter__(self) -> _FileLock:
+        t0 = time.time()
+        while True:
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(fd, str(os.getpid()).encode())
+                os.close(fd)
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - self.path.stat().st_mtime > self.stale_s:
+                        self.path.unlink(missing_ok=True)
+                        continue
+                except FileNotFoundError:
+                    continue
+                if time.time() - t0 > self.timeout:
+                    raise TimeoutError(f"registry lock {self.path} held for more than {self.timeout:.0f} s") from None
+                time.sleep(0.02)
+
+    def __exit__(self, *exc: object) -> None:
+        self.path.unlink(missing_ok=True)
 DEFAULT_ROOT = Path(os.getenv("PFO_REGISTRY", "artifacts/registry"))
 
 
@@ -31,17 +61,50 @@ class Registry:
         self.root.mkdir(parents=True, exist_ok=True)
         self.state_path = self.root / "registry.json"
         self.audit_path = self.root / "audit.jsonl"
-        self._lock = threading.Lock()
-        if not self.state_path.exists():
-            self._write({"models": {}, "aliases": {}})
+        self._tlock = threading.Lock()
+        self._flock = _FileLock(self.root / ".lock")
+        with self._locked():
+            if not self.state_path.exists():
+                self._write({"models": {}, "aliases": {}})
+
+    def _locked(self) -> Any:
+        reg = self
+
+        class _Both:
+            def __enter__(self) -> None:
+                reg._tlock.acquire()
+                try:
+                    reg._flock.__enter__()
+                except BaseException:
+                    reg._tlock.release()
+                    raise
+
+            def __exit__(self, *exc: object) -> None:
+                try:
+                    reg._flock.__exit__(*exc)
+                finally:
+                    reg._tlock.release()
+
+        return _Both()
 
     # ------------------------------------------------------------------ storage
     def _read(self) -> dict[str, Any]:
+        for attempt in range(50):  # a writer may be replacing the file (Windows: sharing violation)
+            try:
+                return json.loads(self.state_path.read_text(encoding="utf-8"))
+            except (PermissionError, json.JSONDecodeError):
+                time.sleep(0.02 * (attempt + 1))
         return json.loads(self.state_path.read_text(encoding="utf-8"))
 
     def _write(self, state: dict[str, Any]) -> None:
-        tmp = self.state_path.with_suffix(".tmp")
+        tmp = self.state_path.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8")
+        for attempt in range(50):
+            try:
+                tmp.replace(self.state_path)
+                return
+            except PermissionError:  # a reader holds the file open on Windows
+                time.sleep(0.02 * (attempt + 1))
         tmp.replace(self.state_path)
 
     def _last_hash(self) -> str:
@@ -55,6 +118,10 @@ class Registry:
         return json.loads(last)["hash"] if last else "0" * 64
 
     def audit(self, event: str, actor: str = "system", **details: Any) -> dict[str, Any]:
+        with self._locked():
+            return self._audit(event, actor, **details)
+
+    def _audit(self, event: str, actor: str = "system", **details: Any) -> dict[str, Any]:
         rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "event": event, "actor": actor,
                "details": details, "prev": self._last_hash()}
         rec["hash"] = hashlib.sha256(json.dumps(rec, sort_keys=True, default=str).encode()).hexdigest()
@@ -79,7 +146,7 @@ class Registry:
     # ------------------------------------------------------------------ models and aliases
     def register(self, name: str, spec: dict[str, Any], evidence: dict[str, Any] | None = None,
                  actor: str = "system") -> str:
-        with self._lock:
+        with self._locked():
             st = self._read()
             versions = [k for k in st["models"] if k.startswith(f"{name}@v")]
             ver = f"{name}@v{len(versions) + 1}"
@@ -89,8 +156,24 @@ class Registry:
         self.audit("register", actor, model=ver, spec=spec)
         return ver
 
+    def ensure_champion(self, name: str, spec: dict[str, Any], evidence: dict[str, Any] | None = None,
+                        actor: str = "bootstrap", reason: str = "initial champion") -> str:
+        """Register ``name`` and point ``champion`` at it unless a champion exists - atomically across processes."""
+        with self._locked():
+            st = self._read()
+            if st["aliases"].get("champion"):
+                return str(st["aliases"]["champion"])
+            ver = f"{name}@v{len([k for k in st['models'] if k.startswith(f'{name}@v')]) + 1}"
+            st["models"][ver] = {"name": name, "spec": spec, "evidence": evidence or {}, "status": "registered",
+                                 "created": time.time()}
+            st["aliases"]["champion"] = ver
+            self._write(st)
+            self._audit("register", actor, model=ver, spec=spec)
+            self._audit("alias", actor, alias="champion", old=None, new=ver, reason=reason)
+        return ver
+
     def set_status(self, model: str, status: str, actor: str = "system", **why: Any) -> None:
-        with self._lock:
+        with self._locked():
             st = self._read()
             st["models"][model]["status"] = status
             self._write(st)
@@ -99,7 +182,7 @@ class Registry:
     def set_alias(self, alias: str, model: str | None, actor: str = "system", **why: Any) -> None:
         if alias not in ALIASES:
             raise ValueError(f"unknown alias {alias!r}")
-        with self._lock:
+        with self._locked():
             st = self._read()
             if model is not None and model not in st["models"]:
                 raise KeyError(model)

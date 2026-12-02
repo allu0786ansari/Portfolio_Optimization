@@ -50,9 +50,7 @@ def daily(universes: list[str], refresh: bool = True, curated_root: Path | None 
             _sh([sys.executable, "-m", "pfo.data.curate", "--universe", u])
     ops = load_ops()
     reg = Registry(os.getenv("PFO_REGISTRY", ROOT / "artifacts" / "registry"))
-    if not reg.aliases().get("champion"):
-        m = reg.register("equal_weight", {"strategy": "equal_weight"}, actor="pipeline")
-        reg.set_alias("champion", m, actor="pipeline", reason="initial champion")
+    reg.ensure_champion("equal_weight", {"strategy": "equal_weight"}, actor="pipeline")
     snap: dict[str, Any] = {"generated_utc": pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds"), "universes": {}}
     worst: dict[str, float] = {}
     for u in universes:

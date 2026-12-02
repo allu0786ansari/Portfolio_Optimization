@@ -215,21 +215,19 @@ jobs:
           docker run --rm -v "$PWD":/w -w /w --entrypoint promtool prom/prometheus:v2.53.0 check rules mlops/monitoring/alerts.yml
           docker run --rm -v "$PWD":/w -w /w --entrypoint promtool prom/prometheus:v2.53.0 test rules tests/alerts/rules_test.yml
 
-      - name: Image vulnerability scan (Trivy, report only)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: portfolio-api:ci
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          exit-code: "0"
-          format: table
+      - name: Image vulnerability scan (Trivy, report only) + SBOM (SPDX)
+        run: |
+          mkdir -p ci-sbom
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/ci-sbom":/out aquasec/trivy:0.58.1 \
+            image --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed --exit-code 0 --format table portfolio-api:ci \
+            | tee ci-sbom/trivy.txt | tail -40
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/ci-sbom":/out aquasec/trivy:0.58.1 \
+            image --format spdx-json --output /out/portfolio-api.sbom.spdx.json portfolio-api:ci
 
-      - name: SBOM (SPDX)
-        uses: anchore/sbom-action@v0
+      - uses: actions/upload-artifact@v4
         with:
-          image: portfolio-api:ci
-          format: spdx-json
-          artifact-name: portfolio-api.sbom.spdx.json
+          name: api-image-sbom-and-scan
+          path: ci-sbom/
 
       - name: Build dashboard image
         uses: docker/build-push-action@v6
