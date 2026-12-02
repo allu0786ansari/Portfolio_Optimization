@@ -7,7 +7,7 @@
 | Exit gate (proposal §12) | *Pre-registered benchmark executed; results stored* |
 | Result | **PASS on real instances**: 36 pre-registered instances, 30 seeds, every applicable solver; 184 solver × instance cells run, 0 missing, exact baseline consistent, holdout untouched. Hardware cells: *not run, no credentials*. Workflow runs [46806168322](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46806168322) (compute) and [46841127702](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46841127702) (aggregate); [report](artifacts/real/report.md) |
 | How to run | [`PHASE4_HOW_TO_RUN.md`](PHASE4_HOW_TO_RUN.md) |
-| Merged | pending the user's local run |
+| Merged | 2026-12-02, after the user's local Windows run (`phase4-smoke` and `phase4-report --quick` on real data: 14 instances, 3 seeds, 8 workers, 3.9 min, exit gate PASS) |
 
 ## 0. Pre-registration
 
