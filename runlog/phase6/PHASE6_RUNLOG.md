@@ -141,7 +141,11 @@ Other fixes found by the drills and CI:
 - the HiGHS QP hang;
 - the router's thread pool blocking process exit;
 - the PSI baseline design (see §4);
-- Windows: one uvicorn process (no socket sharing) and the registry lock.
+- Windows: one uvicorn process (no socket sharing) and the registry lock;
+- the service drills now warm up first. On a machine whose fault-free p99 is already near the SLO, the latency
+  drill raises its threshold above that machine's own baseline, so that it tests the alert path; SLO compliance is
+  the load test's job. Example: the Windows CI runner has a baseline p99 of 220 ms, so the drill uses a 440 ms
+  threshold with a 659 ms fault, and passes.
 
 ## 4. Open items
 
