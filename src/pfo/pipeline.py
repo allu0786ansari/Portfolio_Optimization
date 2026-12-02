@@ -119,10 +119,11 @@ def retrain(universes: list[str]) -> dict[str, Any]:
         end = holdout.research_end(d.dates)  # research window only until Phase 7 unlocks the holdout
         bt = backtests(d, end, [{"strategy": "equal_weight"}, *CHALLENGERS])
         gates = gate_all(bt, ops["promotion"]["gate"], d.dates[d.first_investable() + 252], 2000)
-        for spec in CHALLENGERS:
-            m = reg.register(spec["strategy"], spec, {"gate": gates[spec["strategy"]].as_dict(), "universe": u},
-                             actor="retrain")
-            out[f"{u}:{m}"] = promoter.submit(m, gates[spec["strategy"]], actor="retrain")
+        models = {spec["strategy"]: reg.register(spec["strategy"], spec, {"gate": gates[spec["strategy"]].as_dict(),
+                                                                          "universe": u}, actor="retrain")
+                  for spec in CHALLENGERS}
+        for k, v in promoter.submit_round(models, gates, actor="retrain").items():
+            out[f"{u}:{models[k]}"] = v
     return out
 
 

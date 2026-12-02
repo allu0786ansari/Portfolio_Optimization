@@ -197,13 +197,50 @@ def test_promotion_shadow_canary_promote_and_rollback(tmp_path):
         p = Promoter(reg, cfg)
         assert p.submit(ch, GateResult(True, 0.99, 0.01, 0.1, 1.1, 1.0)) == "shadow"
         for k in range(6):
-            p.on_rebalance(["performance_drift"] if k == alerts_at else [])
+            p.on_rebalance(["PerformanceDrift"] if k == alerts_at else [])
         assert reg.models()[ch]["status"] == expect
         assert reg.aliases()["champion"] == (ch if expect == "champion" else champ)
         assert reg.verify_audit()
     reg = Registry(tmp_path / "arch")
     m = reg.register("x", {"strategy": "min_var"})
     assert Promoter(reg, cfg).submit(m, GateResult(False, 0.5, 0.5, -0.1, 0.5, 0.6, ["DSR"])) == "archived"
+
+
+def test_rollback_list_uses_the_engine_alert_names():
+    names = {r.name for r in default_rules(OPS)}
+    assert set(OPS["promotion"]["rollback_on"]) <= names and set(OPS["promotion"]["block_promotion_on"]) <= names
+
+
+def test_round_selects_one_challenger_and_holm_adjusts(tmp_path):
+    from pfo.mlops.promotion import gate_family
+
+    rng = np.random.default_rng(1)
+    base = rng.normal(0.0003, 0.01, 2000)
+    ch = {f"c{i}": base + rng.normal(0.0012 + 0.0002 * i, 0.002, 2000) for i in range(3)}
+    ch["weak"] = base * 0.95 + rng.normal(0, 0.002, 2000)
+    gates = gate_family(ch, base, [0.03, 0.04, 0.05, 0.06, 0.09], OPS["promotion"]["gate"], 500)
+    assert all(g.p_value >= g.p_raw for g in gates.values())
+    reg = Registry(tmp_path / "r")
+    reg.set_alias("champion", reg.register("equal_weight", {"strategy": "equal_weight"}))
+    models = {k: reg.register(k, {"strategy": "hrp"}) for k in ch}
+    out = Promoter(reg, OPS["promotion"]).submit_round(models, gates)
+    assert list(out.values()).count("shadow") == 1 and out["weak"] == "archived"
+    best = max((k for k in gates if gates[k].passed), key=lambda k: gates[k].sharpe_challenger)
+    assert out[best] == "shadow" and reg.aliases()["shadow"] == models[best]
+
+
+def test_canary_is_not_promoted_while_a_blocking_alert_fires(tmp_path):
+    cfg = OPS["promotion"]
+    reg = Registry(tmp_path / "r")
+    reg.set_alias("champion", reg.register("equal_weight", {"strategy": "equal_weight"}))
+    ch = reg.register("hrp", {"strategy": "hrp"})
+    p = Promoter(reg, cfg)
+    p.submit(ch, GateResult(True, 0.99, 0.01, 0.1, 1.1, 1.0))
+    for _ in range(cfg["shadow_cycles_min"]):
+        p.on_rebalance([])
+    p.on_rebalance([])  # canary cycle 1
+    p.on_rebalance(["PerformanceDrift"])  # cycle 2 with the alert -> rollback, never promotion
+    assert reg.models()[ch]["status"] == "rolled_back" and reg.aliases()["champion"].startswith("equal_weight")
 
 
 # ---------------------------------------------------------------------- paper trading

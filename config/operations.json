@@ -1,7 +1,10 @@
 {
   "title": "Phase 6 operations contract: SLOs, alert thresholds, promotion gate, paper trading",
-  "version": 1,
+  "version": 2,
   "registered_on": "2026-12-02",
+  "changes": [
+    "v2 (2026-12-02, after the first real-data run): rollback_on lists the alert names the engine emits (v1 used snake_case names that never matched, so a canary was promoted while PerformanceDrift was firing); the paired test is Holm-adjusted across the challengers of one retrain round and only the best passing challenger enters shadow (v1 put every passing challenger in shadow, the last one overwrote the alias)"
+  ],
   "slo": {
     "classical_optimize_p50_ms": 60,
     "classical_optimize_p99_ms": 250,
@@ -29,11 +32,14 @@
     "budget": {"metric": "QPU / cloud spend vs monthly allowance", "threshold": 0.8}
   },
   "promotion": {
-    "gate": {"dsr_min": 0.95, "paired_p_max": 0.05, "sharpe_uplift_min": 0.05},
+    "gate": {"dsr_min": 0.95, "paired_p_max": 0.05, "sharpe_uplift_min": 0.05,
+             "multiplicity": "Holm across the challengers of one retrain round (per universe)",
+             "selection": "the passing challenger with the highest Sharpe enters shadow; other passers are recorded, not shadowed"},
     "shadow_cycles_min": 2,
     "canary_fraction": 0.25,
     "canary_cycles": 2,
-    "rollback_on": ["performance_drift", "service_errors", "solver_fallback"]
+    "rollback_on": ["PerformanceDrift", "ServiceErrorRateHigh", "SolverFallbackHigh"],
+    "block_promotion_on": ["PerformanceDrift", "ServiceErrorRateHigh", "SolverFallbackHigh"]
   },
   "paper_trading": {
     "rebalance_sessions": 21,

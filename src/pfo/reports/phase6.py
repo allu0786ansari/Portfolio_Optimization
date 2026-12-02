@@ -38,7 +38,7 @@ from pfo.backtest import stats as S
 from pfo.backtest.costs import MarketImpactCostModel
 from pfo.backtest.events import EngineConfig, EngineInputs, run_events
 from pfo.backtest.runner import decision_rows, target_schedule
-from pfo.mlops.promotion import GateResult, Promoter, statistical_gate
+from pfo.mlops.promotion import GateResult, Promoter, gate_family
 from pfo.mlops.registry import Registry
 from pfo.mlops.specs import build_strategy
 from pfo.monitoring import drift as D
@@ -85,8 +85,8 @@ def gate_all(bt: dict[str, pd.Series], cfg: dict[str, float], start: pd.Timestam
     R = pd.DataFrame(bt)
     R = R[R.index >= start].dropna(how="all").fillna(0.0)
     trials = [S.sharpe_per_period(R[c]) for c in R.columns]
-    return {c: statistical_gate(R[c].to_numpy(), R["equal_weight"].to_numpy(), trials, cfg, n_boot)
-            for c in R.columns if c != "equal_weight"}
+    return gate_family({c: R[c].to_numpy() for c in R.columns if c != "equal_weight"}, R["equal_weight"].to_numpy(),
+                       trials, cfg, n_boot)
 
 
 def replay(d: Any, uni: str, reg: Registry, ops: dict[str, Any], start_row: int, end_row: int, ref_rows: slice,
@@ -157,7 +157,7 @@ def promotion_drill(d: Any, ops: dict[str, Any], start_row: int, end_row: int, r
         inject: dict[pd.Timestamp, list[str]] = {}
         if inject_alert:  # shadow 2 cycles + 1st canary cycle -> the alert hits during the canary
             reb = [d.dates[t] for t in range(start_row, end_row, ops["paper_trading"]["rebalance_sessions"])]
-            inject[reb[ops["promotion"]["shadow_cycles_min"]]] = ["performance_drift"]
+            inject[reb[ops["promotion"]["shadow_cycles_min"]]] = ["PerformanceDrift"]
         trader, obs = replay(d, "drill", reg, ops, start_row, end_row, ref_rows, floor, promoter, inject)
         events = [e for e in reg.audit_log() if e["event"] in ("alias", "status:shadow", "status:canary",
                                                                  "status:champion", "status:rolled_back")]
@@ -213,11 +213,14 @@ def render(s: dict[str, Any]) -> str:
           f"promote: final {pd_['promote']['final_status']}, champion {pd_['promote']['final_aliases'].get('champion')}; "
           f"rollback: final {pd_['rollback']['final_status']}, champion {pd_['rollback']['final_aliases'].get('champion')}; "
           f"audit chains valid |", "", "## Champion / challenger gate (research window before the replay)", "",
-          "| Challenger | Sharpe | Champion (1/N) Sharpe | Uplift | DSR | Paired p | Result |", "|---|---|---|---|---|---|---|"]
+          "| Challenger | Sharpe | Champion (1/N) Sharpe | Uplift | DSR | Paired p (raw) | Paired p (Holm) | Result |",
+          "|---|---|---|---|---|---|---|---|"]
     for uni, gates in s["gates"].items():
         for name, gr in gates.items():
+            res = gr.get("decision", "shadow" if gr["passed"] else "archived")
+            why = "" if gr["passed"] else ": " + "; ".join(gr["reasons"])
             L.append(f"| {uni}: {name} | {gr['sharpe_challenger']:.2f} | {gr['sharpe_champion']:.2f} | {gr['uplift']:+.1%} | "
-                     f"{gr['dsr']:.3f} | {gr['p_value']:.3f} | {'shadow' if gr['passed'] else 'archived: ' + '; '.join(gr['reasons'])} |")
+                     f"{gr['dsr']:.3f} | {gr['p_raw']:.3f} | {gr['p_value']:.3f} | {res}{why} |")
     L += ["", "## Paper-trading replay", ""]
     for uni, p in s["paper"].items():
         L += [f"**{uni}** ({p['broker']}, {p['start']} -> {p['end']}, {p['accounts']} accounts, rebalance every "
@@ -275,10 +278,11 @@ def run(args: argparse.Namespace) -> int:
                                  actor="phase6")
             reg.set_alias("champion", champ, actor="phase6", reason="Phase 3: no strategy beat 1/N")
             promoter = Promoter(reg, ops["promotion"])
-            for spec in CHALLENGERS:
-                m = reg.register(spec["strategy"], spec, {"gate": gates[uni][spec["strategy"]]}, actor="phase6")
-                gr = GateResult(**{k: v for k, v in gates[uni][spec["strategy"]].items()})
-                promoter.submit(m, gr, actor="phase6")
+            models = {spec["strategy"]: reg.register(spec["strategy"], spec, {"gate": gates[uni][spec["strategy"]]},
+                                                     actor="phase6") for spec in CHALLENGERS}
+            decisions = promoter.submit_round(models, {k: GateResult(**v) for k, v in gates[uni].items()}, "phase6")
+            for k, v in decisions.items():
+                gates[uni][k]["decision"] = v
         else:
             promoter = Promoter(reg, ops["promotion"])
         floor = D.sharpe_floor(bt["equal_weight"][bt["equal_weight"].index >= ev_start])
@@ -331,14 +335,20 @@ def run(args: argparse.Namespace) -> int:
               "paper replay before holdout"]
     ok = bool(lt["passed"] and n_pass == len(drill_rows) + 1)
     archived = sum(1 for g in gates.values() for v in g.values() if not v["passed"])
+    passed = [f"{u}: {k}" for u, g in gates.items() for k, v in g.items() if v["passed"]]
+    promoted = [f"{u}: {p['champion']}" for u, p in paper.items() if not str(p["champion"]).startswith("equal_weight")]
+    rolled = sorted({f"{o['universe']}: {t['model']}" for o in obs_df.to_dict("records") for t in
+                     json.loads(o.get("transitions") or "[]") if t.get("to") == "rolled_back"}) if len(obs_df) else []
     rq5 = [f"Continuous running: the paper trader ran {sum(p['accounts'] for p in paper.values())} accounts through "
            f"{len(paper)} universes day by day with the live code path; paper and backtest engines agree "
            f"(daily correlation {min(p['check']['daily_corr'] for p in paper.values()):.3f} or higher).",
            f"Monitored drift: data, prediction and performance drift were evaluated at every rebalance; observed in the "
            f"replay: {', '.join(rq5_alerts) or 'no alert'}; every alert fired under its fault in the drills and resolved after it.",
            f"Safe automated promotion: {archived} of {sum(len(g) for g in gates.values())} challengers archived by the "
-           "statistical gate (none beats 1/N, as in Phase 3); the drill promoted a forced challenger only after 2 shadow and "
-           "2 canary cycles and rolled another back automatically on an alert during its canary; all audit chains verify.",
+           f"statistical gate (passed: {', '.join(passed) or 'none'}); in the replay, promoted to champion: "
+           f"{', '.join(promoted) or 'none'}, rolled back: {', '.join(rolled) or 'none'}. The drill promoted a forced "
+           "challenger only after 2 shadow and 2 canary cycles and rolled another back automatically on an alert during "
+           "its canary; all audit chains verify.",
            "Answer: **yes, within this scope** - a staging stack on one machine with simulated brokers; live Alpaca paper "
            "trading and the forward run after the holdout window are the remaining evidence (Phase 7)."]
     summary = {"generated_utc": pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds"), "ops_sha256": ops_sha,
