@@ -109,6 +109,9 @@ disallow_untyped_defs = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --tb=short"
+# a hung test (seen once on the Windows runner in the service drill) fails fast with every thread's stack
+faulthandler_timeout = 600
+faulthandler_exit_on_timeout = true
 pythonpath = [".", "src"]
 markers = [
     "leakage: anti look-ahead / leakage tests (Phase 0 exit gate)",
