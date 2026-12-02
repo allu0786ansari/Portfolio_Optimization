@@ -9,6 +9,8 @@ pytest.importorskip("dimod")
 from pfo import holdout  # noqa: E402
 from pfo.quantum import instances as I  # noqa: E402
 
+pytestmark = pytest.mark.leakage
+
 
 def test_prereg_dates_are_before_holdout():
     for ds in ("2019-06-28", "2023-06-30"):
