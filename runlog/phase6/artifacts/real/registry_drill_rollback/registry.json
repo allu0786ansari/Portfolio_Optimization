@@ -1,0 +1,27 @@
+{
+  "aliases": {
+    "champion": "equal_weight@v1"
+  },
+  "models": {
+    "equal_weight@v1": {
+      "created": 1796222128.4452426,
+      "evidence": {},
+      "name": "equal_weight",
+      "spec": {
+        "strategy": "equal_weight"
+      },
+      "status": "registered"
+    },
+    "inverse_vol@v1": {
+      "created": 1796222128.4459927,
+      "evidence": {
+        "drill": true
+      },
+      "name": "inverse_vol",
+      "spec": {
+        "strategy": "inverse_vol"
+      },
+      "status": "rolled_back"
+    }
+  }
+}

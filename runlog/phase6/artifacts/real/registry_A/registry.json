@@ -1,0 +1,119 @@
+{
+  "aliases": {
+    "champion": "hrp@v1"
+  },
+  "models": {
+    "equal_weight@v1": {
+      "created": 1796221891.1720831,
+      "evidence": {
+        "sharpe": 0.807792435348554
+      },
+      "name": "equal_weight",
+      "spec": {
+        "strategy": "equal_weight"
+      },
+      "status": "retired"
+    },
+    "hrp@v1": {
+      "created": 1796221891.1767364,
+      "evidence": {
+        "gate": {
+          "dsr": 0.9985194150375574,
+          "p_value": 0.03298350824587706,
+          "passed": true,
+          "reasons": [],
+          "sharpe_challenger": 1.0251694673326375,
+          "sharpe_champion": 0.8547447900382661,
+          "uplift": 0.19938662309569813
+        }
+      },
+      "name": "hrp",
+      "spec": {
+        "strategy": "hrp"
+      },
+      "status": "champion"
+    },
+    "inverse_vol@v1": {
+      "created": 1796221891.1743457,
+      "evidence": {
+        "gate": {
+          "dsr": 0.9956835583184697,
+          "p_value": 0.053973013493253376,
+          "passed": false,
+          "reasons": [
+            "paired p 0.054 >= 0.05"
+          ],
+          "sharpe_challenger": 0.9222361424284022,
+          "sharpe_champion": 0.8547447900382661,
+          "uplift": 0.07896082336707144
+        }
+      },
+      "name": "inverse_vol",
+      "spec": {
+        "strategy": "inverse_vol"
+      },
+      "status": "archived"
+    },
+    "mean_variance@v1": {
+      "created": 1796221891.178259,
+      "evidence": {
+        "gate": {
+          "dsr": 0.9991522816303634,
+          "p_value": 0.111944027986007,
+          "passed": false,
+          "reasons": [
+            "paired p 0.112 >= 0.05"
+          ],
+          "sharpe_challenger": 1.0714531499126023,
+          "sharpe_champion": 0.8547447900382661,
+          "uplift": 0.2535357482139602
+        }
+      },
+      "name": "mean_variance",
+      "spec": {
+        "gamma": 5.0,
+        "strategy": "mean_variance"
+      },
+      "status": "archived"
+    },
+    "min_var@v1": {
+      "created": 1796221891.173002,
+      "evidence": {
+        "gate": {
+          "dsr": 0.9998001601180253,
+          "p_value": 0.02798600699650175,
+          "passed": true,
+          "reasons": [],
+          "sharpe_challenger": 1.1863564956657804,
+          "sharpe_champion": 0.8547447900382661,
+          "uplift": 0.38796575245889287
+        }
+      },
+      "name": "min_var",
+      "spec": {
+        "max_weight": 0.2,
+        "strategy": "min_var"
+      },
+      "status": "shadow"
+    },
+    "risk_parity@v1": {
+      "created": 1796221891.1752965,
+      "evidence": {
+        "gate": {
+          "dsr": 0.9969874044326354,
+          "p_value": 0.031484257871064465,
+          "passed": true,
+          "reasons": [],
+          "sharpe_challenger": 0.9588707167897641,
+          "sharpe_champion": 0.8547447900382661,
+          "uplift": 0.12182107216685854
+        }
+      },
+      "name": "risk_parity",
+      "spec": {
+        "strategy": "risk_parity"
+      },
+      "status": "shadow"
+    }
+  }
+}
