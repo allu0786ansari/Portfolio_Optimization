@@ -1,0 +1,59 @@
+# Alert rules as code (proposal section 13.2). Thresholds mirror config/operations.json
+# (tests/unit/test_phase6_ops.py checks that they agree); unit-tested with
+#   promtool test rules tests/alerts/rules_test.yml
+groups:
+  - name: pfo-service
+    rules:
+      - alert: ServiceLatencyHigh
+        expr: |
+          histogram_quantile(0.99, sum by (le) (rate(pfo_optimize_duration_seconds_bucket{path="classical"}[5m]))) > 0.25
+        for: 10m
+        labels: {severity: page}
+        annotations:
+          summary: "classical /v2/optimize p99 above 250 ms for 10 minutes"
+          runbook: "docs/runbooks/RUNBOOK.md#servicelatencyhigh"
+      - alert: ServiceErrorRateHigh
+        expr: |
+          sum(rate(pfo_http_requests_total{code=~"5.."}[5m])) / sum(rate(pfo_http_requests_total[5m])) > 0.02
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "more than 2 % of requests fail with 5xx"
+          runbook: "docs/runbooks/RUNBOOK.md#serviceerrorratehigh"
+  - name: pfo-solvers
+    rules:
+      - alert: SolverFallbackHigh
+        expr: |
+          (sum(increase(pfo_router_requests_total[30m])) >= 20)
+          and
+          (sum(rate(pfo_router_fallback_total[30m])) / sum(rate(pfo_router_requests_total[30m])) > 0.05)
+        labels: {severity: ticket}
+        annotations:
+          summary: "more than 5 % of router requests answered by the safety net"
+          runbook: "docs/runbooks/RUNBOOK.md#solverfallbackhigh"
+      - alert: BudgetHigh
+        expr: max(pfo_spend_ratio) > 0.8
+        labels: {severity: ticket}
+        annotations:
+          summary: "QPU / cloud spend above 80 % of the monthly allowance"
+          runbook: "docs/runbooks/RUNBOOK.md#budgethigh"
+  - name: pfo-drift
+    rules:
+      - alert: DataDrift
+        expr: pfo_drift{monitor="psi_features_over_threshold"} >= 3
+        labels: {severity: ticket}
+        annotations:
+          summary: "PSI > 0.25 on at least 3 key features"
+          runbook: "docs/runbooks/RUNBOOK.md#datadrift"
+      - alert: PredictionDrift
+        expr: pfo_drift{monitor="ic_negative_weeks"} >= 2
+        labels: {severity: ticket}
+        annotations:
+          summary: "21-day IC of the registered forecast below 0 for 2 consecutive weeks"
+          runbook: "docs/runbooks/RUNBOOK.md#predictiondrift"
+      - alert: PerformanceDrift
+        expr: pfo_drift{monitor="paper_sharpe_63d_minus_floor"} < 0
+        labels: {severity: page}
+        annotations:
+          summary: "63-day paper Sharpe below the 5th percentile of the backtest"
+          runbook: "docs/runbooks/RUNBOOK.md#performancedrift"

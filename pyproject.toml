@@ -68,6 +68,12 @@ pfo-phase3 = "pfo.reports.phase3:main"
 pfo-phase4 = "pfo.reports.phase4:main"
 pfo-phase5 = "pfo.reports.phase5:main"
 pfo-router-serve = "pfo.router.service:main"
+pfo-api = "pfo.api.app:serve_main"
+pfo-worker = "pfo.api.app:worker_main"
+pfo-api-key = "pfo.api.auth:new_key_cli"
+pfo-loadtest = "pfo.loadtest:main"
+pfo-phase6 = "pfo.reports.phase6:main"
+pfo-pipeline = "pfo.pipeline:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

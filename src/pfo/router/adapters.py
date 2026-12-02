@@ -168,18 +168,81 @@ class DWaveAdapter:
 
 
 # ---------------------------------------------------------------------- continuous adapters
+class ClarabelQPAdapter:
+    """Class MV as a QP handed straight to Clarabel (no modelling layer: ~1 ms for N = 100).
+
+    min 1/2 w'(gamma Sigma)w - mu'w + kappa 1't   s.t.  1'w = 1,  lo <= w <= hi,  -t <= w - w0 <= t.
+    """
+
+    name = "clarabel_qp"
+
+    def __init__(self) -> None:
+        try:
+            import clarabel  # noqa: F401
+
+            self._ok = True
+        except ImportError:  # pragma: no cover
+            self._ok = False
+
+    def capabilities(self) -> Capabilities:
+        return Capabilities("convex", ("MV",) if self._ok else (), deterministic=True)
+
+    def estimate(self, ctx: Context) -> Estimate:
+        return Estimate(0.002 + 2e-7 * ctx.problem.n_assets**2)
+
+    def solve(self, ctx: Context, seed: int, time_limit_s: float) -> RawSolve:
+        import clarabel
+        from scipy import sparse as sp
+
+        p = ctx.problem
+        a = p.arrays()
+        n = p.n_assets
+        sig = 0.5 * (a["sigma"] + a["sigma"].T)
+        tv = p.turnover_kappa > 0
+        m = 2 * n if tv else n
+        P = sp.lil_matrix((m, m))
+        P[:n, :n] = p.risk_aversion * sig
+        P = sp.triu(sp.csc_matrix(P), format="csc")
+        q = np.concatenate([-a["mu"], np.full(n, p.turnover_kappa)]) if tv else -a["mu"]
+        eye = sp.identity(n, format="csc")
+        rows = [sp.hstack([sp.csc_matrix(np.ones((1, n))), sp.csc_matrix((1, m - n))]) if tv else
+                sp.csc_matrix(np.ones((1, n)))]
+        b = [np.ones(1)]
+        z = sp.csc_matrix((n, n))
+        if tv:
+            rows += [sp.hstack([eye, z]), sp.hstack([-eye, z]), sp.hstack([eye, -eye]), sp.hstack([-eye, -eye])]
+            b += [np.full(n, p.upper), np.full(n, -p.lower), a["w0"], -a["w0"]]
+        else:
+            rows += [eye, -eye]
+            b += [np.full(n, p.upper), np.full(n, -p.lower)]
+        A = sp.vstack(rows, format="csc")
+        bb = np.concatenate(b)
+        st = clarabel.DefaultSettings()
+        st.verbose = False
+        st.time_limit = float(min(time_limit_s, 60.0))
+        t0 = time.perf_counter()
+        sol = clarabel.DefaultSolver(P, q, A, bb, [clarabel.ZeroConeT(1), clarabel.NonnegativeConeT(len(bb) - 1)], st
+                                     ).solve()
+        sec = time.perf_counter() - t0
+        status = str(sol.status)
+        if "Solved" not in status:
+            return RawSolve(np.zeros((0, n)), sec, backend=self.name, info={"status": status})
+        x = _project(np.asarray(sol.x[:n], float), p.lower, p.upper)[None]
+        return RawSolve(x, sec, backend=self.name, info={"status": status, "iterations": int(sol.iterations)})
+
+
 class ConvexAdapter:
     """Class MV through cvxpy with one named conic / QP backend."""
 
     def __init__(self, backend: str) -> None:
-        self.backend = backend
-        self.name = f"cvx_{backend.lower()}"
-
-    def capabilities(self) -> Capabilities:
         import cvxpy as cp
 
-        ok = self.backend in cp.installed_solvers()
-        return Capabilities("convex", ("MV",) if ok else (), deterministic=True)
+        self.backend = backend
+        self.name = f"cvx_{backend.lower()}"
+        self._ok = backend in cp.installed_solvers()  # cached: the lookup costs ~10 ms per call
+
+    def capabilities(self) -> Capabilities:
+        return Capabilities("convex", ("MV",) if self._ok else (), deterministic=True)
 
     def estimate(self, ctx: Context) -> Estimate:
         return Estimate(0.02 + 1e-5 * ctx.problem.n_assets**2)
@@ -197,8 +260,11 @@ class ConvexAdapter:
             obj = obj + p.turnover_kappa * cp.norm1(w - a["w0"])
         prob = cp.Problem(cp.Minimize(obj), [cp.sum(w) == 1, w >= p.lower, w <= p.upper])
         t0 = time.perf_counter()
+        limit = float(min(time_limit_s, 60.0))
+        opts = {"CLARABEL": {"time_limit": limit}, "OSQP": {"time_limit": limit}, "SCS": {"time_limit_secs": limit},
+                "HIGHS": {"time_limit": limit}}.get(self.backend, {})
         try:
-            prob.solve(solver=self.backend)
+            prob.solve(solver=self.backend, **opts)
             x = np.asarray(w.value, float)[None] if w.value is not None else np.zeros((0, n))
             status = prob.status
         except Exception as e:  # solver failure is a result, the router falls back
@@ -246,7 +312,8 @@ def default_adapters(scip_time_s: float = 10.0, include_hardware: bool = True) -
         SamplerAdapter("bf_dcqo_open", "gate_model_sim", lambda c, seed: Q.bf_dcqo(
             c, s["bf_dcqo_open"]["iterations"], s["bf_dcqo_open"]["steps"], shots=s["bf_dcqo_open"]["shots"],
             seed=seed), max_vars=s["bf_dcqo_open"]["max_qubits"], prior_s=2.0),
-        ConvexAdapter("CLARABEL"), ConvexAdapter("OSQP"), ConvexAdapter("SCS"), ConvexAdapter("HIGHS"),
+        # HiGHS is not registered: its QP path looped without returning on MV problems with turnover (Phase 6 drills)
+        ClarabelQPAdapter(), ConvexAdapter("CLARABEL"), ConvexAdapter("OSQP"), ConvexAdapter("SCS"),
     ]
     if include_hardware:
         out += [DWaveAdapter("hybrid_cqm"), DWaveAdapter("qpu")]

@@ -594,6 +594,146 @@
       }
     },
     {
+      "label": "Phase 6: load test + drills + paper replay (synthetic, ~6 min)",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "phase6-smoke"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\tasks.ps1",
+          "phase6-smoke"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Phase 6: report (real data, ~15-25 min)",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "phase6-report"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\tasks.ps1",
+          "phase6-report"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Phase 6: API v2 (port 8000)",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "serve"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\tasks.ps1",
+          "serve"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Phase 6: job worker",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "worker"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\tasks.ps1",
+          "worker"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Phase 6: load test",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "loadtest"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\tasks.ps1",
+          "loadtest"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
       "label": "Phase 0: leakage gate (real data)",
       "type": "process",
       "command": "make",
@@ -648,35 +788,6 @@
         "panel": "shared",
         "clear": true
       }
-    },
-    {
-      "label": "Run: API (uvicorn :8000)",
-      "type": "process",
-      "command": "make",
-      "args": [
-        "serve"
-      ],
-      "windows": {
-        "command": "powershell.exe",
-        "args": [
-          "-NoProfile",
-          "-ExecutionPolicy",
-          "Bypass",
-          "-File",
-          "${workspaceFolder}\\tasks.ps1",
-          "serve"
-        ]
-      },
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "problemMatcher": [],
-      "presentation": {
-        "reveal": "always",
-        "panel": "dedicated",
-        "clear": true
-      },
-      "isBackground": true
     },
     {
       "label": "Run: dashboard (streamlit :8501)",

@@ -25,7 +25,7 @@ Set-Location -Path $PSScriptRoot
 $env:PYTHONUTF8 = "1"                  # UTF-8 everywhere (Windows default is cp1252)
 $env:PYTHONIOENCODING = "utf-8"
 $env:MLFLOW_DISABLE_AGENT_HINT = "1"
-$Extras = @("--extra", "dev", "--extra", "rl", "--extra", "ml", "--extra", "serving", "--extra", "data", "--extra", "tsfm", "--extra", "quantum")
+$Extras = @("--extra", "dev", "--extra", "rl", "--extra", "ml", "--extra", "serving", "--extra", "data", "--extra", "tsfm", "--extra", "quantum", "--extra", "dashboard")
 
 function Invoke-Step([string] $Exe, [string[]] $Arguments) {
     Write-Host ">> $Exe $($Arguments -join ' ')" -ForegroundColor Cyan
@@ -87,7 +87,12 @@ $Tasks = [ordered]@{
     "phase5-report"   = "Phase 5 pre-registered router evaluation on real instances (~15-40 min, resumable; --quick ~3 min)"
     "router-serve"    = "Solver Router service on http://127.0.0.1:8010 (set `$env:API_KEY first)"
     "train"           = "train PPO + SAC (needs MLflow at MLFLOW_TRACKING_URI)"
-    "serve"           = "run the API on http://localhost:8000"
+    "serve"           = "API v2 on http://127.0.0.1:8000 with one embedded job worker (set `$env:API_KEY first)"
+    "worker"          = "job worker (separate process, pool cpu)"
+    "phase6-smoke"    = "Phase 6 load test + alert drills + paper replay on synthetic data (~6 min)"
+    "phase6-report"   = "Phase 6 on real curated data (A, B): load test, drills, paper replay, promotion (~15-25 min)"
+    "loadtest"        = "load test of a local API v2 against the SLOs"
+    "pipeline-daily"  = "daily pipeline without data refresh: paper trading, drift monitors, snapshot"
     "dashboard"       = "run the Streamlit dashboard on http://localhost:8501"
     "mlflow"          = "start only the MLflow server container (Docker Desktop)"
     "up"              = "docker compose up --build (Docker Desktop)"
@@ -188,7 +193,16 @@ switch ($Task) {
         Invoke-UvRun @("python", "-m", "models.rl_agent.train_agent", "--algo", "ppo")
         Invoke-UvRun @("python", "-m", "models.rl_agent.train_agent", "--algo", "sac")
     }
-    "serve"     { Invoke-UvRun @("uvicorn", "serving.main:app", "--host", "127.0.0.1", "--port", "8000", "--reload") }
+    "serve"     { $env:PFO_EMBEDDED_WORKERS = "1"; Invoke-UvRun (@("pfo-api") + $Extra) }
+    "worker"    { Invoke-UvRun (@("pfo-worker", "--pool", "cpu") + $Extra) }
+    "phase6-smoke" {
+        Invoke-UvRun (@("pfo-phase6", "--source", "synthetic", "--quick", "--out", "reports/phase6/synthetic") + $Extra)
+    }
+    "phase6-report" {
+        Invoke-UvRun (@("pfo-phase6", "--source", "curated", "--out", "reports/phase6/real") + $Extra)
+    }
+    "loadtest"  { Invoke-UvRun (@("pfo-loadtest") + $Extra) }
+    "pipeline-daily" { Invoke-UvRun (@("pfo-pipeline", "daily", "--no-refresh") + $Extra) }
     "dashboard" { Invoke-UvRun @("streamlit", "run", "dashboard/app.py") }
     "mlflow"    { Invoke-Step "docker" @("compose", "up", "-d", "--build", "mlflow") }
     "up"        { Invoke-Step "docker" @("compose", "up", "--build") }

@@ -10,7 +10,7 @@ sub-folder with three things:
 | `phaseN/PHASEn_HOW_TO_RUN.md` | Instructions to run **that phase only** on your machine (Windows / VS Code first). |
 | `phaseN/artifacts/` | Small outputs of the phase (reports, JSON, CI logs). Data and models are regenerated, never committed. |
 
-Current files: [`phase0/PHASE0_RUNLOG.md`](phase0/PHASE0_RUNLOG.md) · [`phase0/PHASE0_HOW_TO_RUN.md`](phase0/PHASE0_HOW_TO_RUN.md) · [`phase1/PHASE1_RUNLOG.md`](phase1/PHASE1_RUNLOG.md) · [`phase1/PHASE1_HOW_TO_RUN.md`](phase1/PHASE1_HOW_TO_RUN.md) · [`phase2/PHASE2_RUNLOG.md`](phase2/PHASE2_RUNLOG.md) · [`phase2/PHASE2_HOW_TO_RUN.md`](phase2/PHASE2_HOW_TO_RUN.md) · [`phase3/PHASE3_RUNLOG.md`](phase3/PHASE3_RUNLOG.md) · [`phase3/PHASE3_HOW_TO_RUN.md`](phase3/PHASE3_HOW_TO_RUN.md) · [`phase4/PHASE4_RUNLOG.md`](phase4/PHASE4_RUNLOG.md) · [`phase4/PHASE4_HOW_TO_RUN.md`](phase4/PHASE4_HOW_TO_RUN.md) · [`phase5/PHASE5_RUNLOG.md`](phase5/PHASE5_RUNLOG.md) · [`phase5/PHASE5_HOW_TO_RUN.md`](phase5/PHASE5_HOW_TO_RUN.md)
+Current files: [`phase0/PHASE0_RUNLOG.md`](phase0/PHASE0_RUNLOG.md) · [`phase0/PHASE0_HOW_TO_RUN.md`](phase0/PHASE0_HOW_TO_RUN.md) · [`phase1/PHASE1_RUNLOG.md`](phase1/PHASE1_RUNLOG.md) · [`phase1/PHASE1_HOW_TO_RUN.md`](phase1/PHASE1_HOW_TO_RUN.md) · [`phase2/PHASE2_RUNLOG.md`](phase2/PHASE2_RUNLOG.md) · [`phase2/PHASE2_HOW_TO_RUN.md`](phase2/PHASE2_HOW_TO_RUN.md) · [`phase3/PHASE3_RUNLOG.md`](phase3/PHASE3_RUNLOG.md) · [`phase3/PHASE3_HOW_TO_RUN.md`](phase3/PHASE3_HOW_TO_RUN.md) · [`phase4/PHASE4_RUNLOG.md`](phase4/PHASE4_RUNLOG.md) · [`phase4/PHASE4_HOW_TO_RUN.md`](phase4/PHASE4_HOW_TO_RUN.md) · [`phase5/PHASE5_RUNLOG.md`](phase5/PHASE5_RUNLOG.md) · [`phase5/PHASE5_HOW_TO_RUN.md`](phase5/PHASE5_HOW_TO_RUN.md) · [`phase6/PHASE6_RUNLOG.md`](phase6/PHASE6_RUNLOG.md) · [`phase6/PHASE6_HOW_TO_RUN.md`](phase6/PHASE6_HOW_TO_RUN.md)
 
 A consolidated `COMPLETE_RUNLOG.md` is written at the end of Phase 7.
 
@@ -43,7 +43,7 @@ main ─┬─ phase0 ─► merged 2026-12-01
 | 3 Classical & RL | 9–10 | `phase3` | Convex/robust/CVaR/HRP/BL/MIQP; redesigned RL | Strategy CPCV report with DSR/PBO | ✅ exit gate passed on real data (holdout locked from 2025-12-01); RQ1 and RQ2 answered: no significant gain over 1/N; CI green; run locally by the user; **merged to `main` 2026-12-02** |
 | 4 Quantum track | 11–14 | `phase4` | IR compiler, QUBO/HUBO, simulators, hardware | Pre-registered benchmark executed | ✅ exit gate passed on real instances (36 instances × 30 seeds, pre-registration hash 24e3e187…); RQ3: no quantum or quantum-inspired advantage; hardware not run (no credentials); CI green; user's local run PASS; merged to `main` |
 | 5 Solver Router | 15–16 | `phase5` | Adapters, race/learned policies, certificates | Router regret target met | ✅ exit gate passed on real held-out instances (median regret 0.000 %, 100 % within 1 %, 0 infeasible, CPU 0.45 s vs 9.34 s race-all); the safety net alone is as good; CI green; user's local run PASS; merged to `main` |
-| 6 Production | 17–18 | `phase6` | API v2, async jobs, MLOps, monitoring, paper trading | Load test meets SLOs; alert drills pass | ⏳ |
+| 6 Production | 17–18 | `phase6` | API v2, async jobs, MLOps, monitoring, paper trading | Load test meets SLOs; alert drills pass | 🔄 built, CI + real-data run in progress |
 | 7 Validate & publish | 19–20 | `phase7` | Holdout unlock, reports, docs, demo | Acceptance criteria signed off | ⏳ |
 
 ## Platforms

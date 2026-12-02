@@ -18,7 +18,7 @@ jobs:
   lint-test:
     name: Lint, type-check, leakage gate, tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -86,6 +86,11 @@ jobs:
           pfo-phase5 --source synthetic --quick --per-class-train 4 --per-class-heldout 2 --jobs 2 --out ci-artifacts/phase5_smoke
           grep -q "Router regret target met on held-out instances: \*\*PASS" ci-artifacts/phase5_smoke/report.md
 
+      - name: Phase 6 smoke run (paper replay, promotion drill, alert drills, load test of API v2)
+        run: |
+          pfo-phase6 --source synthetic --quick --server-workers 2 --out ci-artifacts/phase6_smoke
+          grep -q "Load test meets SLOs; alert drills pass: \*\*PASS" ci-artifacts/phase6_smoke/report.md
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -97,7 +102,7 @@ jobs:
   windows:
     name: Windows (tasks.ps1, as run from VS Code)
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       PYTHONUTF8: "1"
     steps:
@@ -159,11 +164,18 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase5-smoke --per-class-train 4 --per-class-heldout 2 --jobs 2
           if (-not (Select-String -Path reports\phase5\synthetic\report.md -Pattern "held-out instances: \*\*PASS" -Quiet)) { exit 1 }
 
+      - name: tasks.ps1 phase6-smoke  (API v2, drills, paper replay, load test on Windows)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase6-smoke --server-workers 2
+          Get-Content reports\phase6\synthetic\report.md -TotalCount 20
+          if (-not (Select-String -Path reports\phase6\synthetic\report.md -Pattern "alert drills pass: \*\*PASS" -Quiet)) { exit 1 }
+
   docker:
     name: Docker build + smoke test
     runs-on: ubuntu-latest
     needs: lint-test
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -178,16 +190,46 @@ jobs:
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
-      - name: API smoke test (/health, fail-closed auth)
+      - name: API v2 smoke test (/health, fail-closed hashed-key auth, sync solve, async job, /metrics)
         run: |
-          docker run -d --name api -e API_KEY=ci-key -e MLFLOW_TRACKING_URI=http://127.0.0.1:9 -p 8000:8000 portfolio-api:ci
-          for i in $(seq 1 30); do curl -fsS http://localhost:8000/health && break; sleep 2; done
-          curl -fsS http://localhost:8000/health
-          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/predict -H 'Content-Type: application/json' -d '{"tickers":["AAPL","MSFT"]}')" = "401"
-          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/retrain/status -H 'X-API-Key: ci-key')" = "200"
+          docker run -d --name api -e API_KEY=ci-key -e PFO_EMBEDDED_WORKERS=1 -p 8000:8000 portfolio-api:ci
+          for i in $(seq 1 60); do curl -fsS http://localhost:8000/health && break; sleep 2; done
+          curl -fsS http://localhost:8000/ready
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/v2/solvers)" = "401"
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/v2/solvers -H 'X-API-Key: ci-key')" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/v2/optimize -H 'X-API-Key: ci-key' \
+                 -H 'Content-Type: application/json' -d '{"problem_ref": "P1_N10_r0_global_2019-06-28", "sla": {"mode": "fast"}}')" = "200"
+          curl -fsS localhost:8000/metrics | grep -q pfo_router_requests_total
           docker exec api sh -c 'test ! -e /app/.env'  # no secrets baked into the image
           docker logs api | tail -20
+
+      - name: Staging SLO check - load test against the container (4 uvicorn workers)
+        run: |
+          docker run --rm --network host -e API_KEY=ci-key -e PFO_RATE_LIMIT_RPS=100000 \
+            --entrypoint pfo-loadtest portfolio-api:ci --url http://127.0.0.1:8000 --duration 30 --out /tmp/loadtest.json \
+            || echo "::warning::container load test missed an SLO (see output)"
           docker rm -f api
+
+      - name: Alert rules unit tests (promtool)
+        run: |
+          docker run --rm -v "$PWD":/w -w /w --entrypoint promtool prom/prometheus:v2.53.0 check rules mlops/monitoring/alerts.yml
+          docker run --rm -v "$PWD":/w -w /w --entrypoint promtool prom/prometheus:v2.53.0 test rules tests/alerts/rules_test.yml
+
+      - name: Image vulnerability scan (Trivy, report only)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: portfolio-api:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+          format: table
+
+      - name: SBOM (SPDX)
+        uses: anchore/sbom-action@v0
+        with:
+          image: portfolio-api:ci
+          format: spdx-json
+          artifact-name: portfolio-api.sbom.spdx.json
 
       - name: Build dashboard image
         uses: docker/build-push-action@v6

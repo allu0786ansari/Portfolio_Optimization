@@ -1,7 +1,7 @@
-.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data curate features phase1-smoke phase1-report phase2-smoke phase2-report phase3-smoke phase3-report phase4-smoke phase4-report phase5-smoke phase5-report router-serve data-version train backtest serve dashboard up down logs clean
+.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data curate features phase1-smoke phase1-report phase2-smoke phase2-report phase3-smoke phase3-report phase4-smoke phase4-report phase5-smoke phase5-report router-serve phase6-smoke phase6-report worker loadtest pipeline-daily data-version train backtest serve dashboard up down logs clean
 
 UV ?= uv
-EXTRAS = --extra dev --extra rl --extra ml --extra serving --extra data --extra tsfm --extra quantum
+EXTRAS = --extra dev --extra rl --extra ml --extra serving --extra data --extra tsfm --extra quantum --extra dashboard
 export MLFLOW_DISABLE_AGENT_HINT=1
 
 help:            ## list targets
@@ -96,8 +96,23 @@ train:           ## train PPO + SAC (needs MLflow at $$MLFLOW_TRACKING_URI)
 
 backtest: phase0-baseline
 
-serve:
-	$(UV) run uvicorn serving.main:app --host 0.0.0.0 --port 8000 --reload
+serve:           ## API v2 on http://127.0.0.1:8000 with one embedded job worker (needs API_KEY)
+	PFO_EMBEDDED_WORKERS=1 $(UV) run pfo-api
+
+worker:          ## job worker (separate process; pool cpu)
+	$(UV) run pfo-worker --pool cpu
+
+phase6-smoke:    ## Phase 6 load test + alert drills + paper replay on synthetic data (~6 min)
+	$(UV) run pfo-phase6 --source synthetic --quick --out reports/phase6/synthetic
+
+phase6-report:   ## Phase 6 on real curated data (A, B) (~15-25 min)
+	$(UV) run pfo-phase6 --source curated --out reports/phase6/real
+
+loadtest:        ## load test of a local API v2 against the SLOs
+	$(UV) run pfo-loadtest
+
+pipeline-daily:  ## daily pipeline without data refresh (paper trading, drift monitors, snapshot)
+	$(UV) run pfo-pipeline daily --no-refresh
 
 dashboard:
 	$(UV) run streamlit run dashboard/app.py
