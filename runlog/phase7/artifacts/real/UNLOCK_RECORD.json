@@ -1,0 +1,9 @@
+{
+  "unlocked_utc": "2026-12-02T19:29:29+00:00",
+  "commit": "fd00e378bc57bdadd36174b7635c43f987a00672",
+  "prereg_sha256": "610cb070d962216990acda23a53465ce517c40b49f38608eaa753575160c5b40",
+  "holdout_sha256": "00ee2fb3d57394a2010f85e81c8422c48e0c9f86c5e3c49087ab383caa904ee0",
+  "reproduction": false,
+  "github_run": "46950750218",
+  "completed_utc": "2026-12-02T19:52:36+00:00"
+}
