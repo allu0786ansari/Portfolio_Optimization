@@ -19,7 +19,7 @@ jobs:
   lint-test:
     name: Lint, type-check, leakage gate, tests
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
 
@@ -93,6 +93,15 @@ jobs:
           sed -n '1,40p' ci-artifacts/phase6_smoke/report.md
           grep -q "Load test meets SLOs; alert drills pass: \*\*PASS" ci-artifacts/phase6_smoke/report.md
 
+      - name: Phase 7 smoke run (holdout validation pipeline on synthetic data - no unlock)
+        run: |
+          pfo-phase7 --source synthetic --quick --universe A C --jobs 2 --out ci-artifacts/phase7_smoke
+          grep -q "every prediction evaluated: \*\*PASS" ci-artifacts/phase7_smoke/report.md
+          test ! -f ci-artifacts/phase7_smoke/UNLOCK_RECORD.json
+
+      - name: README generated from artifacts is up to date (ADR-06)
+        run: pfo-readme --check
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -104,7 +113,7 @@ jobs:
   windows:
     name: Windows (tasks.ps1, as run from VS Code)
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       PYTHONUTF8: "1"
     steps:
@@ -172,6 +181,12 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase6-smoke --server-workers 2
           Get-Content reports\phase6\synthetic\report.md -TotalCount 40
           if (-not (Select-String -Path reports\phase6\synthetic\report.md -Pattern "alert drills pass: \*\*PASS" -Quiet)) { exit 1 }
+
+      - name: tasks.ps1 phase7-smoke  (validation pipeline on Windows, synthetic, no unlock)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\tasks.ps1 phase7-smoke --universe A C --jobs 2
+          if (-not (Select-String -Path reports\phase7\synthetic\report.md -Pattern "every prediction evaluated: \*\*PASS" -Quiet)) { exit 1 }
 
   docker:
     name: Docker build + smoke test

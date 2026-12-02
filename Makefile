@@ -1,4 +1,4 @@
-.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data curate features phase1-smoke phase1-report phase2-smoke phase2-report phase3-smoke phase3-report phase4-smoke phase4-report phase5-smoke phase5-report router-serve phase6-smoke phase6-report worker loadtest pipeline-daily data-version train backtest serve dashboard up down logs clean
+.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data curate features phase1-smoke phase1-report phase2-smoke phase2-report phase3-smoke phase3-report phase4-smoke phase4-report phase5-smoke phase5-report router-serve phase6-smoke phase6-report phase7-smoke phase7-report readme readme-check worker loadtest pipeline-daily data-version train backtest serve dashboard up down logs clean
 
 UV ?= uv
 EXTRAS = --extra dev --extra rl --extra ml --extra serving --extra data --extra tsfm --extra quantum --extra dashboard
@@ -107,6 +107,18 @@ phase6-smoke:    ## Phase 6 load test + alert drills + paper replay on synthetic
 
 phase6-report:   ## Phase 6 on real curated data (A, B) (~15-25 min)
 	$(UV) run pfo-phase6 --source curated --out reports/phase6/real
+
+phase7-smoke:    ## Phase 7 validation pipeline on synthetic data (no unlock) (~15 min)
+	$(UV) run pfo-phase7 --source synthetic --quick --out reports/phase7/synthetic
+
+phase7-report:   ## reproduce the one-time holdout validation (needs the committed unlock record) (~1-2 h)
+	$(UV) run pfo-phase7 --source curated --out reports/phase7/real
+
+readme:          ## regenerate the README results blocks from runlog artifacts
+	$(UV) run pfo-readme
+
+readme-check:    ## fail if README.md is out of date with the artifacts
+	$(UV) run pfo-readme --check
 
 loadtest:        ## load test of a local API v2 against the SLOs
 	$(UV) run pfo-loadtest

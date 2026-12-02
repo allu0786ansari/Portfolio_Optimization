@@ -73,6 +73,8 @@ pfo-worker = "pfo.api.app:worker_main"
 pfo-api-key = "pfo.api.auth:new_key_cli"
 pfo-loadtest = "pfo.loadtest:main"
 pfo-phase6 = "pfo.reports.phase6:main"
+pfo-phase7 = "pfo.reports.phase7:main"
+pfo-readme = "pfo.reports.readme:main"
 pfo-pipeline = "pfo.pipeline:main"
 
 [tool.setuptools.packages.find]

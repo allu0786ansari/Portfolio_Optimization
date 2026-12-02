@@ -1,0 +1,120 @@
+name: Phase 7 - one-time holdout validation
+
+# The locked holdout (config/holdout.json, 2025-12-01 -> 2026-11-30) is opened ONCE, here, under the
+# pre-registration config/validation_prereg.json (sha256 recorded). Manual trigger only - never on push.
+# The unlock record is committed even if the run fails, so every look at the holdout is on record; a later
+# run with the same pre-registration is labelled a reproduction, one with a different pre-registration is refused.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First date to download"
+        default: "2010-01-01"
+
+permissions:
+  contents: write   # commits runlog/phase7/artifacts/real/ (results + UNLOCK_RECORD.json)
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: phase7-validation
+  cancel-in-progress: false   # never cancel a run that has opened the holdout
+
+env:
+  UV_VERSION: "0.11.32"
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+  START: ${{ github.event.inputs.start || '2010-01-01' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install locked deps
+        run: |
+          bash scripts/install_deps.sh "dev rl ml serving data quantum dashboard"
+          uv pip install --system --no-deps -e .
+          mkdir -p reports/phase7
+
+      - name: 0. Pre-registration and holdout lock unchanged
+        run: |
+          sha256sum config/validation_prereg.json config/holdout.json | tee reports/phase7/prereg_sha.txt
+          python - <<'PY'
+          import hashlib, json, pathlib
+          from pfo import holdout
+          holdout.holdout_start()  # raises if config/holdout.json changed
+          print("holdout lock ok", holdout.LOCK_SHA256[:12])
+          PY
+
+      - name: 1. Fresh download, curation, features (all universes, through today)
+        run: |
+          pfo-download --universe both --start "$START" 2>&1 | tee reports/phase7/download_log.txt
+          pfo-curate --universe A B C 2>&1 | tee reports/phase7/curate_log.txt
+          pfo-features --universe A B C 2>&1 | tee reports/phase7/features_log.txt
+
+      - name: 2. Leakage gates (all phases) and tests - holdout still locked here
+        env:
+          API_KEY: ci-test-key
+        run: |
+          pytest tests/leakage -m leakage -q | tee reports/phase7/pytest_leakage.txt
+          pytest tests -q -m "not slow" | tee reports/phase7/pytest_all.txt
+
+      - name: 3. Unlock the holdout once and run the pre-registered validation
+        id: validate
+        run: pfo-phase7 --source curated --unlock --jobs 4 --out reports/phase7/real 2>&1 | tee reports/phase7/phase7_log.txt
+
+      - name: Job summary
+        if: always()
+        run: |
+          { echo "## Phase 7 holdout validation"; echo; cat reports/phase7/real/report.md 2>/dev/null || echo "report did not finish"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 4. Commit outputs and the unlock record (always, once the holdout was opened)
+        if: always()
+        run: |
+          [ -f reports/phase7/real/UNLOCK_RECORD.json ] || { echo "holdout not opened - nothing to record"; exit 0; }
+          DEST=runlog/phase7/artifacts/real
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          cp reports/phase7/real/UNLOCK_RECORD.json "$DEST"/
+          cp reports/phase7/real/report.md reports/phase7/real/summary.json "$DEST"/ 2>/dev/null || true
+          cp reports/phase7/real/router_holdout_*.csv reports/phase7/real/paper_holdout_monitors_*.csv "$DEST"/ 2>/dev/null || true
+          for u in nifty sp500 global; do
+            [ -d reports/phase7/real/$u ] && mkdir -p "$DEST/$u" && cp reports/phase7/real/$u/*.csv "$DEST/$u"/ || true
+          done
+          cp data/raw/_manifest.json "$DEST"/data_manifest.json || true
+          cp config/validation_prereg.json reports/phase7/prereg_sha.txt reports/phase7/pytest_*.txt "$DEST"/ || true
+          for f in download_log curate_log features_log phase7_log; do
+            sed 's/\x1b\[[0-9;]*m//g' reports/phase7/$f.txt > "$DEST/$f.txt" || true
+          done
+          {
+            echo "run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo "commit: ${{ github.sha }}"
+            echo "validate_step: ${{ steps.validate.outcome }}"
+            echo "finished_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > "$DEST"/RUN_INFO.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$DEST"
+          git commit -m "phase7: holdout validation outputs + unlock record (workflow run ${{ github.run_id }})" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: 5. Acceptance gate - ran against the pre-registration, V6 holds, V1-V5 evaluated
+        run: python -c "import json,sys; g=json.load(open('reports/phase7/real/summary.json'))['gate']; print(g); sys.exit(0 if g['passed'] else 1)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase7-validation-reports
+          path: reports/phase7/

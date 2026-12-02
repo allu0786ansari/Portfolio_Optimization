@@ -10,7 +10,7 @@ sub-folder with three things:
 | `phaseN/PHASEn_HOW_TO_RUN.md` | Instructions to run **that phase only** on your machine (Windows / VS Code first). |
 | `phaseN/artifacts/` | Small outputs of the phase (reports, JSON, CI logs). Data and models are regenerated, never committed. |
 
-Current files: [`phase0/PHASE0_RUNLOG.md`](phase0/PHASE0_RUNLOG.md) · [`phase0/PHASE0_HOW_TO_RUN.md`](phase0/PHASE0_HOW_TO_RUN.md) · [`phase1/PHASE1_RUNLOG.md`](phase1/PHASE1_RUNLOG.md) · [`phase1/PHASE1_HOW_TO_RUN.md`](phase1/PHASE1_HOW_TO_RUN.md) · [`phase2/PHASE2_RUNLOG.md`](phase2/PHASE2_RUNLOG.md) · [`phase2/PHASE2_HOW_TO_RUN.md`](phase2/PHASE2_HOW_TO_RUN.md) · [`phase3/PHASE3_RUNLOG.md`](phase3/PHASE3_RUNLOG.md) · [`phase3/PHASE3_HOW_TO_RUN.md`](phase3/PHASE3_HOW_TO_RUN.md) · [`phase4/PHASE4_RUNLOG.md`](phase4/PHASE4_RUNLOG.md) · [`phase4/PHASE4_HOW_TO_RUN.md`](phase4/PHASE4_HOW_TO_RUN.md) · [`phase5/PHASE5_RUNLOG.md`](phase5/PHASE5_RUNLOG.md) · [`phase5/PHASE5_HOW_TO_RUN.md`](phase5/PHASE5_HOW_TO_RUN.md) · [`phase6/PHASE6_RUNLOG.md`](phase6/PHASE6_RUNLOG.md) · [`phase6/PHASE6_HOW_TO_RUN.md`](phase6/PHASE6_HOW_TO_RUN.md)
+Current files: [`phase0/PHASE0_RUNLOG.md`](phase0/PHASE0_RUNLOG.md) · [`phase0/PHASE0_HOW_TO_RUN.md`](phase0/PHASE0_HOW_TO_RUN.md) · [`phase1/PHASE1_RUNLOG.md`](phase1/PHASE1_RUNLOG.md) · [`phase1/PHASE1_HOW_TO_RUN.md`](phase1/PHASE1_HOW_TO_RUN.md) · [`phase2/PHASE2_RUNLOG.md`](phase2/PHASE2_RUNLOG.md) · [`phase2/PHASE2_HOW_TO_RUN.md`](phase2/PHASE2_HOW_TO_RUN.md) · [`phase3/PHASE3_RUNLOG.md`](phase3/PHASE3_RUNLOG.md) · [`phase3/PHASE3_HOW_TO_RUN.md`](phase3/PHASE3_HOW_TO_RUN.md) · [`phase4/PHASE4_RUNLOG.md`](phase4/PHASE4_RUNLOG.md) · [`phase4/PHASE4_HOW_TO_RUN.md`](phase4/PHASE4_HOW_TO_RUN.md) · [`phase5/PHASE5_RUNLOG.md`](phase5/PHASE5_RUNLOG.md) · [`phase5/PHASE5_HOW_TO_RUN.md`](phase5/PHASE5_HOW_TO_RUN.md) · [`phase6/PHASE6_RUNLOG.md`](phase6/PHASE6_RUNLOG.md) · [`phase6/PHASE6_HOW_TO_RUN.md`](phase6/PHASE6_HOW_TO_RUN.md) · [`phase7/PHASE7_RUNLOG.md`](phase7/PHASE7_RUNLOG.md) · [`phase7/PHASE7_HOW_TO_RUN.md`](phase7/PHASE7_HOW_TO_RUN.md)
 
 A consolidated `COMPLETE_RUNLOG.md` is written at the end of Phase 7.
 
@@ -45,7 +45,7 @@ main ─┬─ phase0 ─► merged 2026-12-01
 | 4 Quantum track | 11–14 | `phase4` | IR compiler, QUBO/HUBO, simulators, hardware | Pre-registered benchmark executed | ✅ exit gate passed on real instances (36 instances × 30 seeds, pre-registration hash 24e3e187…); RQ3: no quantum or quantum-inspired advantage; hardware not run (no credentials); CI green; user's local run PASS; merged to `main` |
 | 5 Solver Router | 15–16 | `phase5` | Adapters, race/learned policies, certificates | Router regret target met | ✅ exit gate passed on real held-out instances (median regret 0.000 %, 100 % within 1 %, 0 infeasible, CPU 0.45 s vs 9.34 s race-all); the safety net alone is as good; CI green; user's local run PASS; merged to `main` |
 | 6 Production | 17–18 | `phase6` | API v2, async jobs, MLOps, monitoring, paper trading | Load test meets SLOs; alert drills pass | ✅ exit gate passed on real data (classical p50 12 ms / p99 71 ms, job status p99 12 ms, 0 errors; 8/8 alert drills); 2 promotion-safety bugs found by the real run and fixed; RQ5 yes within scope; CI green; user's local run PASS; merged to `main` |
-| 7 Validate & publish | 19–20 | `phase7` | Holdout unlock, reports, docs, demo | Acceptance criteria signed off | ⏳ |
+| 7 Validate & publish | 19–20 | `phase7` | Holdout unlock, reports, docs, demo | Acceptance criteria signed off | 🔄 in progress — pre-registration committed; validation code, README generator, docs and ADRs written; one-time real-data unlock via the GitHub workflow |
 
 ## Platforms
 
@@ -69,8 +69,8 @@ Phases are developed and run one at a time; each replaces the old v1 parts it co
 | 20 + 20 fixed v1 tickers (survivorship bias) | Phase 1 (candidate pools incl. former members + PIT eligibility) | ✅ done |
 | LSTM / ARIMA forecasting (`models/forecasting/`) | Phase 2 (`pfo.signals`: rules, Ridge, LightGBM, PatchTST, Chronos, ensemble, conformal) | ✅ done — deleted |
 | Markowitz / Black-Litterman (`models/classical/`) | Phase 3 (`pfo.optimizers`: MV, robust, CVaR, RP, HRP, BL, MIQP) | ✅ done — `models/classical/` kept only for the legacy v1 API until Phase 6 |
-| API, dashboard, Airflow, monitoring (`serving/`, `dashboard/`, `mlops/`) | Phase 0 (defect fixes) → Phase 6 (rebuild) | ✅ Phase 0 part done |
-| README, SYSTEM_DESIGN | Phase 7 | ⏳ |
+| API, dashboard, Airflow, monitoring (`serving/`, `dashboard/`, `mlops/`) | Phase 0 (defect fixes) → Phase 6 (rebuild) | ✅ done |
+| README, SYSTEM_DESIGN | Phase 7 (`pfo-readme`, `docs/SYSTEM_DESIGN.md`) | ✅ rewritten; README results generated from artifacts |
 
 ## Conventions
 
