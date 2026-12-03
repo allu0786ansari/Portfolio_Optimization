@@ -3,7 +3,8 @@
 One page per phase is in `runlog/phaseN/PHASEN_RUNLOG.md`; this file is the consolidated record: what was
 built, what each exit gate showed on real data, what went wrong and was fixed, and what the project concludes.
 Every number here comes from a committed artifact in `runlog/phaseN/artifacts/real/` (the README's results
-blocks are generated from the same files by `pfo-readme`).
+blocks are generated from the same files by `pfo-readme`). The cross-phase analysis is in
+[`docs/RESULTS.md`](../docs/RESULTS.md).
 
 ## Timeline
 

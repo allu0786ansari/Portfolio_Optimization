@@ -9,7 +9,8 @@ def test_readme_matches_the_artifacts():
 
 
 def test_generation_is_idempotent_and_keeps_hand_written_text():
-    doc = ("intro\n<!-- BEGIN GENERATED: results (x) -->\nSTALE-TEXT\n<!-- END GENERATED: results -->\nmiddle\n"
+    doc = ("intro\n<!-- BEGIN GENERATED: highlights (x) -->\n<!-- END GENERATED: highlights -->\n"
+           "<!-- BEGIN GENERATED: results (x) -->\nSTALE-TEXT\n<!-- END GENERATED: results -->\nmiddle\n"
            "<!-- BEGIN GENERATED: status (x) -->\n<!-- END GENERATED: status -->\n"
            "<!-- BEGIN GENERATED: provenance (x) -->\n<!-- END GENERATED: provenance -->\noutro\n")
     once = R.apply(doc, R.generate())

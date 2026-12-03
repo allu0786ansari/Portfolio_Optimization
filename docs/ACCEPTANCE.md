@@ -17,7 +17,7 @@ a named part is not; **not met** = not done, with the reason. Evidence paths are
 | Solver Router service | regret, feasibility and latency targets met; RQ4 answered | **Met** | `runlog/phase5/artifacts/real/`; re-confirmed on holdout instances (V4) |
 | Production stack | staging deployment | **Partial** | Docker Compose stack, container smoke test in CI and the load test on GitHub's Linux runners; no cloud staging environment |
 | | SLOs met in load tests; alert drills documented; RQ5 answered | **Met** | `runlog/phase6/artifacts/real/` (p50 12 ms, p99 71 ms, 0 errors; 8/8 drills); `docs/runbooks/RUNBOOK.md` |
-| Documentation | SYSTEM_DESIGN, model card, ADRs, runbooks; README generated from artifacts | **Met** | `docs/SYSTEM_DESIGN.md`, `docs/MODEL_CARD.md`, `docs/adr/`, `docs/runbooks/RUNBOOK.md`; `pfo-readme` + CI check `pfo-readme --check` |
+| Documentation | SYSTEM_DESIGN, model card, ADRs, runbooks; README generated from artifacts | **Met** | `docs/RESULTS.md` (results report), `docs/SYSTEM_DESIGN.md`, `docs/MODEL_CARD.md`, `docs/adr/`, `docs/runbooks/RUNBOOK.md`; `pfo-readme` + CI check `pfo-readme --check` |
 | Demo | 5-minute video: request → router decision → certified result → dashboard and monitoring | **Not met** | script ready in `docs/DEMO.md`; the recording needs the owner's screen |
 | Holdout validation (§12, Phase 7) | holdout opened once under pre-registration; final statistics; independent review | **Met** (automated part) | `runlog/phase7/artifacts/real/` — unlock record, gate PASS, V6 holds, 5/6 predictions hold; manual review items below |
 

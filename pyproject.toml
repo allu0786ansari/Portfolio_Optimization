@@ -55,6 +55,9 @@ dev = [
     "mypy>=1.13",
     "pre-commit>=4.0",
 ]
+docs = [
+    "matplotlib>=3.9",
+]
 
 [project.scripts]
 pfo-v1-baseline = "pfo.reports.v1_baseline:main"
@@ -75,6 +78,7 @@ pfo-loadtest = "pfo.loadtest:main"
 pfo-phase6 = "pfo.reports.phase6:main"
 pfo-phase7 = "pfo.reports.phase7:main"
 pfo-readme = "pfo.reports.readme:main"
+pfo-figures = "pfo.reports.figures:main"
 pfo-pipeline = "pfo.pipeline:main"
 
 [tool.setuptools.packages.find]
