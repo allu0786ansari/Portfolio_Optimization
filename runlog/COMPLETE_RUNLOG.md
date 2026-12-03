@@ -16,7 +16,7 @@ blocks are generated from the same files by `pfo-readme`).
 | 4 Quantum | 11–14 | 2026-12-02 | pre-registered benchmark executed | runs 46806168322, 46841127702 | 2026-12-02 |
 | 5 Router | 15–16 | 2026-12-02 | router regret target met | run 46881448126 | 2026-12-02 |
 | 6 Production | 17–18 | 2026-12-02 | load test meets SLOs; alert drills pass | run 46907498573 | 2026-12-02 |
-| 7 Validate & publish | 19–20 | 2026-12-02/03 | acceptance criteria signed off | run 46950750218 (holdout opened once) | after the owner's sign-off; tag `v2.0.0` |
+| 7 Validate & publish | 19–20 | 2026-12-02/03 | acceptance criteria signed off | run 46950750218 (holdout opened once) | 2026-12-03, tag `v2.0.0` |
 
 Every phase: built on its own branch from `main`; CI on Ubuntu and Windows on every push; real data downloaded
 fresh on GitHub Actions (Yahoo Finance is not reachable from the build sandbox) with outputs committed back;

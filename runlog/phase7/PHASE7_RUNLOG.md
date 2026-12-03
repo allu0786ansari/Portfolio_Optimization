@@ -5,7 +5,7 @@
 | Branch | `phase7` (from `main` @ `099316c`, after the Phase 6 merge) |
 | Dates | 2026-12-02 / 03 |
 | Exit gate (proposal §12, §21) | *Acceptance criteria signed off*; for the validation itself (pre-registered): the holdout ran once against the pre-registration, V6 holds, and V1–V5 are evaluated and reported |
-| Result | **Validation gate PASS on real data**, opened once: workflow run [46950750218](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46950750218), [report](artifacts/real/report.md), [unlock record](artifacts/real/UNLOCK_RECORD.json). V6 holds (max weight difference 0); **5 of 6 predictions hold**; V2 misses for one strategy in India. Acceptance matrix: [`docs/ACCEPTANCE.md`](../../docs/ACCEPTANCE.md) |
+| Result | **Merged to `main` and tagged `v2.0.0` (2026-12-03)** after the owner's local PASS. **Validation gate PASS on real data**, opened once: workflow run [46950750218](https://github.com/allu0786ansari/Portfolio_Optimization/actions/runs/46950750218), [report](artifacts/real/report.md), [unlock record](artifacts/real/UNLOCK_RECORD.json). V6 holds (max weight difference 0); **5 of 6 predictions hold**; V2 misses for one strategy in India. Acceptance matrix: [`docs/ACCEPTANCE.md`](../../docs/ACCEPTANCE.md) |
 | How to run | [`PHASE7_HOW_TO_RUN.md`](PHASE7_HOW_TO_RUN.md) |
 
 ## 0. Pre-registration and the unlock
@@ -119,3 +119,5 @@ No PerformanceDrift fired over the holdout in either universe.
 | 2026-12-02/03 | `pfo-phase7`, system-scale leakage test, `pfo-readme` + CI check, README v2, docs, workflow. Synthetic smoke (A, C, quick): gate PASS in 7 min 55 s. CI green on Linux (incl. the Phase 7 smoke and README check). |
 | 2026-12-03 00:30 | Unlock request `fd00e37` pushed; GitHub processed the push ~20 min late; the holdout was opened 00:59 IST and the validation finished 01:22 IST (19:29–19:52 UTC); gate PASS; outputs and unlock record committed (`7b7cd40`). |
 | 2026-12-03 | README regenerated from the new artifacts; model card, acceptance matrix, complete run log written. |
+| 2026-12-03 | Windows CI hung once in the Phase 6 service drill (intermittent; passed on re-run); tests now dump all thread stacks and exit after 10 min. CI green on Linux, Windows and Docker (`1dab2b7`). |
+| 2026-12-03 11:12 | **Owner's local run (Windows): PASS** (`check`, `phase7-smoke`, `readme-check`). Version 2.0.0, CHANGELOG; merged to `main`, tagged `v2.0.0`. |

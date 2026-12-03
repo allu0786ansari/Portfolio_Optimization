@@ -48,4 +48,7 @@ Automated items (`docs/validation/REVIEW_CHECKLIST.md`, sections A–C) passed i
 | D1 | README, model card and benchmark report claim nothing the artifacts do not show | | | |
 | D2 | limitations stated | | | |
 
+Release: the owner's local run passed on 2026-12-03 and the owner approved the merge; `v2.0.0` tagged.
+The manual review items above remain open for an independent reviewer.
+
 Owner acceptance of v2.0.0: ____________________ (name, date)
