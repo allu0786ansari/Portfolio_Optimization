@@ -25,7 +25,7 @@ Set-Location -Path $PSScriptRoot
 $env:PYTHONUTF8 = "1"                  # UTF-8 everywhere (Windows default is cp1252)
 $env:PYTHONIOENCODING = "utf-8"
 $env:MLFLOW_DISABLE_AGENT_HINT = "1"
-$Extras = @("--extra", "dev", "--extra", "rl", "--extra", "ml", "--extra", "serving", "--extra", "data", "--extra", "tsfm", "--extra", "quantum", "--extra", "dashboard")
+$Extras = @("--extra", "dev", "--extra", "rl", "--extra", "ml", "--extra", "serving", "--extra", "data", "--extra", "tsfm", "--extra", "quantum", "--extra", "dashboard", "--extra", "docs")
 
 function Invoke-Step([string] $Exe, [string[]] $Arguments) {
     Write-Host ">> $Exe $($Arguments -join ' ')" -ForegroundColor Cyan
@@ -95,6 +95,7 @@ $Tasks = [ordered]@{
     "phase7-report"   = "reproduce the one-time holdout validation on real data (needs the committed unlock record; ~1-2 h)"
     "readme"          = "regenerate the README results blocks from runlog artifacts"
     "readme-check"    = "fail if README.md is out of date with the artifacts"
+    "figures"         = "redraw docs/figures/*.png from the committed run artifacts"
     "loadtest"        = "load test of a local API v2 against the SLOs"
     "pipeline-daily"  = "daily pipeline without data refresh: paper trading, drift monitors, snapshot"
     "dashboard"       = "run the Streamlit dashboard on http://localhost:8501"
@@ -213,6 +214,7 @@ switch ($Task) {
         Invoke-UvRun (@("pfo-phase7", "--source", "curated", "--out", "reports/phase7/real") + $Extra)
     }
     "readme"       { Invoke-UvRun (@("pfo-readme") + $Extra) }
+    "figures"      { Invoke-UvRun (@("pfo-figures") + $Extra) }
     "readme-check" { Invoke-UvRun @("pfo-readme", "--check") }
     "loadtest"  { Invoke-UvRun (@("pfo-loadtest") + $Extra) }
     "pipeline-daily" { Invoke-UvRun (@("pfo-pipeline", "daily", "--no-refresh") + $Extra) }

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — results report
+
+### Added
+
+* `docs/RESULTS.md`: consolidated analysis of every experiment (Phases 0–7) with tables, tests and discussion.
+* `pfo-figures` (`.\tasks.ps1 figures`): seven figures in `docs/figures/`, drawn only from committed artifacts and
+  byte-reproducible; optional `docs` extra (matplotlib).
+* README rewritten as a results-led project page; `pfo-readme` now also generates the key-findings block, a
+  research-vs-holdout table and the research-question answers.
+
 ## v2.0.0 — 2026-12-03
 
 The v2 rebuild described in `Document/portfolio_optimization_proposal_v2.docx`, delivered in eight phases

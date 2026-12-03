@@ -1,7 +1,7 @@
-.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data curate features phase1-smoke phase1-report phase2-smoke phase2-report phase3-smoke phase3-report phase4-smoke phase4-report phase5-smoke phase5-report router-serve phase6-smoke phase6-report phase7-smoke phase7-report readme readme-check worker loadtest pipeline-daily data-version train backtest serve dashboard up down logs clean
+.PHONY: help setup check mlflow install lint typecheck test leakage leakage-real phase0-smoke phase0-baseline data curate features phase1-smoke phase1-report phase2-smoke phase2-report phase3-smoke phase3-report phase4-smoke phase4-report phase5-smoke phase5-report router-serve phase6-smoke phase6-report phase7-smoke phase7-report readme readme-check figures worker loadtest pipeline-daily data-version train backtest serve dashboard up down logs clean
 
 UV ?= uv
-EXTRAS = --extra dev --extra rl --extra ml --extra serving --extra data --extra tsfm --extra quantum --extra dashboard
+EXTRAS = --extra dev --extra rl --extra ml --extra serving --extra data --extra tsfm --extra quantum --extra dashboard --extra docs
 export MLFLOW_DISABLE_AGENT_HINT=1
 
 help:            ## list targets
@@ -119,6 +119,9 @@ readme:          ## regenerate the README results blocks from runlog artifacts
 
 readme-check:    ## fail if README.md is out of date with the artifacts
 	$(UV) run pfo-readme --check
+
+figures:         ## redraw docs/figures/*.png from the committed run artifacts
+	$(UV) run pfo-figures
 
 loadtest:        ## load test of a local API v2 against the SLOs
 	$(UV) run pfo-loadtest

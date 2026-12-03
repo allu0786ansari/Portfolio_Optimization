@@ -734,6 +734,34 @@
       }
     },
     {
+      "label": "Figures: redraw docs/figures from artifacts",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "figures"
+      ],
+      "windows": {
+        "command": "powershell.exe",
+        "args": [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder}\\tasks.ps1",
+          "figures"
+        ]
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
       "label": "Phase 6: API v2 (port 8000)",
       "type": "process",
       "command": "make",
