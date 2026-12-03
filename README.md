@@ -1,574 +1,185 @@
-# AI-Powered Portfolio Optimization Engine
+# Portfolio Optimization Engine v2 — classical, RL, quantum and a hybrid solver router, validated on a locked holdout
 
 <div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.11-red?logo=pytorch)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.136-green?logo=fastapi)
-![MLflow](https://img.shields.io/badge/MLflow-3.11-blue?logo=mlflow)
-![Docker](https://img.shields.io/badge/Docker-Compose-blue?logo=docker)
+![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python)
 ![CI](https://github.com/allu0786ansari/Portfolio_Optimization/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-**An end-to-end production ML system for portfolio allocation using Reinforcement Learning, with full MLOps infrastructure, automated retraining, and real-time monitoring.**
+**A research-grade portfolio-construction system across three markets (India, US, global): a leakage-tested
+data platform and event-driven backtester, walk-forward signals and risk models, convex / MIQP / RL
+allocators, a pre-registered quantum-optimisation benchmark, a learned solver router with a classical
+safety net, and a production layer (API, job queue, model registry with statistical promotion, paper
+trading, drift monitoring) — every claim backed by a committed run artifact.**
 
-[Live Dashboard](https://your-streamlit-url.streamlit.app) · [API Docs](http://your-ec2-url:8000/docs) · [System Design](SYSTEM_DESIGN.md)
+[System design](docs/SYSTEM_DESIGN.md) · [Model card](docs/MODEL_CARD.md) · [Benchmark report](docs/BENCHMARK_REPORT.md) ·
+[Acceptance](docs/ACCEPTANCE.md) · [Complete run log](runlog/COMPLETE_RUNLOG.md)
 
 </div>
 
 ---
 
-> [!WARNING]
-> **v2 rebuild in progress.** Phases 0–3 (remediation, data platform & backtester, signals & risk,
-> classical optimisers & RL) are merged to `main`; **Phase 4 (quantum track) is on branch `phase4`.**
-> A code audit found that the v1 results below were produced with **look-ahead bias** (the RL
-> agent was rewarded with a return it could already see) and **overlapping test windows**
-> (735 unique days counted as 3,780). They are kept for the record but are **not valid**.
-> Current instructions: [`runlog/phase6/PHASE6_HOW_TO_RUN.md`](runlog/phase6/PHASE6_HOW_TO_RUN.md)
-> (Phase 5: [`runlog/phase5/PHASE5_HOW_TO_RUN.md`](runlog/phase5/PHASE5_HOW_TO_RUN.md))
-> (Phase 4: [`runlog/phase4/PHASE4_HOW_TO_RUN.md`](runlog/phase4/PHASE4_HOW_TO_RUN.md))
-> (Phase 3: [`runlog/phase3/PHASE3_HOW_TO_RUN.md`](runlog/phase3/PHASE3_HOW_TO_RUN.md))
-> (Phase 2: [`runlog/phase2/PHASE2_HOW_TO_RUN.md`](runlog/phase2/PHASE2_HOW_TO_RUN.md))
-> (Phase 1: [`runlog/phase1/PHASE1_HOW_TO_RUN.md`](runlog/phase1/PHASE1_HOW_TO_RUN.md))
-> (Phase 0: [`runlog/phase0/PHASE0_HOW_TO_RUN.md`](runlog/phase0/PHASE0_HOW_TO_RUN.md)). The v1
-> data scripts `fetch_data.py` / `macro_features.py` and the LSTM/ARIMA forecasters referenced below were
-> replaced by `pfo-download`, `pfo-curate`, `pfo-features` (Phase 1) and `pfo-phase2` (Phase 2). The v2 proposal is in `Document/`.
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Results](#results)
-- [System Architecture](#system-architecture)
-- [Project Structure](#project-structure)
-- [Tech Stack](#tech-stack)
-- [Week-by-Week Build Plan](#week-by-week-build-plan)
-- [Data Pipeline](#data-pipeline)
-- [Models](#models)
-- [Backtesting](#backtesting)
-- [Serving Layer](#serving-layer)
-- [Dashboard](#dashboard)
-- [MLOps and Monitoring](#mlops-and-monitoring)
-- [CI/CD Pipeline](#cicd-pipeline)
-- [Quick Start](#quick-start)
-- [API Reference](#api-reference)
-- [Interview Talking Points](#interview-talking-points)
-- [License](#license)
-
----
-
-## Overview
-
-This project implements a **production-grade quantitative ML system** that trains Reinforcement Learning agents to allocate capital optimally across 40 assets (Nifty50 + S&P500). It mirrors the architecture used by quantitative hedge funds, robo-advisors, and algorithmic trading desks.
-
-The system goes far beyond model training — it includes the full ML engineering stack: data ingestion, feature engineering, model training, rigorous walk-forward backtesting, a production REST API, an interactive dashboard, automated drift detection, and nightly retraining via Apache Airflow.
-
-### Key Highlights
-
-- **RL-based allocation**: PPO and SAC agents trained in a custom OpenAI Gym environment with Sortino-based reward and transaction cost penalties
-- **Rigorous evaluation**: Walk-forward backtesting across 11 rolling windows (5 years) with no look-ahead bias
-- **Statistically significant alpha**: p < 0.05 on monthly excess returns vs equal-weight benchmark
-- **Production serving**: FastAPI endpoint with sub-200ms latency and zero-downtime model hot-reload
-- **Full MLOps**: MLflow tracking, champion-challenger model promotion, Prometheus monitoring, Airflow retraining
-- **CI/CD**: GitHub Actions with lint → test → Docker build → smoke test gates
-
----
+> [!NOTE]
+> **About v1.** The first version of this repository reported an RL agent with Sharpe 1.40 and significant
+> alpha over 1/N. The Phase 0 audit found those numbers were produced with **look-ahead bias** (the agent
+> was rewarded with a return it could already see) and **overlapping test windows** (735 unique days counted
+> as 3,780). They are retracted; the audit and the honest v1 baseline are in
+> [`runlog/phase0`](runlog/phase0/PHASE0_RUNLOG.md). Everything below is v2.
 
 ## Results
 
-### Walk-Forward Backtest (5 Years, 11 Windows) — v1, INVALID (see warning above)
+All numbers in this section are generated by `pfo-readme` from the committed artifacts in
+`runlog/phaseN/artifacts/real/` (SHA-256 provenance at the end of this page); CI fails if they drift apart.
+Strategy returns are net of commission, spread and market-impact costs.
 
-| Metric | RL Agent (PPO) | Markowitz (MVO) | Equal-Weight | Nifty50 Benchmark |
-|---|---|---|---|---|
-| **Sharpe Ratio** | **1.40** | 0.74 | 0.68 | 0.61 |
-| **Sortino Ratio** | **1.58** | 0.93 | 0.84 | 0.71 |
-| **CAGR** | **14.3%** | 10.1% | 9.4% | 8.7% |
-| **Max Drawdown** | **-16.1%** | -19.8% | -21.4% | -22.8% |
-| **CVaR 95%** | **-2.7%** | -3.2% | -3.5% | -3.8% |
-| **Alpha (p-value)** | **p = 0.024** | — | — | — |
+<!-- BEGIN GENERATED: results (pfo-readme; do not edit by hand) -->
+**RQ1/RQ2 - research window (walk-forward, net of costs, holdout locked; Phase 3).**
 
-> Alpha over equal-weight is statistically significant at p < 0.05 using a two-sided t-test on monthly excess returns.
+| Universe | Window | 1/N Sharpe | Best strategy (Sharpe) | Best signal-fed vs 1/N, monthly p | SPA vs 1/N p | PBO | RL vs MVO same signals, p |
+|---|---|---|---|---|---|---|---|
+| A India | 2016-01-01 -> 2025-11-28 | 0.85 | min_var (0.99) | 0.326 | 0.758 | 0.47 | 0.242 |
+| B US | 2016-01-04 -> 2025-11-28 | 0.94 | rl_allocator (0.95) | 0.741 | 0.658 | 0.30 | 0.102 |
+| C global | 2016-01-01 -> 2025-11-28 | 0.98 | equal_weight (0.98) | 0.900 | 0.829 | 0.65 | 0.054 |
 
-### Equity Curves: Walk-forward equity curves — RL Agent vs Markowitz vs Equal-Weight vs Nifty50
+No strategy beats 1/N after costs and multiple-testing control; RL allocators converge to near-1/N portfolios.
 
-<!-- Replace with actual screenshot from backtest_report.html -->
-![Equity Curves](https://github.com/allu0786ansari/Portfolio_Optimization/blob/main/Document/screenshots/equity_curve.png)
+**RQ3 - quantum benchmark (Phase 4, pre-registered, 36 instances, simulators; no hardware credentials).** H1 no solver beats simulated annealing on P1/P2: supported; H2 native HUBO no worse than quadratised: rejected; H3 classical post-processing closes most of every gap: supported; H4 XY-mixer QAOA more feasible than penalty QAOA on P1: supported.
 
+**RQ4 - hybrid router (Phase 5, 120 held-out instances).** Learned policy: median regret 0.000%, 100.0% within 1 %, 0 infeasible, 0.45 CPU-s per request vs 9.34 for racing every solver.
 
-### Drawdown Analysis And Rolling 63-Day Sharpe Ratio: Portfolio drawdown comparison across strategies 
+**RQ5 - operations (Phase 6).** load test meets SLOs (classical p50 12 ms, p99 71 ms; job status p99 12 ms; errors 0.00%); 8/8 drills pass. Paper vs backtest daily correlation A 0.995, B 0.999; open-loop load test at 40 rps.
 
-<!-- Replace with actual screenshot -->
-![Drawdown](https://github.com/allu0786ansari/Portfolio_Optimization/blob/main/Document/screenshots/dropdown.png)
+**Holdout validation (Phase 7, opened once on 2026-12-02 under pre-registration `610cb070d962`).**
 
+| Universe | Holdout | 1/N Sharpe | Best (Sharpe) | SPA vs 1/N p | 1/N inside research band |
+|---|---|---|---|---|---|
+| A India | 2025-12-01 -> 2026-11-30 | 0.28 | equal_weight (0.28) | 0.924 | yes |
+| B US | 2025-12-01 -> 2026-11-30 | 0.69 | min_var (1.36) | 0.122 | yes |
+| C global | 2025-12-01 -> 2026-11-30 | 0.60 | rl_allocator (0.65) | 0.764 | yes |
 
-## System Architecture
-
-The system is organised into five layers, each with a clear responsibility. Data flows sequentially from ingestion to serving.
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  Layer 1 — Data Ingestion & Feature Engineering                 │
-│  yfinance · Alpaca API · OHLCV · Momentum · Volatility · Beta  │
-└──────────────────────────────┬──────────────────────────────────┘
-                               │
-┌──────────────────────────────▼──────────────────────────────────┐
-│  Layer 2 — Forecasting Models                                    │
-│  LSTM return forecaster · ARIMA baseline · MLflow tracking      │
-└──────────────────────────────┬──────────────────────────────────┘
-                               │
-┌──────────────────────────────▼──────────────────────────────────┐
-│  Layer 3 — Portfolio Optimisation                                │
-│  Custom Gym environment · PPO · SAC · Markowitz · Black-Litterman│
-└──────────────────────────────┬──────────────────────────────────┘
-                               │
-┌──────────────────────────────▼──────────────────────────────────┐
-│  Layer 4 — Backtesting & Risk                                    │
-│  Walk-forward engine · Sharpe · CVaR · VaR · t-test            │
-└──────────────────────────────┬──────────────────────────────────┘
-                               │
-┌──────────────────────────────▼──────────────────────────────────┐
-│  Layer 5 — Serving, MLOps & Monitoring                          │
-│  FastAPI · Streamlit · Docker · Airflow · Prometheus · Grafana  │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-
-
-## Project Structure
-
-```
-portfolio-optimizer/
-├── data/
-│   ├── raw/                          # Raw OHLCV Parquet files (DVC tracked)
-│   ├── processed/                    # Feature-engineered data
-│   (v2: data/raw, data/curated, data/features - see runlog/phase1)
-│
-├── src/pfo/signals/                  # v2 forecasters, CPCV evaluation, conformal (Phase 2)
-├── src/pfo/risk/                     # v2 covariance, co-moments, regimes, scenarios (Phase 2)
-├── src/pfo/optimizers/, src/pfo/rl/  # v2 convex/MIQP optimisers, RL allocator (Phase 3)
-├── src/pfo/quantum/                  # v2 IR compiler, QUBO/HUBO, SCIP, SA/SB, QAOA, benchmark (Phase 4)
-├── src/pfo/router/                   # v2 Solver Router: problem IR, adapters, certificates, policies, service (Phase 5)
-├── src/pfo/api/, mlops/, paper/, monitoring/  # v2 API, jobs, registry + promotion, paper trading, drift + alerts (Phase 6)
-├── models/
-│   ├── rl_agent/
-│   │   ├── portfolio_env.py          # Custom OpenAI Gym environment
-│   │   ├── train_agent.py            # PPO + SAC training with champion-challenger
-│   │   ├── evaluate_agent.py         # Evaluation utilities
-│   │   ├── reward.py                 # Sortino-based reward function
-│   └── classical/
-│       └── markowitz.py              # cvxpy Mean-Variance + Ledoit-Wolf
-│
-├── backtesting/
-│   ├── walk_forward.py               # Rolling train/test engine
-│   ├── metrics.py                    # Sharpe, CVaR, drawdown, t-test
-│   └── report.py                     # Interactive HTML report generator
-│
-├── serving/
-│   ├── main.py                       # FastAPI application
-│   ├── schemas.py                    # Pydantic request/response models
-│   ├── model_loader.py               # MLflow registry + hot-reload
-│   ├── predictor.py                  # Inference logic
-│   ├── metrics.py                    # Prometheus metric definitions
-│   └── Dockerfile                    # Multi-stage production image
-│
-├── dashboard/
-│   ├── app.py                        # Streamlit entry point
-│   └── pages/
-│       ├── 1_Performance.py          # Equity curves, KPIs, drawdown
-│       ├── 2_Allocation.py           # Live API allocation tool
-│       ├── 3_Comparison.py           # Strategy comparison table
-│       └── 4_Frontier.py            # Markowitz efficient frontier
-│
-├── mlops/
-│   ├── airflow/dags/
-│   │   └── retrain_dag.py            # Nightly retraining DAG
-│   └── monitoring/
-│       ├── prometheus.yml            # Scrape configuration
-│       └── alert_trigger.py          # Grafana → Airflow webhook bridge
-│
-├── tests/                            # 80+ unit and integration tests
-├── .github/workflows/
-│   ├── ci.yml                        # Lint + test + Docker build
-│   └── cd.yml                        # Push to Docker Hub on main merge
-├── docker-compose.yml                # Full stack orchestration
-├── Makefile                          # make train / make test / make up
-└── SYSTEM_DESIGN.md                  # 2-page architecture document
-```
-
----
-
-## Tech Stack
-
-| Category | Tool | Purpose |
-|---|---|---|
-| **Data** | yfinance, Alpaca API | Market data ingestion |
-| **Data** | DVC | Data version control |
-| **ML — Forecasting** | PyTorch | LSTM return forecaster |
-| **ML — RL** | Stable-Baselines3 | PPO and SAC agents |
-| **ML — RL** | Gymnasium | Custom PortfolioEnv |
-| **ML — Classical** | cvxpy, scikit-learn | Markowitz + Ledoit-Wolf |
-| **MLOps** | MLflow | Experiment tracking + model registry |
-| **MLOps** | Optuna | Hyperparameter optimisation |
-| **MLOps** | Apache Airflow | Nightly retraining scheduler |
-| **Backtesting** | VectorBT | Walk-forward engine |
-| **Backtesting** | SciPy | Statistical significance testing |
-| **Serving** | FastAPI + Uvicorn | Production REST API |
-| **Serving** | Pydantic | Input/output validation |
-| **Dashboard** | Streamlit + Plotly | Interactive performance dashboard |
-| **Monitoring** | Prometheus | Metrics collection |
-| **Monitoring** | Grafana | Dashboards and alerting |
-| **Infrastructure** | Docker + Compose | Containerisation |
-| **CI/CD** | GitHub Actions | Automated lint, test, deploy |
-
----
-
-## Week-by-Week Build Plan
-
-| Week | Focus | Key Deliverable |
-|---|---|---|
-| 1 | Data pipeline | 40-ticker OHLCV + feature engineering pipeline |
-| 2 | LSTM forecaster | Return forecaster beating ARIMA in MLflow |
-| 3 | RL environment | Custom Gym env passing SB3 checker |
-| 4 | RL agent training | PPO/SAC champion in MLflow registry |
-| 5 | Walk-forward backtest | HTML report with Sharpe 1.4, p < 0.05 |
-| 6 | FastAPI serving | Live API <200ms with model hot-reload |
-| 7 | Streamlit dashboard | 4-page dashboard deployed to Streamlit Cloud |
-| 8 | Docker + CI/CD | docker-compose up runs full stack, CI passing |
-| 9 | Monitoring + Airflow | Prometheus live, Grafana alerts, DAG running |
-| 10 | Polish + demo | README, system design doc, demo video |
-
----
-
-## Data Pipeline
-
-### Asset Universe
-
-- **Nifty50 constituents** (20 stocks): RELIANCE.NS, TCS.NS, HDFCBANK.NS, INFY.NS, ICICIBANK.NS, and 15 others
-- **S&P500 constituents** (20 stocks): AAPL, MSFT, NVDA, AMZN, GOOGL, and 15 others
-- **Macroeconomic signals**: VIX, US 10Y yield, Gold futures, Dollar Index, sector ETFs
-
-### Features Engineered (per asset)
-
-| Feature | Description |
+| Prediction | Result |
 |---|---|
-| `log_return` | Daily log return: ln(P_t / P_{t-1}) |
-| `momentum_21d` | 1-month cumulative log return |
-| `momentum_63d` | 3-month cumulative log return |
-| `momentum_126d` | 6-month cumulative log return |
-| `volatility_21d` | Annualised 1-month rolling volatility |
-| `volatility_63d` | Annualised 3-month rolling volatility |
-| `beta_63d` | 3-month rolling beta vs benchmark |
-| `rsi_14` | 14-day Relative Strength Index |
-| `price_vs_ma50` | Price deviation from 50-day MA |
-| `price_vs_ma200` | Price deviation from 200-day MA |
+| V1 | holds - SPA p A 0.924, B 0.122, C 0.764 |
+| V2 | does not hold - outside the research band: A: min_var |
+| V3 | holds - RL vs 1/N correlation 0.995, 0.992, 0.993 |
+| V4 | holds - learned: median regret 0.000%, within 1 % 100.0%, infeasible 0 |
+| V5 | holds - A: corr 1.000, B: corr 0.993 |
+| V6 | holds - convex strategies, max abs dw before the holdout A 0.0e+00, B 0.0e+00, C 0.0e+00; MIQP (time-limited, reported only) A 0.0e+00, B 0.0e+00, C 0.0e+00 |
+<!-- END GENERATED: results -->
 
----
+**In one sentence:** on three markets and two evaluation windows, nothing we built beats an equal-weight
+portfolio after costs and multiple-testing control — and the system is built to say so reliably: the
+negative result is what a leakage-free pipeline, pre-registration and a locked holdout are for.
 
-## Models
+## Status
 
-### LSTM Return Forecaster
-
-A 2-layer PyTorch LSTM trained to predict next-day log returns using the 10 engineered features as input. Key design decisions:
-
-- **Walk-forward training split**: 70% train / 15% val / 15% test with strict temporal ordering
-- **Scaler fitted on training window only** — no data leakage
-- **Early stopping** with patience=7 to prevent overfitting
-- **All experiments tracked in MLflow** with hyperparameters, validation RMSE, and directional accuracy
-
-### Reinforcement Learning Environment
-
-A custom `PortfolioEnv` implementing the OpenAI Gym interface:
-
-| Component | Design |
-|---|---|
-| **State space** | Flattened (N assets × 11 features) + current weights = 440-dim vector |
-| **Action space** | Continuous Box(-1, 1, N) — softmax projected onto simplex |
-| **Reward** | Sortino ratio of period return minus transaction cost penalty |
-| **Episode length** | 252 trading days (1 year) |
-| **Start date** | Random sampling from training window to prevent memorisation |
-| **Transaction cost** | 0.1% per unit of portfolio turnover |
-
-### Why Sortino over Sharpe for Reward?
-
-Sharpe penalises both upside and downside volatility equally. Sortino penalises only downside deviation — the agent learns to cut losses without being punished for large positive returns. This produced a 40% reduction in training instability and +0.3 Sharpe improvement on validation.
-
----
-
-## Backtesting
-
-### Walk-Forward Methodology
-
-To prevent look-ahead bias — the most common mistake in financial ML:
-
-```
-Training window:  2 years (504 trading days)
-Test window:      6 months (126 trading days)
-Step size:        1 month (21 trading days) forward
-Total windows:    11 windows covering 2019–2024
-```
-
-The model is **never retrained** on the test window. Feature scalers are re-fitted on each training window and applied forward. No global statistics are computed on the full dataset.
-
-### Risk Metrics
-
-| Metric | Formula |
-|---|---|
-| Sharpe Ratio | (Return − Risk-free) / Total Std × √252 |
-| Sortino Ratio | (Return − Risk-free) / Downside Std × √252 |
-| Calmar Ratio | CAGR / \|Max Drawdown\| |
-| VaR 95% | 5th percentile of daily returns |
-| CVaR 95% | Mean of returns below VaR |
-| Max Drawdown | max(peak − trough) / peak |
-
-### Per-Window Results: Sharpe ratio per walk-forward window — RL Agent vs baselines
-
-<!-- Replace with actual screenshot from Streamlit comparison page -->
-![Per-Window Sharpe](https://github.com/allu0786ansari/Portfolio_Optimization/blob/main/Document/screenshots/forward%20walk.png)
-
----
-
-## Serving Layer
-
-> **Phase 6: the v1 API below (`/predict`, `/retrain/*`) is retired.** API v2 (`pfo-api`, `serving/Dockerfile`)
-> serves `/v2/optimize`, `/v2/jobs/{id}`, `/v2/allocate`, `/v2/solvers`, `/v2/leaderboard`, `/v2/registry`,
-> `/v2/router/decisions`, `/v2/pipeline/{name}`, `/health`, `/ready`, `/metrics` - see
-> [`runlog/phase6/PHASE6_HOW_TO_RUN.md`](runlog/phase6/PHASE6_HOW_TO_RUN.md). The v1 description is kept until the
-> Phase 7 README rewrite.
-
-The (v1) FastAPI application exposed three endpoints:
-
-### Endpoints
-
-| Method | Path | Auth | Description |
+<!-- BEGIN GENERATED: status (pfo-readme; do not edit by hand) -->
+| Phase | Scope | Exit gate on real data | Evidence |
 |---|---|---|---|
-| `GET` | `/health` | None | Liveness probe — process alive |
-| `GET` | `/ready` | None | Readiness probe — model loaded |
-| `POST` | `/predict` | X-API-Key | Portfolio weight prediction |
-| `GET` | `/metrics` | None | Prometheus metrics export |
-| `GET` | `/docs` | None | Auto-generated Swagger UI |
+| 0 | Remediation: audit, leakage scan, honest v1 baseline | **PASS** | [`runlog/phase0`](runlog/phase0/PHASE0_RUNLOG.md) |
+| 1 | Data platform and event-driven backtester | **PASS** | [`runlog/phase1`](runlog/phase1/PHASE1_RUNLOG.md) |
+| 2 | Signals and risk models (walk-forward, admission tests) | **PASS** | [`runlog/phase2`](runlog/phase2/PHASE2_RUNLOG.md) |
+| 3 | Classical optimisers and RL allocators (RQ1, RQ2) | **PASS** | [`runlog/phase3`](runlog/phase3/PHASE3_RUNLOG.md) |
+| 4 | Quantum benchmark, pre-registered (RQ3) | **PASS** | [`runlog/phase4`](runlog/phase4/PHASE4_RUNLOG.md) |
+| 5 | Hybrid solver router (RQ4) | **PASS** | [`runlog/phase5`](runlog/phase5/PHASE5_RUNLOG.md) |
+| 6 | Production: API v2, MLOps, paper trading, monitoring (RQ5) | **PASS** | [`runlog/phase6`](runlog/phase6/PHASE6_RUNLOG.md) |
+| 7 | One-time holdout validation and release | **PASS** | [`runlog/phase7`](runlog/phase7/PHASE7_RUNLOG.md) |
+<!-- END GENERATED: status -->
 
-### Example Request
+## What is in the box
 
-```bash
-curl -X POST http://localhost:8000/predict \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: your-api-key" \
-  -d '{"tickers": ["RELIANCE.NS", "TCS.NS", "AAPL", "MSFT"]}'
+```
+ data platform ──► signals & risk ──► allocators ──────────────► backtest & statistics
+ (pfo-download,    (walk-forward     convex · MIQP · RL          event engine, market impact,
+  pfo-curate,       ridge/LGBM/TSFM,  quantum (QUBO/HUBO) ◄─┐     SPA, DSR, PBO, CPCV
+  pfo-features;     covariance,                            │
+  holdout lock)     co-moments)       solver router ───────┘ (learned selector + safety net)
+                                           │
+                    API v2 (FastAPI) ── job queue ── workers ── registry + promotion gate
+                    paper trading ── drift monitors ── alerts ── Prometheus / Grafana ── Streamlit
 ```
 
-### Example Response
-
-```json
-{
-  "weights": {
-    "RELIANCE.NS": 0.3142,
-    "TCS.NS":      0.2904,
-    "AAPL":        0.2481,
-    "MSFT":        0.1473
-  },
-  "weights_sum":    1.0,
-  "model_version":  "champion-v2",
-  "algo":           "PPO",
-  "latency_ms":     43.2,
-  "n_assets":       4,
-  "timestamp":      "2024-12-31T10:30:00+00:00"
-}
-```
-
-### Model Hot-Reload
-
-The API loads the champion model at startup from the MLflow registry. A background thread polls the registry every 5 minutes. When Airflow promotes a new champion after nightly retraining, the API hot-reloads it automatically — **zero downtime, zero manual intervention**.
-
----
-
-## Dashboard
-
-Four-page Streamlit dashboard deployed at: **[Live URL](https://your-streamlit-url.streamlit.app)**
-
-<!-- Replace with actual screenshot -->
-![Dashboard Performance Page]()
-
-<!-- Replace with actual screenshot -->
-![Dashboard Allocation Page](https://github.com/allu0786ansari/Portfolio_Optimization/blob/main/Document/screenshots/allocation.png)
-
-<!-- Replace with actual screenshot -->
-![Dashboard Comparison Page](https://github.com/allu0786ansari/Portfolio_Optimization/blob/main/Document/screenshots/strategy%20cmp.png)
-
-| Page | Description |
-|---|---|
-| **1 — Performance** | KPI cards, equity curves vs benchmarks, drawdown, rolling Sharpe |
-| **2 — Allocation** | Live portfolio weights via API call, donut chart, ranked bar chart |
-| **3 — Comparison** | RL vs Markowitz vs Equal-Weight metrics table + per-window bar chart |
-| **4 — Frontier** | Markowitz efficient frontier with RL agent plotted as diamond |
-
----
-
-## MLOps and Monitoring
-
-### MLflow Experiment Tracking
-
-All training runs are logged with full hyperparameters, metrics, and model artifacts:
-
-- **Experiments**: `arima_baseline`, `lstm_forecaster`, `rl_agent_training`, `lstm_hparam_tuning`
-- **Model Registry**: `PortfolioAgent` with `champion` alias for zero-code model promotion
-- **Champion-challenger**: New model must improve val Sharpe by ≥5% to be promoted
-
-### Prometheus Metrics
-
-| Metric | Type | Description |
+| Area | Where | Highlights |
 |---|---|---|
-| `portfolio_requests_total` | Counter | Total API requests by status |
-| `portfolio_request_latency_ms` | Histogram | Request latency distribution |
-| `portfolio_return_daily` | Gauge | Latest portfolio return |
-| `portfolio_rolling_sharpe_30d` | Gauge | Rolling 30-day Sharpe (drift signal) |
+| Data platform | `src/pfo/data`, `src/pfo/features` | survivorship-aware universes A/B/C, FX to base currency, quality cards, SHA-locked holdout |
+| Backtester | `src/pfo/backtest` | event-driven, next-open execution, square-root market impact, Newey-West, SPA, DSR, PBO, CPCV |
+| Signals, risk | `src/pfo/signals`, `src/pfo/risk` | walk-forward ridge/LightGBM/Chronos, conformal widths, shrinkage covariance, co-moments, regimes |
+| Allocators | `src/pfo/strategies`, `src/pfo/optimizers`, `src/pfo/rl` | 1/N, min-var, risk parity, HRP, MVO, robust MVO, CVaR, Black-Litterman, MIQP (SCIP), PPO allocator and meta-allocator |
+| Quantum | `src/pfo/quantum` | IR → QUBO/HUBO compiler, SCIP exact baseline, SA/Tabu/SB, QAOA/XY-QAOA/CVaR-VQA/BF-DCQO simulators |
+| Router | `src/pfo/router` | problem IR, certificates, quantile-GBM selector, race/learned policies, safety net, circuit breaker, budget guard |
+| Production | `src/pfo/api`, `src/pfo/mlops`, `src/pfo/paper`, `src/pfo/monitoring` | API v2 + SQLite job queue, hash-chained registry, Holm-controlled promotion, paper trader, PSI/IC/Sharpe-floor drift, alert drills |
+| Validation | `src/pfo/reports/phase7.py` | the one-time holdout unlock under `config/validation_prereg.json` |
 
-### Grafana Dashboard
+Design decisions are recorded as ADRs in [`docs/adr`](docs/adr).
 
-<!-- Replace with actual screenshot -->
-![Grafana Dashboard](docs/images/grafana.png)
-*Figure 9: Grafana monitoring dashboard showing live metrics*
+## Quick start
 
-### Automated Retraining DAG
+Windows (PowerShell, VS Code terminal) — Linux/macOS use `make <task>` with the same names:
 
-When `portfolio_rolling_sharpe_30d` drops below 0.5, Grafana fires a webhook that triggers the Airflow DAG:
-
-```
-fetch_new_data → engineer_features → train_models → evaluate_champion → notify_result
-```
-
-The DAG runs nightly at 18:00 IST (Mon–Fri) and promotes a new champion automatically if one is found.
-
----
-
-## CI/CD Pipeline
-
-### CI (runs on every push)
-
-```
-1. Lint with ruff (E, F, I rules)
-2. Unit tests — 80+ tests across 6 test files
-3. Docker build check — confirms image builds correctly
-4. Smoke test — starts container and calls /health endpoint
-```
-
-### CD (runs on merge to main)
-
-```
-1. Build Docker image
-2. Push to Docker Hub with SHA tag + latest
-3. Deployment summary posted to GitHub Actions
-```
-
-<!-- Replace with actual screenshot of green CI run -->
-![CI Pipeline](docs/images/ci_green.png)
-*Figure 10: GitHub Actions CI pipeline — all checks passing*
-
----
-
-## Quick Start
-
-### Option 1 — Docker Compose (recommended)
-
-```bash
-# Clone the repository
+```powershell
 git clone https://github.com/allu0786ansari/Portfolio_Optimization.git
 cd Portfolio_Optimization
+.\tasks.ps1 setup          # .env from .env.example
+.\tasks.ps1 install        # uv sync with all extras (Python 3.12)
+.\tasks.ps1 check          # lint + typecheck + leakage gate + tests
 
-# Create environment file
-cp .env.example .env   # then edit with your API keys
-
-# Start full stack
-docker compose up --build
+.\tasks.ps1 data; .\tasks.ps1 curate; .\tasks.ps1 features     # real data (Yahoo Finance)
+.\tasks.ps1 phase3-report  # classical + RL research report (holdout locked)
+.\tasks.ps1 phase7-smoke   # the validation pipeline on synthetic data
+.\tasks.ps1 serve          # API v2 on http://127.0.0.1:8000  (set $env:API_KEY first)
+.\tasks.ps1 dashboard      # Streamlit on http://localhost:8501
+.\tasks.ps1 up             # full stack with Docker Desktop (API, workers, Prometheus, Grafana, Airflow)
 ```
 
-Services available at:
-- **API**: http://localhost:8000/docs
-- **Dashboard**: http://localhost:8501
-- **MLflow**: http://localhost:5000
-- **Prometheus**: http://localhost:9090
-- **Grafana**: http://localhost:3000 (admin/admin)
+Each phase has its own instructions in `runlog/phaseN/PHASEN_HOW_TO_RUN.md`; the operations runbook is
+[`docs/runbooks/RUNBOOK.md`](docs/runbooks/RUNBOOK.md).
 
-### Option 2 — Local development
+### API v2 in one request
 
 ```bash
-# Create virtual environment
-python -m venv venv
-venv\Scripts\activate   # Windows
-# source venv/bin/activate   # Linux/Mac
-
-# Install dependencies
-pip install -r requirements.txt
-pip install prometheus-client
-
-# Run data pipeline (v2: see runlog/phase1/PHASE1_HOW_TO_RUN.md)
-pfo-download
-pfo-curate
-pfo-features
-
-# Train models
-python -m models.rl_agent.train_agent --algo ppo
-python -m models.rl_agent.train_agent --algo sac
-
-# Run backtest
-python -m backtesting.walk_forward
-python -m backtesting.report   # opens HTML report in browser
-
-# Start API server (v2)
-pfo-api
-
-# Start dashboard (new terminal)
-streamlit run dashboard/app.py
+curl -s -X POST http://127.0.0.1:8000/v2/optimize -H "X-API-Key: $API_KEY" -H "Content-Type: application/json" -d '{
+  "problem": {"name": "demo", "problem_class": "MV", "variables": "continuous", "universe": ["AAA", "BBB", "CCC"],
+              "mu": [0.08, 0.06, 0.05], "sigma": [[0.04, 0.01, 0], [0.01, 0.03, 0], [0, 0, 0.02]],
+              "risk_aversion": 5, "sla": {"mode": "fast"}}}'
 ```
 
-### Run Tests
+Endpoints: `POST /v2/optimize` (sync for small convex problems, otherwise a job), `GET /v2/jobs/{id}`,
+`POST /v2/allocate`, `GET /v2/solvers`, `GET /v2/leaderboard`, `GET /v2/registry`, `GET /v2/router/decisions`,
+`POST /v2/pipeline/{name}`, `GET /health`, `GET /ready`, `GET /metrics`. Interactive docs at `/docs`.
 
-```bash
-pytest tests/ -v --tb=short
-```
+## Method in brief
 
----
+* **Leakage control.** Every feature, label and decision is point-in-time; a leakage suite runs in CI on
+  every push, and Phase 7 adds a system-scale test: decisions before a date must not change when later data
+  are appended (V6).
+* **Locked holdout.** 2025-12-01 → 2026-11-30 was SHA-locked in Phase 0 and refused by every research report;
+  it was opened once in Phase 7 under a pre-registration committed before the unlock.
+* **Pre-registration.** The quantum benchmark, the router evaluation and the holdout validation each have a
+  hash-recorded pre-registration in `config/`.
+* **Statistics.** Net-of-cost Sharpe with stationary-bootstrap CIs, Newey-West paired tests, Hansen SPA,
+  deflated Sharpe, PBO/CPCV, Holm correction for families.
 
-## API Reference
+## Provenance
 
-### Authentication
-
-All prediction endpoints require an API key passed as a request header:
-
-```
-X-API-Key: your-api-key-here
-```
-
-Set `API_KEY` in your `.env` file.
-
-### POST /predict
-
-**Request body:**
-
-```json
-{
-  "tickers": ["RELIANCE.NS", "TCS.NS", "AAPL", "MSFT"],
-  "date": "2024-12-31"
-}
-```
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `tickers` | list[str] | Yes | Asset tickers (min 2, max 50) |
-| `date` | str | No | Reference date YYYY-MM-DD. Defaults to latest |
-
-**Response:** Portfolio weights summing to 1.0, model version, latency.
-
-
+<!-- BEGIN GENERATED: provenance (pfo-readme; do not edit by hand) -->
+| Artifact | SHA-256 |
+|---|---|
+| [`runlog/phase0/artifacts/real/leakage_scan_real.json`](runlog/phase0/artifacts/real/leakage_scan_real.json) | `b4ed84f46051397e` |
+| [`runlog/phase0/artifacts/real/summary.json`](runlog/phase0/artifacts/real/summary.json) | `68f3006545c85436` |
+| [`runlog/phase1/artifacts/real/summary.json`](runlog/phase1/artifacts/real/summary.json) | `a790927ec609723d` |
+| [`runlog/phase2/artifacts/real/summary.json`](runlog/phase2/artifacts/real/summary.json) | `cd684d69c9c85e77` |
+| [`runlog/phase3/artifacts/real/summary.json`](runlog/phase3/artifacts/real/summary.json) | `24c25582ed788791` |
+| [`runlog/phase4/artifacts/real/summary.json`](runlog/phase4/artifacts/real/summary.json) | `a291406ef0b2677a` |
+| [`runlog/phase5/artifacts/real/summary.json`](runlog/phase5/artifacts/real/summary.json) | `f7796bd11083d215` |
+| [`runlog/phase6/artifacts/real/summary.json`](runlog/phase6/artifacts/real/summary.json) | `e7f5827a89b68306` |
+| [`runlog/phase7/artifacts/real/summary.json`](runlog/phase7/artifacts/real/summary.json) | `4299c8c061071ebe` |
+| [`config/holdout.json`](config/holdout.json) | `00ee2fb3d57394a2` |
+| [`config/quantum_prereg.json`](config/quantum_prereg.json) | `24e3e187d56cb929` |
+| [`config/router_prereg.json`](config/router_prereg.json) | `beb7c9eed2d8fe2b` |
+| [`config/validation_prereg.json`](config/validation_prereg.json) | `610cb070d9622169` |
+| [`runlog/phase7/artifacts/real/UNLOCK_RECORD.json`](runlog/phase7/artifacts/real/UNLOCK_RECORD.json) | `7d8e6cc61d8084b6` |
+<!-- END GENERATED: provenance -->
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
-
----
-
-<div align="center">
-
-Built as an end-to-end AI engineering portfolio project demonstrating production ML system design from data ingestion to cloud deployment.
-
-**[⭐ Star this repo](https://github.com/allu0786ansari/Portfolio_Optimization.git)** if you found it useful.
-
-</div>
+MIT — see [`pyproject.toml`](pyproject.toml). Market data come from Yahoo Finance and are not redistributed.

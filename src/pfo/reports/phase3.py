@@ -145,13 +145,13 @@ def _rl(d: CuratedData, book: SignalBook, panel: Any, base: dict[str, pd.DataFra
     return out
 
 
-def analyse_universe(d: CuratedData, raw_dir: Path, args: argparse.Namespace) -> dict[str, Any]:
-    t0 = time.time()
-    end = holdout.research_end(d.dates)
-    d = d.until(end)
-    holdout.assert_outside_holdout(d.dates)
-    logger.info(f"{d.key}: research data {d.dates[0].date()} -> {d.dates[-1].date()} (holdout locked)")
+def simulate_universe(d: CuratedData, raw_dir: Path, args: argparse.Namespace, rl: bool = True) -> dict[str, Any]:
+    """Signals, schedules and event-engine results of every strategy on ``d`` (all of its rows).
 
+    Everything is walk-forward: a decision on day t only uses rows <= t (signals retrained each January on past
+    data, RL folds trained on earlier years). Phase 3 calls this on data truncated at the holdout start; Phase 7
+    calls it once on data that include the holdout.
+    """
     panel = build_panel(d, raw_dir, horizons=(21,), step=5, features_root=Path(args.features) if args.features else None)
     book = build_signal_book(panel, 21, seed=args.seed)
     deploy = book.deployment_ic(panel, n_boot=args.n_boot)
@@ -176,10 +176,22 @@ def analyse_universe(d: CuratedData, raw_dir: Path, args: argparse.Namespace) ->
         logger.info(f"{d.key}: {s.name} in {time.time() - ts:.0f}s")
 
     base_returns = {n: r.net_returns for n, r in results.items()}
-    if args.rl_timesteps > 0:
+    if rl and args.rl_timesteps > 0:
         for name, sched in _rl(d, book, panel, schedules, base_returns, args).items():
             schedules[name] = sched
             results[name] = run_events(sched, inp, cost, cfg)
+    return {"book": book, "deploy": deploy, "schedules": schedules, "results": results, "miqp_status": miqp_status}
+
+
+def analyse_universe(d: CuratedData, raw_dir: Path, args: argparse.Namespace) -> dict[str, Any]:
+    t0 = time.time()
+    end = holdout.research_end(d.dates)
+    d = d.until(end)
+    holdout.assert_outside_holdout(d.dates)
+    logger.info(f"{d.key}: research data {d.dates[0].date()} -> {d.dates[-1].date()} (holdout locked)")
+
+    sim = simulate_universe(d, raw_dir, args)
+    book, deploy, results, miqp_status = sim["book"], sim["deploy"], sim["results"], sim["miqp_status"]
 
     ev = pd.Timestamp(EVAL_START)
     rets = {n: r.net_returns[r.net_returns.index >= ev] for n, r in results.items()}

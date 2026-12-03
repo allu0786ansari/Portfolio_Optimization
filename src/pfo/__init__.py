@@ -5,4 +5,4 @@ timing contract, non-overlapping walk-forward splits, a cost-aware simulator,
 honest statistics, a corrected RL environment and a leakage test toolkit.
 """
 
-__version__ = "2.0.0a0"
+__version__ = "2.0.0"

@@ -1,0 +1,514 @@
+2026-12-02 19:29:30.121 +00:00 | INFO     | pfo.reports.phase7:validate_universe:138 - A: Phase 3 pipeline through the holdout 2025-12-01 -> 2026-11-30
+2026-12-02 19:29:30.328 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - nifty: walk-forward ridge from 2013
+2026-12-02 19:29:31.473 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - nifty: walk-forward lightgbm from 2013
+2026-12-02 19:29:31.474 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - nifty: walk-forward momentum_12_1 from 2013
+2026-12-02 19:29:31.870 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: equal_weight in 0s
+2026-12-02 19:29:32.662 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: min_var in 1s
+2026-12-02 19:29:33.585 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: risk_parity in 1s
+2026-12-02 19:29:33.944 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: hrp in 0s
+2026-12-02 19:29:35.102 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: mvo_g5 in 1s
+2026-12-02 19:29:36.214 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: mvo_g20 in 1s
+2026-12-02 19:29:37.496 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: robust_mvo_g5_d1 in 1s
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+2026-12-02 19:29:39.335 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: cvar_l2 in 2s
+2026-12-02 19:29:40.576 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: black_litterman_g5 in 1s
+2026-12-02 19:30:33.362 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: miqp_k10 in 53s
+2026-12-02 19:30:59.935 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_allocator: fold 0 trained ([-0.7931510739543983, -0.8096406299685013, -0.7782376054533383]), 98 test decisions
+2026-12-02 19:31:21.202 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_allocator: fold 1 trained ([2.4745450709587353, 2.548741617564433, 2.481108966887568]), 98 test decisions
+2026-12-02 19:31:42.519 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_allocator: fold 2 trained ([0.2245719839052501, 0.3168410820176387, 0.3569301616380452]), 99 test decisions
+2026-12-02 19:32:03.809 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_allocator: fold 3 trained ([1.4164757105110637, 1.4579495431040128, 1.4007916410922883]), 99 test decisions
+2026-12-02 19:32:25.410 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_allocator: fold 4 trained ([0.8124264485650282, 0.8027608398527553, 0.8846159557326071]), 142 test decisions
+2026-12-02 19:32:43.979 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_meta: fold 0 trained ([-0.6798686456234284, -0.6765019235314911, -0.5617699582222618]), 98 test decisions
+2026-12-02 19:33:02.582 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_meta: fold 1 trained ([3.0907740529710654, 3.2414245609047385, 3.2254747011767657]), 98 test decisions
+2026-12-02 19:33:21.283 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_meta: fold 2 trained ([0.4371488928357174, 0.2716401670087087, 0.35739925653119947]), 99 test decisions
+2026-12-02 19:33:39.949 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_meta: fold 3 trained ([1.5355247239377594, 1.348997971462622, 1.3299436353922043]), 99 test decisions
+2026-12-02 19:33:58.624 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - A rl_meta: fold 4 trained ([0.9693014183005789, 0.8679052169274574, 0.8556911920561997]), 142 test decisions
+2026-12-02 19:34:02.899 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - nifty: walk-forward ridge from 2013
+2026-12-02 19:34:04.000 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - nifty: walk-forward lightgbm from 2013
+2026-12-02 19:34:04.001 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - nifty: walk-forward momentum_12_1 from 2013
+2026-12-02 19:34:04.392 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: equal_weight in 0s
+2026-12-02 19:34:05.181 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: min_var in 1s
+2026-12-02 19:34:06.119 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: risk_parity in 1s
+2026-12-02 19:34:06.456 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: hrp in 0s
+2026-12-02 19:34:07.638 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: mvo_g5 in 1s
+2026-12-02 19:34:08.742 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: mvo_g20 in 1s
+2026-12-02 19:34:10.002 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: robust_mvo_g5_d1 in 1s
+2026-12-02 19:34:11.947 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: cvar_l2 in 2s
+2026-12-02 19:34:13.378 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: black_litterman_g5 in 1s
+2026-12-02 19:35:05.668 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - A: miqp_k10 in 52s
+2026-12-02 19:35:05.703 +00:00 | INFO     | pfo.reports.phase7:validate_universe:188 - A: validated in 336s (V6 pass)
+2026-12-02 19:35:05.705 +00:00 | INFO     | pfo.reports.phase7:validate_universe:138 - B: Phase 3 pipeline through the holdout 2025-12-01 -> 2026-11-30
+2026-12-02 19:35:05.916 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - sp500: walk-forward ridge from 2012
+2026-12-02 19:35:07.368 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - sp500: walk-forward lightgbm from 2012
+2026-12-02 19:35:07.369 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - sp500: walk-forward momentum_12_1 from 2012
+2026-12-02 19:35:07.780 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: equal_weight in 0s
+2026-12-02 19:35:08.607 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: min_var in 1s
+2026-12-02 19:35:09.588 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: risk_parity in 1s
+2026-12-02 19:35:09.944 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: hrp in 0s
+2026-12-02 19:35:11.073 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: mvo_g5 in 1s
+2026-12-02 19:35:12.220 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: mvo_g20 in 1s
+2026-12-02 19:35:13.559 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: robust_mvo_g5_d1 in 1s
+2026-12-02 19:35:15.665 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: cvar_l2 in 2s
+2026-12-02 19:35:16.930 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: black_litterman_g5 in 1s
+Cannot set feasibility tolerance to small value 4.17718e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.84514e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.13144e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.34336e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 8.02881e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.60576e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.75697e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.33573e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.29082e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.02257e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+2026-12-02 19:35:59.361 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: miqp_k10 in 42s
+2026-12-02 19:36:24.835 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_allocator: fold 0 trained ([0.7007586618570358, 0.6600373780224145, 0.6611258557812212]), 101 test decisions
+2026-12-02 19:36:46.931 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_allocator: fold 1 trained ([2.988239375351386, 3.17277638812085, 3.2546115223114493]), 100 test decisions
+2026-12-02 19:37:09.055 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_allocator: fold 2 trained ([0.9517480310920992, 1.0272872206432628, 0.9693622122855738]), 101 test decisions
+2026-12-02 19:37:31.316 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_allocator: fold 3 trained ([1.3580726273149712, 1.2900474575415313, 1.2338120200547953]), 101 test decisions
+2026-12-02 19:37:53.054 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_allocator: fold 4 trained ([0.44673623746536156, 0.47446141329141495, 0.4656631332773319]), 145 test decisions
+2026-12-02 19:38:10.737 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_meta: fold 0 trained ([0.5444757109947637, 0.492070451080684, 0.43550760571336783]), 101 test decisions
+2026-12-02 19:38:28.407 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_meta: fold 1 trained ([3.218290636255679, 3.186068244829298, 3.4789037459749945]), 100 test decisions
+2026-12-02 19:38:46.250 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_meta: fold 2 trained ([0.9574872506516436, 0.9568770716569116, 1.0730065062501113]), 101 test decisions
+2026-12-02 19:39:04.033 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_meta: fold 3 trained ([1.2090340621938067, 1.2542905783130145, 1.258204979840555]), 101 test decisions
+2026-12-02 19:39:21.933 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - B rl_meta: fold 4 trained ([0.3638312877184428, 0.3978263933719045, 0.4988232119373536]), 145 test decisions
+2026-12-02 19:39:26.185 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - sp500: walk-forward ridge from 2012
+2026-12-02 19:39:27.525 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - sp500: walk-forward lightgbm from 2012
+2026-12-02 19:39:27.526 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - sp500: walk-forward momentum_12_1 from 2012
+2026-12-02 19:39:27.916 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: equal_weight in 0s
+2026-12-02 19:39:28.698 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: min_var in 1s
+2026-12-02 19:39:29.615 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: risk_parity in 1s
+2026-12-02 19:39:29.946 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: hrp in 0s
+2026-12-02 19:39:30.991 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: mvo_g5 in 1s
+2026-12-02 19:39:32.041 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: mvo_g20 in 1s
+2026-12-02 19:39:33.241 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: robust_mvo_g5_d1 in 1s
+2026-12-02 19:39:35.033 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: cvar_l2 in 2s
+2026-12-02 19:39:36.128 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: black_litterman_g5 in 1s
+2026-12-02 19:40:13.514 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - B: miqp_k10 in 37s
+2026-12-02 19:40:13.550 +00:00 | INFO     | pfo.reports.phase7:validate_universe:188 - B: validated in 308s (V6 pass)
+2026-12-02 19:40:13.551 +00:00 | INFO     | pfo.reports.phase7:validate_universe:138 - C: Phase 3 pipeline through the holdout 2025-12-01 -> 2026-11-30
+2026-12-02 19:40:14.011 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - global: walk-forward ridge from 2012
+2026-12-02 19:40:16.248 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - global: walk-forward lightgbm from 2012
+2026-12-02 19:40:16.249 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - global: walk-forward momentum_12_1 from 2012
+2026-12-02 19:40:16.891 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: equal_weight in 0s
+2026-12-02 19:40:17.940 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: min_var in 1s
+2026-12-02 19:40:19.729 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: risk_parity in 2s
+2026-12-02 19:40:20.340 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: hrp in 1s
+2026-12-02 19:40:22.229 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: mvo_g5 in 2s
+2026-12-02 19:40:24.248 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: mvo_g20 in 2s
+2026-12-02 19:40:26.833 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: robust_mvo_g5_d1 in 3s
+2026-12-02 19:40:29.721 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: cvar_l2 in 3s
+2026-12-02 19:40:32.176 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: black_litterman_g5 in 2s
+Cannot set feasibility tolerance to small value 1.33157e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.49178e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.41979e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.43091e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.3362e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.75395e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.27777e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 9.09863e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.56319e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.30635e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 7.48434e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 5.24792e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.09743e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 7.37822e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.66793e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 6.33074e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 6.49791e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.86714e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 5.38442e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.11956e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.27405e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.09127e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 5.15174e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.23521e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.18749e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.62186e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.02555e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.0333e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.39174e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 8.27089e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.08184e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.13184e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.68919e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.65753e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.17083e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.52086e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 7.15677e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 9.43228e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.03706e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.19067e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.23119e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.57135e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 5.44743e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 7.84866e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.9777e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.38132e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.10214e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.17885e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.71963e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.88827e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.29411e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.1258e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 9.10316e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.10123e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.62912e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.45168e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.99779e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.19224e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 7.10656e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.98661e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.74653e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 7.38404e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.09631e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 6.44517e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.87637e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.63004e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.03566e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.52051e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.30604e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.48757e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.31891e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.29698e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.97578e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.77397e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.48543e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.21773e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 9.98401e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.4798e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.38031e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.25335e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.08591e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.48002e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.64293e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.53926e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.8853e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.16443e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.29137e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.8212e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.20841e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.51502e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 5.29961e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.73693e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.40656e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.57796e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.09186e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.3525e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.94053e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.03391e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.18555e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.59866e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.50741e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 8.13058e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 9.99361e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.7454e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.88596e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.40272e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.0674e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.30916e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.91633e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.50078e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.79513e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.73503e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 6.79739e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.15149e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.19116e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.48255e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.90665e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.40385e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.05267e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.42193e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.03916e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.65519e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.89058e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.45853e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.94616e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.55867e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 6.00373e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.13557e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.35864e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.05259e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.8823e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.02302e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.82901e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.40649e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.55531e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.38509e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.42168e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.04437e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.85379e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.69315e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.81058e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 7.27498e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 4.28064e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 7.03581e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.92537e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 8.91796e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 3.92015e-11 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1.00033e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 1e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.23936e-12 without GMP - using 1e-10.
+Cannot set feasibility tolerance to small value 2.24506e-11 without GMP - using 1e-10.
+/home/runner/work/Portfolio_Optimization/Portfolio_Optimization/src/pfo/optimizers/convex.py:158: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  prob.solve(solver="SCIP", scip_params={"limits/time": time_limit})
+2026-12-02 19:43:47.830 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: miqp_k10 in 196s
+2026-12-02 19:44:13.794 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_allocator: fold 0 trained ([-0.6572958415303096, -0.728998371493319, -0.7557638270442094]), 104 test decisions
+2026-12-02 19:44:35.410 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_allocator: fold 1 trained ([2.792495595683967, 2.645765444919808, 2.7851762490601515]), 103 test decisions
+2026-12-02 19:44:57.155 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_allocator: fold 2 trained ([0.7073773035176507, 0.6855894939283934, 0.673578264462645]), 104 test decisions
+2026-12-02 19:45:19.371 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_allocator: fold 3 trained ([1.136544232765379, 1.121000335705705, 1.0973107068104109]), 103 test decisions
+2026-12-02 19:45:41.213 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_allocator: fold 4 trained ([0.6503540278018496, 0.7490029172025914, 0.657525267013701]), 151 test decisions
+2026-12-02 19:45:58.839 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_meta: fold 0 trained ([-0.7551409737607632, -0.7587055680886006, -0.739951590748254]), 104 test decisions
+2026-12-02 19:46:16.795 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_meta: fold 1 trained ([3.094675615217964, 3.107312311022175, 3.2808081800661246]), 103 test decisions
+2026-12-02 19:46:34.529 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_meta: fold 2 trained ([0.7344528301958838, 0.6329237909666267, 0.8289589055327584]), 104 test decisions
+2026-12-02 19:46:52.431 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_meta: fold 3 trained ([1.1471226816271058, 1.2960000046815672, 1.2161494310772523]), 103 test decisions
+2026-12-02 19:47:10.257 +00:00 | INFO     | pfo.rl.allocator:run_walk_forward:350 - C rl_meta: fold 4 trained ([0.6441644491956254, 0.6307474483960768, 0.6411503199916577]), 151 test decisions
+2026-12-02 19:47:14.896 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - global: walk-forward ridge from 2012
+2026-12-02 19:47:16.952 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - global: walk-forward lightgbm from 2012
+2026-12-02 19:47:16.953 +00:00 | INFO     | pfo.signals.walkforward:build_signal_book:99 - global: walk-forward momentum_12_1 from 2012
+2026-12-02 19:47:17.560 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: equal_weight in 0s
+2026-12-02 19:47:18.549 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: min_var in 1s
+2026-12-02 19:47:20.241 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: risk_parity in 2s
+2026-12-02 19:47:20.824 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: hrp in 1s
+2026-12-02 19:47:22.595 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: mvo_g5 in 2s
+2026-12-02 19:47:24.479 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: mvo_g20 in 2s
+2026-12-02 19:47:26.597 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: robust_mvo_g5_d1 in 2s
+2026-12-02 19:47:29.193 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: cvar_l2 in 3s
+2026-12-02 19:47:31.458 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: black_litterman_g5 in 2s
+2026-12-02 19:50:09.002 +00:00 | INFO     | pfo.reports.phase3:simulate_universe:176 - C: miqp_k10 in 158s
+2026-12-02 19:50:09.043 +00:00 | INFO     | pfo.reports.phase7:validate_universe:188 - C: validated in 595s (V6 pass)
+2026-12-02 19:50:09.045 +00:00 | INFO     | pfo.reports.phase7:run:390 - router on holdout instances
+2026-12-02 19:52:32.092 +00:00 | INFO     | pfo.reports.phase7:run:393 - paper trading on the holdout
+2026-12-02 19:52:36.194 +00:00 | INFO     | pfo.reports.phase7:run:439 - wrote reports/phase7/real/report.md in 1386.7s; acceptance gate PASS

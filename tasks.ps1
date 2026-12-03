@@ -91,6 +91,10 @@ $Tasks = [ordered]@{
     "worker"          = "job worker (separate process, pool cpu)"
     "phase6-smoke"    = "Phase 6 load test + alert drills + paper replay on synthetic data (~6 min)"
     "phase6-report"   = "Phase 6 on real curated data (A, B): load test, drills, paper replay, promotion (~15-25 min)"
+    "phase7-smoke"    = "Phase 7 validation pipeline on synthetic data, no holdout unlock (~15 min)"
+    "phase7-report"   = "reproduce the one-time holdout validation on real data (needs the committed unlock record; ~1-2 h)"
+    "readme"          = "regenerate the README results blocks from runlog artifacts"
+    "readme-check"    = "fail if README.md is out of date with the artifacts"
     "loadtest"        = "load test of a local API v2 against the SLOs"
     "pipeline-daily"  = "daily pipeline without data refresh: paper trading, drift monitors, snapshot"
     "dashboard"       = "run the Streamlit dashboard on http://localhost:8501"
@@ -201,6 +205,15 @@ switch ($Task) {
     "phase6-report" {
         Invoke-UvRun (@("pfo-phase6", "--source", "curated", "--out", "reports/phase6/real") + $Extra)
     }
+    "phase7-smoke" {
+        Invoke-UvRun (@("pfo-phase7", "--source", "synthetic", "--quick", "--out", "reports/phase7/synthetic") + $Extra)
+    }
+    "phase7-report" {
+        # reproduction of the one-time holdout validation; needs the committed runlog/phase7/artifacts/real/UNLOCK_RECORD.json
+        Invoke-UvRun (@("pfo-phase7", "--source", "curated", "--out", "reports/phase7/real") + $Extra)
+    }
+    "readme"       { Invoke-UvRun (@("pfo-readme") + $Extra) }
+    "readme-check" { Invoke-UvRun @("pfo-readme", "--check") }
     "loadtest"  { Invoke-UvRun (@("pfo-loadtest") + $Extra) }
     "pipeline-daily" { Invoke-UvRun (@("pfo-pipeline", "daily", "--no-refresh") + $Extra) }
     "dashboard" { Invoke-UvRun @("streamlit", "run", "dashboard/app.py") }

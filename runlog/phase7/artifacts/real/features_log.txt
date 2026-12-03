@@ -1,0 +1,9 @@
+2026-12-02 19:23:19.312 +00:00 | INFO     | pfo.features.registry:main:265 - A nifty: macro@v1 -> 4170 rows x 10 columns
+2026-12-02 19:23:19.564 +00:00 | INFO     | pfo.features.registry:main:265 - A nifty: price_basic@v1 -> 4170 rows x 770 columns
+2026-12-02 19:23:19.671 +00:00 | INFO     | pfo.features.registry:main:265 - A nifty: risk_liquidity@v1 -> 4170 rows x 462 columns
+2026-12-02 19:23:19.907 +00:00 | INFO     | pfo.features.registry:main:265 - B sp500: macro@v1 -> 4255 rows x 10 columns
+2026-12-02 19:23:20.128 +00:00 | INFO     | pfo.features.registry:main:265 - B sp500: price_basic@v1 -> 4255 rows x 750 columns
+2026-12-02 19:23:20.232 +00:00 | INFO     | pfo.features.registry:main:265 - B sp500: risk_liquidity@v1 -> 4255 rows x 450 columns
+2026-12-02 19:23:20.539 +00:00 | INFO     | pfo.features.registry:main:265 - C global: macro@v1 -> 4382 rows x 10 columns
+2026-12-02 19:23:21.020 +00:00 | INFO     | pfo.features.registry:main:265 - C global: price_basic@v1 -> 4382 rows x 1520 columns
+2026-12-02 19:23:21.232 +00:00 | INFO     | pfo.features.registry:main:265 - C global: risk_liquidity@v1 -> 4382 rows x 912 columns

@@ -1,0 +1,30 @@
+{
+  "title": "Phase 7 pre-registered holdout validation",
+  "version": 1,
+  "registered_on": "2026-12-02",
+  "note": "Committed before any code reads the holdout. The holdout (config/holdout.json, start 2025-12-01, sha256-locked) is opened exactly once, by the Phase 7 workflow, with PFO_UNLOCK_HOLDOUT=phase7; the unlock record (time, commit, this file's sha256) is committed with the results. A second real-data run is allowed only as a reproduction with the same sha256 and is labelled as such.",
+  "holdout": {"start": "2025-12-01", "end": "2026-11-30", "post_holdout": "sessions after 2026-11-30 are forward (live) data and are not part of the holdout evaluation"},
+  "pipeline": {
+    "what_runs": "exactly the Phase 3 pipeline (pfo.reports.phase3.simulate_universe) with its Phase 3 settings: walk-forward signals retrained each January on past data only, the 10 convex / MIQP strategies monthly, both RL agents weekly from their walk-forward folds (the 2024 fold's agents, trained on data before 2024, act through the holdout), event engine with market-impact costs",
+    "settings": {"rl_timesteps": 20000, "rl_seeds": 3, "miqp_time": 20.0, "n_boot": 2000, "spa_boot": 2000, "seed": 0},
+    "universes": ["A", "B", "C"],
+    "no_changes": "no strategy, signal, cost or hyper-parameter is changed after seeing the holdout; the champion stays 1/N for the paper replay"
+  },
+  "predictions": {
+    "V1": "RQ1 on the holdout: no strategy beats 1/N - Hansen SPA (all strategies vs 1/N) p >= 0.05 in every universe",
+    "V2": "No collapse: the holdout Sharpe of 1/N and of each universe's research-best strategy lies within the 5-95 % band of rolling 252-session Sharpe ratios of the same strategy in the research window",
+    "V3": "RQ2 on the holdout: the RL allocator's daily returns correlate >= 0.95 with 1/N's (Phase 3: 0.989-0.998)",
+    "V4": "RQ4 on the holdout: the deployed learned router (selector trained in Phase 5, unchanged) on P1-P4 instances built on holdout month-ends meets the Phase 5 targets: median regret <= 0.5 %, >= 95 % within 1 %, 0 infeasible",
+    "V5": "Paper trading on the holdout: the champion (1/N) paper book tracks the backtest engine with daily correlation >= 0.99; alert counts are reported (the Phase 6 recalibration evidence)",
+    "V6": "Future independence (system-scale leakage test): every convex strategy's target weights on dates before the holdout are identical (max abs difference < 1e-9) whether the run sees the holdout or not"
+  },
+  "statistics": {
+    "per_strategy": "net Sharpe with stationary-bootstrap 95 % CI (mean block 10), CAGR, volatility, max drawdown, turnover, cost drag on the holdout",
+    "paired": "monthly paired test vs 1/N with Newey-West t (as Phase 3)",
+    "family": "Hansen SPA of all strategies vs 1/N; deflated Sharpe of the holdout-best with all strategies as trials",
+    "not_computed": "PBO and CPCV need many paths; one year gives too few - the research-window CPCV/PBO from Phase 3 stand",
+    "router": {"instances_per_class": 15, "classes": ["P1", "P2", "P3", "P4"], "dates": "holdout month-ends", "sizes": "Phase 5 ranges"}
+  },
+  "gate": "Acceptance: the validation ran exactly once against this pre-registration (or a labelled reproduction), V6 passes (integrity), and every prediction V1-V5 is evaluated and reported - a failed prediction is a result, not a gate failure",
+  "review_checklist": "docs/validation/REVIEW_CHECKLIST.md - automated items are checked by pfo-phase7, the rest are signed in docs/ACCEPTANCE.md"
+}

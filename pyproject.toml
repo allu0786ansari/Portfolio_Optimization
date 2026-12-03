@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "portfolio-optimizer"
-version = "2.0.0a0"
+version = "2.0.0"
 description = "Hybrid classical-quantum portfolio optimization platform (v2)"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -73,6 +73,8 @@ pfo-worker = "pfo.api.app:worker_main"
 pfo-api-key = "pfo.api.auth:new_key_cli"
 pfo-loadtest = "pfo.loadtest:main"
 pfo-phase6 = "pfo.reports.phase6:main"
+pfo-phase7 = "pfo.reports.phase7:main"
+pfo-readme = "pfo.reports.readme:main"
 pfo-pipeline = "pfo.pipeline:main"
 
 [tool.setuptools.packages.find]
@@ -107,6 +109,9 @@ disallow_untyped_defs = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --tb=short"
+# a hung test (seen once on the Windows runner in the service drill) fails fast with every thread's stack
+faulthandler_timeout = 600
+faulthandler_exit_on_timeout = true
 pythonpath = [".", "src"]
 markers = [
     "leakage: anti look-ahead / leakage tests (Phase 0 exit gate)",
